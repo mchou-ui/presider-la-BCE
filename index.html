@@ -45,7 +45,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .btn.go{background:var(--red);border-color:var(--red);color:#fff;font-size:17px;width:100%;min-height:52px}
 .btn.go:hover{filter:brightness(1.08)}
 .btn.ghost:hover,.seg button:hover{border-color:var(--ink)}
-.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));grid-auto-flow:dense;gap:10px;margin-top:14px}
+@media(min-width:520px){.mcard.wide{grid-column:span 2}}
+.mcard.wide{border:2px dashed var(--ink)}
 .mcard{text-align:left;font:inherit;color:inherit;background:var(--panel);border:2px solid transparent;border-radius:14px;padding:12px 14px;cursor:pointer;min-height:44px}
 .mcard[aria-pressed=true]{border-color:var(--red);background:var(--bg)}
 .mcard b{display:block;font-size:16px;line-height:1.25}
@@ -266,6 +268,9 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
 .deftip b{display:block;font-size:15px;margin-bottom:2px}.deftip span{display:block}
 .deftip small{display:block;margin-top:6px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--bg) 30%,transparent);font-size:12.5px;opacity:.85}
 .gbonus{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--blue) 15%,var(--bg));font-weight:800;font-size:14px;color:var(--ink)}
+.rankb{display:inline-block;margin:4px 0 10px;padding:8px 14px;border-radius:12px;background:color-mix(in srgb,var(--amber) 30%,var(--bg));font-weight:600;animation:pop .6s ease-out}
+.rankb.out{background:var(--panel)}
+#g-hist tr.me td{background:color-mix(in srgb,var(--amber) 25%,var(--bg));font-weight:700}
 .quiz{border:2px solid var(--blue);border-radius:12px;padding:10px 12px;margin:12px 0 4px;background:color-mix(in srgb,var(--blue) 5%,var(--bg));animation:fadein .5s ease-out both}
 .quiz.done{animation:none}.quiz h4{margin:0 0 6px;font-size:16px}.quiz .opts{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 .quiz .opts button{font:500 15px Figtree,sans-serif;text-align:left;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
@@ -444,7 +449,7 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
             <li>Piochez une <b>carte objectif</b> : c'est votre mission pour toute la partie. Les cartes dépendent du niveau choisi (les plus difficiles en Expert).</li>
             <li>À chaque tour (un semestre), piochez une <b>carte événement</b> : bonne ou mauvaise nouvelle pour l'économie.</li>
             <li>Ajustez votre taux directeur (et vos autres instruments selon le niveau), puis jouez le tour.</li>
-            <li>Objectif atteint à la fin du tour : <b>+10 points</b>. Presque atteint : <b>+5</b>. La partie dure <b>10 tours</b>.</li>
+            <li>À la fin du tour, les points dépendent de votre précision : <b>10</b> dans le mille (dans la cible, avec de la marge), <b>8</b> dans la cible de justesse, <b>5</b> presque, <b>3</b> pas loin, <b>0</b> sinon. La partie dure <b>10 tours</b>.</li>
             <li><b>Question éclair</b> après chaque tour : une bonne réponse rapporte <b>+2 points bonus</b>.</li>
             <li><b>Garde-fou du mandat</b> : la BCE doit d'abord garantir la stabilité des prix. Si l'inflation de la zone dépasse <b>4 %</b> ou devient négative à la fin d'un tour, le tour rapporte <b>0 point</b>, quelle que soit votre carte, et votre crédibilité baisse.</li>
           </ol>
@@ -497,8 +502,10 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
       <div class="score"><div id="g-final"></div><div id="g-recap"></div>
       </div>
       <div id="g-kit"></div>
-      <h3 style="margin-top:22px">Classement sur cet appareil</h3>
-      <div class="scroll"><table id="g-hist"><thead><tr><th>Rang</th><th>Prénom</th><th>Objectif</th><th>Niveau</th><th>Score</th><th>Titre</th></tr></thead><tbody></tbody></table></div>
+      <h3 style="margin-top:22px">Classement : les 20 meilleurs scores des 12 derniers mois</h3>
+      <p class="prog" style="margin:0 0 6px">Sur cet appareil uniquement. Les scores de plus d'un an sont effacés automatiquement.</p>
+      <div id="g-rank"></div>
+      <div class="scroll"><table id="g-hist"><thead><tr><th>Rang</th><th>Prénom</th><th>Objectif</th><th>Niveau</th><th>Score</th><th>Titre</th><th>Date</th></tr></thead><tbody></tbody></table></div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button type="button" class="btn go" id="g-again" style="width:auto">Nouvelle partie</button><button type="button" class="btn ghost" id="g-clear">Effacer le classement</button></div>
     </div>
   </section>
@@ -1036,7 +1043,7 @@ function labDefaults(){const m=labMission();CTL.forEach(c=>lab.val[c.k]=c.k==='r
 function labCompute(){const m=labM(),p=toParams(lab.val),P=[null],B=[null];for(let t=1;t<=TQ;t++){P.push(p);B.push(baseP(m.r0))}lab.sim={S:simulate(m,P),B:simulate(m,B),m,p}}
 function labMissions(){
  const list=MISSIONS.filter(m=>m.lvl<=lvl);if(!list.find(m=>m.id===lab.mid))lab.mid=list[0].id;
- $('#lab-missions').innerHTML=list.map(m=>`<button type="button" class="mcard" data-m="${m.id}" aria-pressed="${m.id===lab.mid}"><b>${m.t}</b><span class="tag ${m.real?'real':m.sym?'':'asym'}">${m.real?'Données réelles':m.sym?'Symétrique':'Asymétrique'}</span><span class="tag">${m.kind}</span></button>`).join('');
+ $('#lab-missions').innerHTML=list.map(m=>`<button type="button" class="mcard ${m.custom?'wide':''}" data-m="${m.id}" aria-pressed="${m.id===lab.mid}"><b>${m.t}</b><span class="tag ${m.real?'real':m.sym?'':'asym'}">${m.real?'Données réelles':m.sym?'Symétrique':'Asymétrique'}</span><span class="tag">${m.kind}</span></button>`).join('');
  const m=labMission(),two=lvl>=2,M=labM(),uZ=W.A*M.u.A+W.B*M.u.B,pZ=W.A*M.pi0.A+W.B*M.pi0.B;
  let html=`<div><h3>${m.t}</h3><p class="news">${m.news}</p><p class="prog">Déplacez les curseurs : les effets sur cinq ans s'affichent aussitôt, comparés à une BCE qui ne réagirait pas.</p>`;
  if(m.custom)html+=`<div class="scroll"><table><thead><tr><th>Choc</th><th>Allemagne</th><th>Espagne</th></tr></thead><tbody>${SHK.map(([k,l,mi,ma,s])=>`<tr><td>${l}</td>${['A','B'].map(c=>`<td><input type="range" aria-label="${l} ${CN[c]}" data-c="${c}" data-k="${k}" min="${mi}" max="${ma}" step="${s}" value="${lab.custom[c][k]}" style="width:110px;height:32px"> <output>${nf(lab.custom[c][k])}</output></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -1184,8 +1191,11 @@ const G_R0=2.5;
 function gM(){const ev=[EV(1,{s:.7},{s:1.9},.9)];G.events.forEach((e,i)=>ev.push(EV(i*QPT+1,e.A,e.B)));return {...ECO,r0:G_R0,pi0:{A:2.8,B:4.9},u:{A:4,B:10.3},ev}}
 function gCompute(){const m=gM(),P=[null],B=[null];for(let t=1;t<=TQ;t++){const k=Math.min(G.dec.length,Math.ceil(t/QPT))-1;P.push(k>=0?G.dec[k]:baseP(G_R0));B.push(baseP(G_R0))}G.sim={S:simulate(m,P),B:simulate(m,B)}}
 function gGet(k,t,turn){const S=G.sim.S;if(k==='uB')return S.B.u[t];if(k==='gA')return S.A.g[t];if(k==='div')return Math.abs(S.A.gap[t]-S.B.gap[t]);if(k==='dr'){const p=turn>1?G.dec[turn-2].r:G_R0;return Math.abs(G.dec[turn-1].r-p)}return S[k][t]}
-function gEval(turn){const t=turn*QPT;const r=G.obj.c.map(c=>{const v=gGet(c.k,t,turn);const ok=v>=c.lo&&v<=c.hi,near=v>=c.lo-c.tol&&v<=c.hi+c.tol;return {c,v,st:ok?'ok':near?'near':'ko'}});
- const piz=G.sim.S.piZ[t],m=outMandat(piz);const st=m?'mandat':r.every(x=>x.st==='ok')?'ok':r.every(x=>x.st!=='ko')?'near':'ko';return {r,st,piz,mandat:m,pts:st==='ok'?10:st==='near'?5:0}}
+const PREC=[[10,'mille','🎯 Dans le mille'],[8,'cible','✓ Dans la cible'],[5,'presque','≈ Presque'],[3,'loin','≈ Pas loin'],[0,'ko','✗ Manqué']];
+function critPts(c,v){const ok=v>=c.lo&&v<=c.hi;if(ok){const m=Math.min(v-c.lo,c.hi-v),need=isFinite(c.lo)&&isFinite(c.hi)?Math.min(c.tol/2,(c.hi-c.lo)/4):c.tol/2;return m>=need-1e-9?10:8}
+ const d=v<c.lo?c.lo-v:v-c.hi;return d<=c.tol/2+1e-9?5:d<=c.tol+1e-9?3:0}
+function gEval(turn){const t=turn*QPT;const r=G.obj.c.map(c=>{const v=gGet(c.k,t,turn),p=critPts(c,v);return {c,v,p,st:p>=8?'ok':p>=3?'near':'ko'}});
+ const piz=G.sim.S.piZ[t],m=outMandat(piz),pm=Math.min(...r.map(x=>x.p)),pts=m?0:pm;const st=m?'mandat':pts>=8?'ok':pts>=3?'near':'ko';return {r,st,piz,mandat:m,pts,lab:m?'Mandat non respecté':PREC.find(x=>x[0]===pts)[2]}}
 const gTitle=s=>s>=80?"Gardien de l'euro":s>=60?"Banquier central solide":s>=40?"Mandat chahuté":"Apprenti banquier central";
 const tgtTxt=c=>{const d=c.k==='dr'?2:1;return `${isFinite(c.lo)&&isFinite(c.hi)?`entre ${nf(c.lo,d)} et ${nf(c.hi,d)}`:isFinite(c.lo)?`au moins ${nf(c.lo,d)}`:`au plus ${nf(c.hi,d)}`}${KL[c.k][1]?' '+KL[c.k][1]:''}`;};
 function effTags(e){const T=[];['A','B'].forEach(c=>{const x=e[c];if(!x)return;const who=CN[c];if(x.d>0.05)T.push(['up',`Demande ↑ ${who}`]);if(x.d<-0.05)T.push(['dn',`Demande ↓ ${who}`]);if(x.s>0.05)T.push(['dn',`Prix ↑ ${who}`]);if(x.s<-0.05)T.push(['up',`Prix ↓ ${who}`]);if(x.sp>0.05)T.push(['dn',`Crédit plus cher ${who}`])});return T.length?T:[['nt','Aucun effet']]}
@@ -1193,7 +1203,7 @@ const canSay=(()=>{try{return 'speechSynthesis' in window}catch(e){return false}
 const sayBtn=t=>canSay?`<button type="button" class="say" data-say="${esc(t)}">Écouter la carte</button>`:'';
 function cardHTML(kind,o,face=true,nw=false){
  if(!face)return `<div class="gcard back" aria-label="Carte face cachée"><div class="backin"><b>BCE</b><span>${kind==='obj'?'Objectif':'Événement'}</span></div></div>`;
- if(kind==='obj')return `<div class="gcard obj ${nw?'new':''}"><div class="ghead" style="background:var(--ink);color:var(--bg)"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">${ICON.obj}</svg><span>Carte objectif n° ${o.id}</span></div><div class="gbody"><h3>${o.t}</h3><p>${o.d}</p><p class="diff" aria-label="Difficulté ${o.df} sur 3">Difficulté ${'★'.repeat(o.df)}${'☆'.repeat(3-o.df)}</p>${o.id===9?'<p class="prog">Indice : un taux unique agit peu sur cet écart.</p>':''}<p class="prog">Tour réussi : 10 points. Presque réussi : 5 points.</p><p class="prog"><b>Garde-fou</b> : ${termBtn('stab','stabilité des prix')}, inflation de la zone entre 0 et 4 %, sinon 0 point.</p>${sayBtn(o.t+'. '+o.d)}</div></div>`;
+ if(kind==='obj')return `<div class="gcard obj ${nw?'new':''}"><div class="ghead" style="background:var(--ink);color:var(--bg)"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">${ICON.obj}</svg><span>Carte objectif n° ${o.id}</span></div><div class="gbody"><h3>${o.t}</h3><p>${o.d}</p><p class="diff" aria-label="Difficulté ${o.df} sur 3">Difficulté ${'★'.repeat(o.df)}${'☆'.repeat(3-o.df)}</p>${o.id===9?'<p class="prog">Indice : un taux unique agit peu sur cet écart.</p>':''}<p class="prog">Dans le mille : 10 · dans la cible : 8 · presque : 5 · pas loin : 3.</p><p class="prog"><b>Garde-fou</b> : ${termBtn('stab','stabilité des prix')}, inflation de la zone entre 0 et 4 %, sinon 0 point.</p>${sayBtn(o.t+'. '+o.d)}</div></div>`;
  const [cn,col]=CAT[o.cat];
  return `<div class="gcard ${nw?'new':''}"><div class="ghead" style="background:${col};color:#fff"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">${ICON[o.cat]}</svg><span>${cn}</span></div><div class="gbody"><h3>${o.t}</h3><p>${o.d}</p><div class="etags">${effTags(o).map(([c,t])=>`<span class="etag ${c}">${t}</span>`).join('')}</div>${sayBtn(o.t+'. '+o.d)}</div></div>`;
 }
@@ -1259,7 +1269,7 @@ function gRender(anim){
  gThermo(anim);gMech();gQuiz();gScore();
  if(G.sim&&G.turn>0){
   const last=G.res[G.turn-1];
-  $('#g-status').innerHTML=`<h3>Fin du tour ${G.turn} : ${last.st==='mandat'?'mandat non respecté, 0':last.st==='ok'?'objectif atteint, +10':last.st==='near'?'presque, +5':'objectif manqué, 0'}</h3>${last.mandat?mandHTML(last):''}<ul class="crit">${last.r.map(x=>`<li><span class="${x.st==='ok'?'ok':x.st==='near'?'mid':'ko'}">${x.st==='ok'?'✓':x.st==='near'?'≈':'✗'}</span><span>${termBtn(KL[x.c.k][2],KL[x.c.k][0])} : <b>${nf(x.v,x.c.k==='dr'?2:1)}${KL[x.c.k][1]?' '+KL[x.c.k][1]:''}</b> (cible : ${tgtTxt(x.c)})</span><span></span></li>`).join('')}</ul>`;
+  $('#g-status').innerHTML=`<h3>Fin du tour ${G.turn} : ${last.lab}, ${last.pts?'+'+last.pts:'0'}</h3>${last.mandat?mandHTML(last):''}<ul class="crit">${last.r.map(x=>`<li><span class="${x.st==='ok'?'ok':x.st==='near'?'mid':'ko'}">${x.p===10?'🎯':x.st==='ok'?'✓':x.st==='near'?'≈':'✗'}</span><span>${termBtn(KL[x.c.k][2],KL[x.c.k][0])} : <b>${nf(x.v,x.c.k==='dr'?2:1)}${KL[x.c.k][1]?' '+KL[x.c.k][1]:''}</b> (cible : ${tgtTxt(x.c)})</span><span></span></li>`).join('')}</ul>`;
   const S=G.sim.S,B=G.sim.B,h=G.turn*QPT;
   const F={piH:S.piZ[h],dLend:S.lendZ[h]-S.lendZ[Math.max(0,h-QPT)],dGap:S.gapZ[h]-S.gapZ[Math.max(0,h-QPT)],lendH:S.lendZ[h],dCred:S.creditZ[h]-S.creditZ[Math.max(0,h-QPT)],uH:S.uZ[h],dU:S.uZ[h]-S.uZ[Math.max(0,h-QPT)],dA:S.A.u[h]-S.A.u[0],dB:S.B.u[h]-S.B.u[0]};
   $('#g-actors').innerHTML=actorsHTML(reactions(F,two));
@@ -1275,8 +1285,8 @@ function gRender(anim){
 }
 function gEnd(){
  const tot=G.res.reduce((s,x)=>s+x.pts,0),ok=G.res.filter(x=>x.st==='ok').length;
- const bo=gBonus();$('#g-final').innerHTML=`<div class="big">${tot}<small>/100</small></div>${bo?`<p style="font-weight:800;font-size:18px;margin:4px 0">+ ${bo} points bonus = ${tot+bo} au total</p>`:''}<p style="font-weight:800;font-size:20px">${gTitle(tot)}</p><p>Objectif « ${esc(G.obj.t)} » atteint ${ok} tour${ok>1?'s':''} sur ${TURNS}.</p>${(([a,n])=>n?`<p>Questions éclair : <b>${a} bonne${a>1?'s':''} réponse${a>1?'s':''} sur ${n}</b> (+${BONUS} points bonus par bonne réponse).</p>`:'')(gQz())}`;
- kitRefresh('g');gHist();
+ const bo=gBonus();$('#g-final').innerHTML=`<div class="big">${tot}<small>/100</small></div>${bo?`<p style="font-weight:800;font-size:18px;margin:4px 0">+ ${bo} points bonus = ${tot+bo} au total</p>`:''}<p style="font-weight:800;font-size:20px">${gTitle(tot)}</p><p>Objectif « ${esc(G.obj.t)} » atteint ${ok} tour${ok>1?'s':''} sur ${TURNS}${(n=>n?`, dont ${n} dans le mille 🎯`:'')(G.res.filter(x=>x.pts===10).length)}.</p>${(([a,n])=>n?`<p>Questions éclair : <b>${a} bonne${a>1?'s':''} réponse${a>1?'s':''} sur ${n}</b> (+${BONUS} points bonus par bonne réponse).</p>`:'')(gQz())}`;
+ kitRefresh('g');gHist();{const rows=loadScores(),i=rows.findIndex(x=>x.sid===G.sid),last=rows[rows.length-1];$('#g-rank').innerHTML=i>=0?`<p class="rankb">🏆 Vous êtes <b>${i+1}${i?'ᵉ':'ᵉʳ'}</b> du classement sur ${rows.length} partie${rows.length>1?'s':''} !</p>`:`<p class="rankb out">Votre score n'entre pas dans le top 20. Score à battre : <b>${last?tot_(last):0}</b> points.</p>`}
 }
 function gFrames(mode){
  if(G.phase!=='end')return;
@@ -1293,11 +1303,14 @@ function gFrames(mode){
  $('#g-frames').innerHTML=fr.map(x=>`<p>${x}</p>`).join('');
 }
 let gMode=()=> 'fill';
-function loadScores(){try{return JSON.parse(localStorage.getItem('bce-scores2')||'[]')}catch(e){return []}}
-function saveScores(a){try{localStorage.setItem('bce-scores2',JSON.stringify(a.slice(0,60)))}catch(e){}}
+const TOPN=20,YEAR=365*864e5;
+const tidy=a=>{const now=Date.now();return a.map(x=>({...x,d:x.d||now})).filter(x=>now-x.d<=YEAR).sort((x,y)=>(y.score+(y.bonus||0))-(x.score+(x.bonus||0))||y.d-x.d).slice(0,TOPN)};
+function loadScores(){try{return tidy(JSON.parse(localStorage.getItem('bce-scores2')||'[]'))}catch(e){return []}}
+function saveScores(a){try{localStorage.setItem('bce-scores2',JSON.stringify(tidy(a)))}catch(e){}}
 const tot_=x=>x.score+(x.bonus||0);
-function gHist(){const rows=loadScores().sort((a,b)=>tot_(b)-tot_(a));
- $('#g-hist tbody').innerHTML=rows.length?rows.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.obj)}</td><td>${esc(x.l)}</td><td><b>${tot_(x)}</b>${x.bonus?` <small>(${x.score} + ${x.bonus} bonus)</small>`:''}</td><td>${esc(x.g)}</td></tr>`).join(''):'<tr><td colspan="6">Aucune partie terminée sur cet appareil.</td></tr>'}
+const dfr=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
+function gHist(){const rows=loadScores();
+ $('#g-hist tbody').innerHTML=rows.length?rows.map((x,i)=>`<tr class="${x.sid&&x.sid===G.sid?'me':''}"><td>${i+1}${i<3?' '+['🥇','🥈','🥉'][i]:''}</td><td>${esc(x.name)}</td><td>${esc(x.obj)}</td><td>${esc(x.l)}</td><td><b>${tot_(x)}</b>${x.bonus?` <small>(${x.score} + ${x.bonus} bonus)</small>`:''}</td><td>${esc(x.g)}</td><td>${dfr(x.d)}</td></tr>`).join(''):'<tr><td colspan="7">Aucune partie terminée sur cet appareil.</td></tr>'}
 const gBilan=()=>{const tot=G.res.reduce((s,x)=>s+x.pts,0);return [`Prénom : ${G.name}`,`Jeu : carte objectif « ${G.obj.t} » (niveau ${LVL[lvl-1]})`,`Score : ${tot}/100 (${gTitle(tot)})`,`Questions éclair : ${gQz()[0]}/${gQz()[1]} (+${gBonus()} points bonus, total ${G.res.reduce((s,x)=>s+x.pts,0)+gBonus()})`,''].concat(G.events.map((e,i)=>`Tour ${i+1} : ${e.t} ; taux ${nf(G.dec[i].r,2)} % ; inflation ${nf(G.sim.S.piZ[(i+1)*QPT])} % ; chômage ${nf(G.sim.S.uZ[(i+1)*QPT])} % ; ${G.res[i].pts} pts`)).join('\n')};
 function gNew(){G.phase='start';G.obj=null;G.turn=0;G.events=[];G.dec=[];G.res=[];G.qz={};G.pen=0;G.sim=null;G.warn='';CTL.forEach(c=>G.val[c.k]=c.k==='r'?G_R0:c.def);gRender()}
 
@@ -1894,7 +1907,7 @@ $('#g-play').addEventListener('click',()=>{if(G.phase!=='decide')return;
  if(Math.abs(G.val.r-prev)>1){G.pen=Math.min(.6,G.pen+.15);G.warn='<b class="flash">Changement de taux brutal : les marchés doutent de la BCE, les anticipations se désancrent un peu.</b>'}
  G.events.push(G.deck[G.turn]);G.dec.push(toParams(G.val,G.pen));G.turn++;gCompute();G.res.push(gEval(G.turn));G.qz[G.turn]=gMakeQuiz(G.turn);
  if(G.res[G.res.length-1].mandat){G.pen=Math.min(.6,G.pen+.1);G.warn+=`<b class="flash">Mandat non respecté : votre crédibilité baisse, les anticipations d'inflation se désancrent.</b>`}
- if(G.turn>=TURNS){G.phase='end';const tot=G.res.reduce((s,x)=>s+x.pts,0);const a=loadScores();G.sid=Date.now();a.unshift({sid:G.sid,name:G.name,obj:G.obj.t,l:LVL[lvl-1],score:tot,bonus:gBonus(),g:gTitle(tot)});saveScores(a)}else G.phase='draw';
+ if(G.turn>=TURNS){G.phase='end';const tot=G.res.reduce((s,x)=>s+x.pts,0);const a=loadScores();G.sid=Date.now();a.unshift({sid:G.sid,d:G.sid,name:G.name,obj:G.obj.t,l:LVL[lvl-1],score:tot,bonus:gBonus(),g:gTitle(tot)});saveScores(a)}else G.phase='draw';
  gRender(true)});
 $('#g-quiz').addEventListener('click',e=>{const b=e.target.closest('[data-qa]');const q=G.qz[G.turn];if(!b||!q||q.ans!=null)return;q.ans=+b.dataset.qa;gQuiz();gScore();if(G.phase==='end'){const a=loadScores(),x=a.find(r=>r.sid===G.sid);if(x){x.bonus=gBonus();saveScores(a)}gEnd()}});
 $('#g-new').addEventListener('click',()=>{gNew();$('#v-jeu').scrollIntoView()});
