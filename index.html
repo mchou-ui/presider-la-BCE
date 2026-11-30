@@ -256,17 +256,6 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
 .lvseg button[aria-pressed=true] b,.lvseg button[aria-pressed=true] small{color:#111}
 .menub{display:none;font:700 15px Figtree,sans-serif;min-height:44px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;order:2}
 @media(max-width:700px){.menub{display:inline-block}.topbar .nav{display:none}.topbar .nav.open{display:flex}.lvseg button small{display:none}.lvlab{font-size:13px}}
-.aei{display:flex;flex-direction:column;gap:10px;margin:10px 0}
-.aeirow{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
-.aeirow p{margin:0 0 8px}
-.aeibt{display:flex;flex-wrap:wrap;gap:6px}
-.aeibt button{font:600 14px Figtree,sans-serif;min-height:40px;padding:4px 12px;border-radius:99px;border:1.5px solid var(--fc);background:var(--bg);color:var(--ink);cursor:pointer}
-.aeibt button[aria-pressed=true]{background:var(--fc);color:#fff}
-.aeirow.good{border-color:var(--green);background:color-mix(in srgb,var(--green) 10%,var(--bg))}.aeirow.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--bg))}
-.patrons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:8px}
-.patrons div{background:var(--bg);border-left:5px solid var(--fc);border-radius:8px;padding:8px 12px;font-size:15px}
-.patrons b{display:block;color:var(--fc);font-size:14px}
-.patrons i{display:block;font-style:normal;margin-top:2px}
 .quiz{border:2px solid var(--blue);border-radius:12px;padding:10px 12px;margin:12px 0 4px;background:color-mix(in srgb,var(--blue) 5%,var(--bg));animation:fadein .5s ease-out both}
 .quiz.done{animation:none}.quiz h4{margin:0 0 6px;font-size:16px}.quiz .opts{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 .quiz .opts button{font:500 15px Figtree,sans-serif;text-align:left;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
@@ -1250,49 +1239,14 @@ const CHAIN={
  hausse:["La BCE relève son taux directeur","Le refinancement des banques coûte plus cher","Les banques augmentent les taux des crédits","Ménages et entreprises empruntent moins","La consommation et l'investissement ralentissent","Les prix augmentent moins vite : l'inflation recule"],
  baisse:["La BCE abaisse son taux directeur","Le refinancement des banques coûte moins cher","Les banques baissent les taux des crédits","Ménages et entreprises empruntent davantage","La consommation et l'investissement accélèrent","L'activité et l'emploi progressent, les prix peuvent accélérer"]
 };
-const CRIT=["J'indique la décision de la BCE avec des chiffres (de … % à … %).","J'argumente : une idée, son explication (« en effet ») et un exemple (« par exemple »).","J'explique au moins trois maillons de la chaîne de transmission.","J'utilise au moins trois connecteurs logiques.","Je cite au moins deux données chiffrées avec leur unité.","J'apporte une nuance (coût, délai, limite)."];
+const CRIT=["J'indique la décision de la BCE avec des chiffres (de … % à … %).","J'explique au moins trois maillons de la chaîne de transmission.","J'utilise au moins trois connecteurs logiques.","Je cite au moins deux données chiffrées avec leur unité.","J'apporte une nuance (coût, délai, limite)."];
 const KIT={};
-const AEIF={a:['Affirmation','#0a5cff'],e:['Explication','#00a05a'],i:['Illustration','#c2410c'],n:['Nuance','#6a3fb5']};
-const AEIMODEL=[['a',"Une hausse du taux directeur permet de freiner l'inflation."],['e',"En effet, elle renchérit le refinancement des banques, qui augmentent les taux des crédits : ménages et entreprises empruntent moins, si bien que la demande ralentit et que les prix augmentent moins vite."],['i',"Par exemple, entre juillet 2022 et septembre 2023, la BCE relève son taux de dépôt de −0,50 % à 4 % ; l'inflation de la zone euro passe de plus de 10 % fin 2022 à 2,9 % en décembre 2023."],['n',"Toutefois, ce freinage a un coût : la croissance ralentit et les effets mettent plusieurs trimestres à apparaître."]];
-const PATRONS=[
- ['a',"Affirmer",["On peut affirmer que…","Il apparaît que…","Une hausse (baisse) de … permet de…"]],
- ['e',"Expliquer",["En effet, …","Cela s'explique par le fait que…","Dans la mesure où …, …","… si bien que …"]],
- ['i',"Illustrer",["Par exemple, …","C'est le cas lorsque…","Ainsi, au tour …, … est passé de … % à … %.","Comme le montre…"]],
- ['n',"Nuancer",["Toutefois, …","Il faut cependant nuancer : …","Si …, il n'en reste pas moins que…"]]
-];
-function aeiSentences(p){let up=!(KIT[p]&&KIT[p].prov&&KIT[p].prov().dir==='baisse'),A,E,I,N;
- const HIST="Par exemple, entre juillet 2022 et septembre 2023, la BCE relève son taux de dépôt de −0,50 % à 4 % ; l'inflation de la zone euro passe de plus de 10 % fin 2022 à 2,9 % en décembre 2023.";
- if(p==='c'){const h=C.turn*QPT,cs=(C.cs||[]).slice(),en=c=>CO[c].de.replace(/^de l'|^de la |^des |^de /,m=>m==='des '?'aux ':'en ');
-  if(C.sim&&cs.length>1){cs.sort((x,y)=>C.sim[y].pi[h]-C.sim[x].pi[h]);const a=cs[0],b=cs[cs.length-1];
-   I=`Par exemple, à la fin de notre partie, l'inflation atteignait ${nf(C.sim[a].pi[h])} % ${en(a)} contre ${nf(C.sim[b].pi[h])} % ${en(b)}, avec le même taux directeur de ${nf(cRate(),2)} %.`}
-  else I="Par exemple, avec le même taux directeur, l'inflation peut être forte dans un pays et faible dans un autre.";
-  return [['a',"Une politique monétaire unique ne peut pas convenir à tous les pays de la zone euro en même temps."],['e',"En effet, la BCE fixe un seul taux directeur pour toute la zone, alors que les pays ne subissent pas les mêmes chocs et n'ont pas la même inflation."],['i',I],['n',"Toutefois, les politiques budgétaires nationales peuvent compenser en partie ces écarts, dans le cadre des règles européennes."]]}
- I=null;
- if(p==='lab'&&lab.sim){const {S,B,m}=lab.sim,h=lab.h,dr=lab.val.r-m.r0,hl=h===4?"au bout d'un an":h===8?'au bout de deux ans':'au bout de cinq ans';
-  if(Math.abs(dr)>.01){up=dr>0;const ok=up?S.piZ[h]<B.piZ[h]:S.uZ[h]<B.uZ[h];
-   if(ok)I=up?`Par exemple, dans ma simulation, avec un taux directeur de ${nf(lab.val.r,2)} % au lieu de ${nf(m.r0,2)} %, l'inflation atteint ${nf(S.piZ[h])} % ${hl}, contre ${nf(B.piZ[h])} % si la BCE ne réagissait pas.`:`Par exemple, dans ma simulation, avec un taux directeur de ${nf(lab.val.r,2)} % au lieu de ${nf(m.r0,2)} %, le chômage atteint ${nf(S.uZ[h])} % ${hl}, contre ${nf(B.uZ[h])} % si la BCE ne réagissait pas.`}}
- if(p==='g'&&G.sim&&G.dec.length){const S=G.sim.S,B=G.sim.B;let k=0,big=-1;G.dec.forEach((d,i)=>{const pr=i?G.dec[i-1].r:G_R0,x=Math.abs(d.r-pr);if(x>big){big=x;k=i}});
-  if(big>.01){const pr=k?G.dec[k-1].r:G_R0,nw=G.dec[k].r,t2=Math.min(G.dec.length,k+3),h=t2*QPT;up=nw>pr;const ok=up?S.piZ[h]<B.piZ[h]:S.uZ[h]<B.uZ[h];
-   if(ok)I=up?`Par exemple, au tour ${k+1}, j'ai relevé le taux de ${nf(pr,2)} % à ${nf(nw,2)} % ; au tour ${t2}, l'inflation de la zone était de ${nf(S.piZ[h])} %, contre ${nf(B.piZ[h])} % si la BCE n'avait pas réagi.`:`Par exemple, au tour ${k+1}, j'ai abaissé le taux de ${nf(pr,2)} % à ${nf(nw,2)} % ; au tour ${t2}, le chômage de la zone était de ${nf(S.uZ[h])} %, contre ${nf(B.uZ[h])} % si la BCE n'avait pas réagi.`}}
- if(!I){up=true;I=HIST}
- A=up?"Une hausse du taux directeur permet de freiner l'inflation.":"Une baisse du taux directeur permet de soutenir l'activité et l'emploi.";
- E=up?"En effet, elle renchérit le refinancement des banques, qui augmentent les taux des crédits : ménages et entreprises empruntent moins, si bien que la demande ralentit.":"En effet, elle rend le refinancement des banques moins cher : les banques baissent les taux des crédits, ménages et entreprises empruntent davantage, si bien que la demande accélère.";
- N=up?"Toutefois, ce freinage a un coût : l'activité ralentit et le chômage peut augmenter.":"Toutefois, si la demande accélère trop, l'inflation risque de repartir à la hausse.";
- return [['a',A],['e',E],['i',I],['n',N]]}
-function aeiRender(p){const K=KIT[p];const L=aeiSentences(p);K.aei=L;if(!K.aord||K.aord.length!==L.length)K.aord=shuffle(L.map((_,i)=>i));K.alab=K.alab||{};
- $('#'+p+'-aei').innerHTML=K.aord.map(i=>`<div class="aeirow" data-i="${i}"><p>${esc(L[i][1])}</p><div class="aeibt">${Object.entries(AEIF).map(([f,[n,c]])=>`<button type="button" style="--fc:${c}" data-al="${f}" data-i="${i}" aria-pressed="${K.alab[i]===f}">${n}</button>`).join('')}</div></div>`).join('');
- $('#'+p+'-afb').textContent='';$('#'+p+'-apar').innerHTML=''}
-function aeiCheck(p){const K=KIT[p],L=K.aei;if(Object.keys(K.alab).length<L.length){$('#'+p+'-afb').textContent='Donnez une fonction à chaque phrase avant de vérifier.';return}
- let ok=0;$('#'+p+'-aei').querySelectorAll('.aeirow').forEach(r=>{const i=+r.dataset.i,g=K.alab[i]===L[i][0];if(g)ok++;r.classList.toggle('good',g);r.classList.toggle('bad',!g)});
- if(ok===L.length){$('#'+p+'-afb').textContent="Bravo ! Voici votre paragraphe argumenté, remis dans l'ordre A → E → I → N :";$('#'+p+'-apar').innerHTML=L.map(([f,t])=>`<p class="kseg" style="--fc:${AEIF[f][1]}"><small>${AEIF[f][0]}</small>${esc(t)}</p>`).join('')+`<button type="button" class="btn ghost" id="${p}-aeiW" style="margin-top:8px">Recopier ce paragraphe dans ma rédaction</button>`}
- else $('#'+p+'-afb').textContent=`${ok} phrase${ok>1?'s':''} sur ${L.length} bien identifiée${ok>1?'s':''}. Indice : l'affirmation énonce l'idée, l'explication commence souvent par « en effet », l'illustration par « par exemple ».`}
-
 function writeKitHTML(p,consigne){
  return `<div class="kit">
  <h2>Rédiger pas à pas</h2>
  <div class="kgoal"><p><b>Objectif.</b> Expliquer, chiffres à l'appui, comment une décision de la BCE se transmet à l'économie.</p><p><b>Critères de réussite</b></p><ol>${CRIT.map(c=>`<li>${c}</li>`).join('')}</ol></div>
  <div class="seg ktabs" role="tablist" aria-label="Étapes" id="${p}-ktabs">
-  <button role="tab" data-s="1" aria-pressed="true">1. J'observe un modèle</button><button role="tab" data-s="2" aria-pressed="false">2. Je vérifie que j'ai compris</button><button role="tab" data-s="a" aria-pressed="false">3. J'argumente (AEI)</button><button role="tab" data-s="3" aria-pressed="false">4. J'écris avec de l'aide</button><button role="tab" data-s="4" aria-pressed="false">5. J'écris seul</button>
+  <button role="tab" data-s="1" aria-pressed="true">1. J'observe un modèle</button><button role="tab" data-s="2" aria-pressed="false">2. Je vérifie que j'ai compris</button><button role="tab" data-s="3" aria-pressed="false">3. J'écris avec de l'aide</button><button role="tab" data-s="4" aria-pressed="false">4. J'écris seul</button>
  </div>
  <div class="kpane" data-s="1">
   <p class="prog">Lisez le paragraphe modèle. Chaque couleur correspond à une étape du raisonnement ; la colonne de droite dit ce que le rédacteur pense en écrivant.</p>
@@ -1303,17 +1257,6 @@ function writeKitHTML(p,consigne){
   <div class="chain"><ol class="slots" id="${p}-slots"></ol><div class="tiles" id="${p}-tiles"></div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn go" id="${p}-check" style="width:auto">Vérifier</button><button type="button" class="btn ghost" id="${p}-redo">Recommencer</button></div>
   <p class="kfb" id="${p}-cfb" aria-live="polite"></p>
- </div>
- <div class="kpane hide" data-s="a">
-  <p class="prog">Un paragraphe argumenté suit le plan <b>AEI</b> : j'<b>affirme</b> une idée, je l'<b>explique</b> par un mécanisme, je l'<b>illustre</b> par un exemple chiffré, puis je peux <b>nuancer</b>.</p>
-  <details class="kbank"><summary>Voir un paragraphe AEI modèle</summary>${AEIMODEL.map(([f,t])=>`<p class="kseg" style="--fc:${AEIF[f][1]};margin-top:6px"><small>${AEIF[f][0]}</small>${t}</p>`).join('')}</details>
-  <h3 style="margin-top:14px">À vous : quelle est la fonction de chaque phrase ?</h3>
-  <p class="prog">Ces phrases sont tirées de votre travail mais elles sont mélangées. Donnez à chacune sa fonction.</p>
-  <div class="aei" id="${p}-aei"></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn go" id="${p}-acheck" style="width:auto">Vérifier</button><button type="button" class="btn ghost" id="${p}-aredo">Mélanger à nouveau</button></div>
-  <p class="kfb" id="${p}-afb" aria-live="polite"></p><div id="${p}-apar"></div>
-  <h3 style="margin-top:16px">Patrons de phrases</h3>
-  <div class="patrons">${PATRONS.map(([f,n,L])=>`<div style="--fc:${AEIF[f][1]}"><b>${n}</b>${L.map(x=>`<i>${x}</i>`).join('')}</div>`).join('')}</div>
  </div>
  <div class="kpane hide" data-s="3">
   <p class="prog">Complétez oralement ou par écrit chaque amorce. Bloqué ? Touchez un trou pour afficher un indice tiré de vos résultats.</p>
@@ -1348,8 +1291,7 @@ function kitCheck(p){
  const links=[/refinanc/,/taux (d'intérêt )?des crédits|taux d'intérêt/,/crédit|emprunt/,/demande|consommation|investissement/,/inflation|prix/,/chômage|emploi|croissance|activité/].filter(r=>r.test(t)).length;
  const dec=/taux directeur|taux de la facilité/.test(t)&&/de\s*[−-]?\d+([,.]\d+)?\s*%\s*à\s*[−-]?\d+([,.]\d+)?\s*%/.test(t);
  const nu=['toutefois','cependant','néanmoins','en revanche','mais','limite','coût','délai'].some(has);
- const aei=has('en effet')&&['par exemple','ainsi','comme le montre',"c'est le cas"].some(has);
- const it=[dec,aei,links>=3,nc>=3,nn>=2,nu];
+ const it=[dec,links>=3,nc>=3,nn>=2,nu];
  $('#'+p+'-wfb').innerHTML=CRIT.map((c,i)=>`<li class="${it[i]?'ok':'ko'}"><span>${it[i]?'✓':'○'}</span> ${c}</li>`).join('')+`<li class="ko"><span></span> ${t.split(/\s+/).filter(Boolean).length} mots</li>`;
  try{localStorage.setItem('bce-obs-'+p,obs.value)}catch(e){}
 }
@@ -1370,10 +1312,6 @@ function bindKit(p,prov,bilan){
   const tab=e.target.closest('[data-s][role=tab]');if(tab){root.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-pressed',x===tab));root.querySelectorAll('.kpane').forEach(x=>x.classList.toggle('hide',x.dataset.s!==tab.dataset.s));return}
   const tl=e.target.closest('.tile[data-k]');if(tl){KIT[p].ans.push(+tl.dataset.k);kitChain(p);return}
   const pl=e.target.closest('.tile[data-a]');if(pl){KIT[p].ans.splice(+pl.dataset.a,1);kitChain(p);return}
-  const al=e.target.closest('[data-al]');if(al){KIT[p].alab[al.dataset.i]=al.dataset.al;al.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===al));al.closest('.aeirow').classList.remove('good','bad');return}
-  if(e.target.closest('#'+p+'-acheck')){aeiCheck(p);return}
-  if(e.target.closest('#'+p+'-aredo')){KIT[p].aord=null;KIT[p].alab={};aeiRender(p);return}
-  if(e.target.closest('#'+p+'-aeiW')){const o=$('#'+p+'-obs');o.value=(o.value?o.value+'\n\n':'')+KIT[p].aei.map(x=>x[1]).join(' ');kitCheck(p);root.querySelector('[role=tab][data-s="4"]').click();o.focus();return}
   const h=e.target.closest('.hole');if(h){const on=h.classList.toggle('shown');h.textContent=on?h.dataset.h:'……';return}
  });
  $('#'+p+'-check').addEventListener('click',()=>{const K=KIT[p],n=CHAIN[K.dir].length;
@@ -1384,12 +1322,12 @@ function bindKit(p,prov,bilan){
  $('#'+p+'-redo').addEventListener('click',()=>kitChain(p,true));
  $('#'+p+'-toW').addEventListener('click',()=>{const t=[...root.querySelectorAll('#'+p+'-frames p')].map(x=>[...x.childNodes].map(n=>n.nodeType===3?n.textContent:'…').join('')).join(' ');const o=$('#'+p+'-obs');o.value=(o.value?o.value+'\n\n':'')+t;kitCheck(p);root.querySelector('[role=tab][data-s="4"]').click();o.focus()});
  const obs=$('#'+p+'-obs');try{obs.value=localStorage.getItem('bce-obs-'+p)||''}catch(e){}
- obs.addEventListener('input',()=>kitCheck(p));kitCheck(p);KIT[p].alab={};try{aeiRender(p)}catch(e){}
+ obs.addEventListener('input',()=>kitCheck(p));kitCheck(p);
  $('#'+p+'-copy').addEventListener('click',()=>{const t=bilan()+'\n\nMa rédaction :\n'+(obs.value||'(vide)'),msg=$('#'+p+'-msg'),out=$('#'+p+'-out');
   const manual=()=>{out.value=t;out.hidden=false;msg.textContent='Copie automatique impossible : sélectionnez le texte ci-dessous.'};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>msg.textContent='Bilan copié : collez-le dans l\'ENT, Moodle ou un mail à votre professeur.',manual);else manual()});
 }
-function kitRefresh(p){if(!KIT[p])return;kitChain(p);kitFrames(p);KIT[p].alab=KIT[p].alab||{};aeiRender(p)}
+function kitRefresh(p){if(!KIT[p])return;kitChain(p);kitFrames(p)}
 
 // =====================================================================
 // JEU EN COOP (Conseil des gouverneurs, écran projeté)
