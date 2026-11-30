@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<!--
+  Présider la BCE — © 2026 Mehdi Chouabi.
+  Licence CC BY-NC-SA 4.0 : https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+  Toute réutilisation ou adaptation doit citer l'auteur (Mehdi Chouabi), rester non commerciale
+  et être partagée sous la même licence.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Présider la BCE</title>
+<meta name="description" content="Simulateur et jeux pédagogiques de politique monétaire pour les SES : présidez la BCE, pilotez les taux directeurs et observez leurs effets sur l'inflation, la croissance et l'emploi.">
+<meta name="theme-color" content="#e6261f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* VOICE everyday learning tool, a game with serious economics underneath
+   IDEA a metro map of monetary transmission: the ECB decision travels down coloured lines to prices and jobs
+   PICTURE the transmission network, stations lit with the effect of the player's decision at the chosen horizon
+   COLOUR white, black ink; red = interest-rate/credit line, green = bank line, blue = exchange line, amber = expectations line
+   TYPE Figtree 800 for titles and figures, Figtree 400 for text
+   LAYOUT mission strip on top; decision panel left, network right; results, writing help, lexicon below; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#0b0b10,#eef1f5);--mute:light-dark(#5a5f6b,#a3a9b5);--line:light-dark(#e3e5ea,#262b34);--panel:light-dark(#f5f6f8,#161a21);--red:#e6261f;--blue:light-dark(#0a5cff,#5b93ff);--amber:#ffb400;--green:#00a05a;--refc:light-dark(#9aa0ab,#6c7380)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.2vw,46px);text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:12px}
+h3{font-size:18px;margin-bottom:6px}
+p{margin:0 0 10px}
+.band{padding-block:clamp(22px,3.4vw,44px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{border-bottom:6px solid var(--red)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:end;justify-content:space-between}
+.lede{color:var(--mute);max-width:60ch;margin-top:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn{font:600 15px Figtree,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button small{display:block;font-weight:400;font-size:13px;opacity:.75}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff;font-size:17px;width:100%;min-height:52px}
+.btn.go:hover{filter:brightness(1.08)}
+.btn.ghost:hover,.seg button:hover{border-color:var(--ink)}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px}
+.mcard{text-align:left;font:inherit;color:inherit;background:var(--panel);border:2px solid transparent;border-radius:14px;padding:12px 14px;cursor:pointer;min-height:44px}
+.mcard[aria-pressed=true]{border-color:var(--red);background:var(--bg)}
+.mcard b{display:block;font-size:16px;line-height:1.25}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;margin:6px 6px 0 0;background:var(--line)}
+.tag.asym{background:var(--amber);color:#1a1300}
+.brief{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:18px;background:var(--panel);border-radius:14px;padding:16px 18px}
+.brief .news{font-size:17px}
+.prog{font-size:14px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+thead th{font-weight:600;color:var(--mute);font-size:14px}
+.game{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:22px;align-items:start}
+.panel{background:var(--panel);border-radius:14px;padding:16px}
+.ctl{padding:10px 0;border-bottom:1px solid var(--line)}
+.ctl:last-of-type{border-bottom:0}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-weight:600;align-items:baseline}
+.ctl output{font-weight:800;font-size:18px;white-space:nowrap}
+.ctl .hint{font-size:13px;color:var(--mute);margin:2px 0 0}
+input[type=range]{width:100%;height:44px;background:transparent;accent-color:var(--red);margin:0}
+.info{font:600 13px Figtree,sans-serif;border:1.5px solid var(--mute);color:var(--mute);background:transparent;border-radius:99px;width:24px;height:24px;padding:0;cursor:pointer;flex:none;margin-left:4px}
+.info:hover{border-color:var(--ink);color:var(--ink)}
+.term{border:0;background:none;font:inherit;color:inherit;padding:0;text-decoration:underline dotted 1.5px;text-underline-offset:3px;cursor:help}
+.group{font-size:14px;font-weight:800;margin:14px 0 0;color:var(--mute)}
+.map{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px 14px}
+.maphead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.fig{position:relative;min-height:440px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:4px}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin-top:12px}
+.kpi{border-top:3px solid var(--ink);padding-top:6px}
+.kpi span{font-size:14px;color:var(--mute);display:block}
+.kpi b{font-size:clamp(24px,3vw,32px);font-weight:800;white-space:nowrap}
+.kpi small{display:block;font-size:13px;color:var(--mute)}
+.waiting{color:var(--mute);font-size:15px;margin-top:10px}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px 26px;align-items:center}
+.big{font-size:clamp(56px,8vw,84px);font-weight:800;line-height:1;white-space:nowrap}
+.big small{font-size:22px;color:var(--mute)}
+.crit{list-style:none;margin:0;padding:0}
+.crit li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.crit .ok{color:var(--green);font-weight:800}.crit .mid{color:#c98a00;font-weight:800}.crit .ko{color:var(--red);font-weight:800}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:16px}
+.chart h3{font-size:16px}
+.chart .fig{min-height:200px}
+.chart .fig svg text{font-size:12px;fill:var(--mute)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:6px 9px;border-radius:8px;white-space:nowrap;display:none;z-index:2}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.steps{margin:0;padding-left:22px}
+.steps li{margin-bottom:8px}
+.frames p{background:var(--panel);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.frames .blank{display:inline-block;min-width:3.5em;border-bottom:2px solid var(--ink);text-align:center;font-weight:600}
+.frames .fill{font-weight:800;background:color-mix(in srgb,var(--amber) 35%,transparent);border-radius:4px;padding:0 3px}
+.conn{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px;font-size:15px}
+.conn div{border-left:3px solid var(--red);padding-left:10px}
+.conn b{display:block}
+.scroll{overflow-x:auto}
+.lex{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin-top:12px}
+.lex article{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.lex h3{font-size:16px}
+.lex p{font-size:15px;margin:0}
+.src{font-size:13px;color:var(--mute);margin-top:4px!important}
+input[type=search]{font:16px Figtree,sans-serif;width:min(100%,360px);min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--mute);background:var(--bg);color:var(--ink)}
+.dlg{position:fixed;inset:auto 16px 16px auto;max-width:min(420px,calc(100vw - 32px));background:var(--ink);color:var(--bg);border-radius:14px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:10;display:none}
+.dlg h3{font-size:17px}
+.dlg p{font-size:15px}
+.dlg .src{color:inherit;opacity:.75}
+.dlg button{position:absolute;top:8px;right:8px;background:none;border:0;color:inherit;font-size:22px;width:36px;height:36px;cursor:pointer}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{font-weight:800;cursor:pointer;min-height:32px}
+.hide{display:none!important}
+.alt{background:var(--panel)}
+.tag.real{background:var(--blue);color:#fff}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;margin-top:6px;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+.pres{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.yearlab{margin:2px 0 0;font-weight:600;color:var(--red)}
+.namel{display:block;font-weight:600;margin-top:6px}
+input[type=text],textarea{font:16px/1.5 Figtree,sans-serif;width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--mute);background:var(--bg);color:var(--ink);margin-top:4px}
+input[type=text]{min-height:44px}
+.news{background:var(--bg);border-left:4px solid var(--ink);border-radius:8px;padding:10px 12px;margin:12px 0 4px;font-size:15px}
+.flash{color:var(--red)}
+.years{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0 4px}
+.yr{border-radius:10px;padding:6px 8px;background:var(--panel);font-size:13px;border:2px solid transparent}
+.yr span{display:block;color:var(--mute)}.yr b{font-size:15px;white-space:nowrap}
+.yr.now{border-color:var(--red)}.yr.ok{background:color-mix(in srgb,var(--green) 22%,var(--bg))}.yr.mid{background:color-mix(in srgb,var(--amber) 30%,var(--bg))}.yr.ko{background:color-mix(in srgb,var(--red) 20%,var(--bg))}
+.actors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.actor{margin:0;display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:start}
+.actor figcaption{background:var(--bg);border:1.5px solid var(--line);border-radius:4px 14px 14px 14px;padding:8px 11px;font-size:15px}
+.actor b{display:block;font-size:14px}
+.write{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px}
+.wfb li{grid-template-columns:24px minmax(0,1fr)}
+.wfb .ok span{color:var(--green);font-weight:800}.wfb .ko span{color:var(--mute)}
+@media(max-width:860px){.write{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.yr{padding:5px}.yr b{font-size:12px}.yr .l{display:none}}
+.yr .l{font-style:normal}
+#c-rank td:nth-child(2),#c-rank td:nth-child(3),#c-rank th:nth-child(2),#c-rank th:nth-child(3){text-align:left;white-space:normal}
+.foot{background:var(--panel);color:var(--mute);padding:14px max(5vw,16px);font-size:14px}
+.foot .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px 40px}
+.foot p{margin:0 0 8px;font-size:15px}.foot .prog{color:color-mix(in srgb,var(--bg) 70%,var(--ink))}
+.foot a{color:var(--mute);font-weight:600;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.ftitle{font-weight:800;font-size:17px!important}
+.narrow>*{max-width:680px}
+.legal h2{font-size:20px;margin:22px 0 6px}
+.cite{background:var(--panel);border-left:4px solid var(--red);border-radius:8px;padding:10px 14px;font-weight:600}
+.plain{margin:6px 0 0;padding-left:20px}.plain li{margin:3px 0}
+.mails{list-style:none;padding:0;margin:8px 0 16px}.mails li{margin:4px 0}.mails a{color:var(--ink);font-weight:600;overflow-wrap:anywhere;text-underline-offset:3px}
+.foot .fgrid{align-items:center}
+.lvlnote{background:var(--bg);border-left:4px solid var(--red);border-radius:8px;padding:8px 12px;font-size:15px}
+.startcard{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:10px}
+.piles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.pile.small .gcard{min-height:150px}.pile.small .backin{padding:10px 12px}.pile.small .backin b{font-size:20px}.pile.small .btn{font-size:13px;min-height:44px;padding:6px 8px;text-align:center}
+.ind2{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:4px 12px;font-size:14px}
+.ind2 span{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dotted var(--line);padding:2px 0}.ind2 b{white-space:nowrap}
+.bad{color:var(--red);font-weight:800}
+.pacte{font-size:13px;font-weight:700;margin:6px 0 0;padding:3px 8px;border-radius:6px;display:inline-block}
+.pacte.ok{background:color-mix(in srgb,var(--green) 16%,var(--bg));color:color-mix(in srgb,var(--green) 70%,var(--ink))}.pacte.ko{background:color-mix(in srgb,var(--red) 14%,var(--bg));color:var(--red)}
+.quote{font-size:14px;font-style:italic;color:var(--mute);margin:6px 0 0}
+.vlab{font-size:13px;font-weight:800;margin:10px 0 0;color:var(--mute)}
+.votes.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.brief2{margin:0;padding-left:18px}.brief2 li{margin:5px 0;font-size:15px}
+.mfilter{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 6px}
+.mgroup{margin-top:22px}.mgroup h2{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.mgroup h2 .tag{margin:0}
+.mcard2{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;background:var(--bg)}
+.mcard2 h3{font-size:17px}
+.mchain{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;align-items:stretch;gap:6px 0}
+.mchain li{background:var(--panel);border-radius:8px;padding:6px 10px;font-size:15px;display:flex;align-items:center}
+.mchain .arr{color:var(--red);font-weight:800;display:flex;align-items:center;padding:0 6px}
+.mchain li:last-of-type{background:color-mix(in srgb,var(--amber) 25%,var(--bg));font-weight:600}
+.mx{font-size:15px;margin:8px 0 0;color:var(--ink)}.mx::before{content:"À noter : ";font-weight:800}
+.mn{font-size:14px;color:var(--mute);margin:8px 0 0}
+.kit{margin-top:26px}
+.kgoal{background:var(--bg);border:1.5px solid var(--line);border-left:5px solid var(--ink);border-radius:12px;padding:12px 16px;margin:10px 0 14px}
+.kgoal ol{margin:4px 0 0;padding-left:22px}.kgoal li{margin:2px 0}
+.ktabs{margin-bottom:12px}
+.krow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start;margin-bottom:8px}
+.kseg{margin:0;background:var(--bg);border-left:5px solid var(--fc);border-radius:8px;padding:8px 12px;font-size:16px}
+.kseg small{display:block;color:var(--fc);font-weight:800;font-size:13px}
+.knote{margin:0;font-size:14px;color:var(--mute);font-style:italic;padding-top:8px}
+.chain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:10px 0}
+.slots{margin:0;padding-left:26px;display:grid;gap:6px}.slots li{min-height:44px}
+.slots .empty{display:block;border:2px dashed var(--line);border-radius:10px;padding:10px;color:var(--mute)}
+.tiles{display:flex;flex-direction:column;gap:6px}
+.tile{font:600 15px Figtree,sans-serif;text-align:left;width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.tile.placed{background:var(--panel)}.tile.good{border-color:var(--green);background:color-mix(in srgb,var(--green) 18%,var(--bg))}.tile.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--bg))}
+.kfb{font-weight:600;margin-top:8px}
+.hole{font:800 15px Figtree,sans-serif;border:0;border-bottom:2px solid var(--ink);background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--ink);padding:0 6px;min-width:3.5em;cursor:pointer;border-radius:4px 4px 0 0}
+.hole.shown{background:color-mix(in srgb,var(--amber) 40%,transparent)}
+.kbank{margin-top:10px}
+.steps.two{columns:2;column-gap:32px}.steps.two li{break-inside:avoid}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:99px;padding:6px 12px;min-height:44px;background:var(--bg);cursor:pointer}
+.chip input{width:18px;height:18px;accent-color:var(--red)}
+.cnames{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:4px 14px;margin-top:8px}
+.cnames .namel{display:flex;gap:6px;align-items:center;font-size:14px}
+select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--mute);background:var(--bg);color:var(--ink);margin-top:4px}
+.chead{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin-bottom:10px}
+.chead>div{background:var(--bg);border-radius:12px;padding:8px 12px;border:1.5px solid var(--line)}
+.chead span{display:block;font-size:13px}.chead b{font-size:clamp(22px,2.6vw,30px);font-weight:800;white-space:nowrap}.chead small{font-size:15px;color:var(--mute)}
+.thermo{margin:6px 0 16px}
+.th{position:relative;height:18px;border-radius:99px;background:linear-gradient(90deg,#5b93ff,#e3e5ea 30%,#e3e5ea 45%,#ffb400 70%,#e6261f)}
+.th .tband{position:absolute;top:-4px;bottom:-4px;border:3px solid var(--green);border-radius:8px}
+.th .mk{position:absolute;top:-10px;width:4px;height:38px;background:var(--ink);transform:translateX(-2px);transition:left .6s}
+.th .mk span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-weight:800;white-space:nowrap}
+.thl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+.cgrid{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:18px;align-items:start}
+.seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:620px){.seats{grid-template-columns:minmax(0,1fr)}}
+.seat{background:var(--bg);border-radius:14px;border:2px solid var(--line);border-top:6px solid var(--cc);padding:10px 12px}
+.seat.hit{border-color:var(--cc);box-shadow:0 0 0 4px color-mix(in srgb,var(--cc) 25%,transparent)}
+.sh{display:flex;gap:10px;align-items:center}.sh>div{flex:1}.sh b{display:block;font-size:17px;line-height:1.2}.sh span{font-size:13px;color:var(--mute)}
+.pts{font-weight:800;font-size:24px;white-space:nowrap}.pts small{font-size:13px;color:var(--mute)}
+.mis{font-size:15px;margin:8px 0}.st{font-weight:800;font-size:13px;white-space:nowrap;margin-left:4px}.st.ok{color:var(--green)}.st.near{color:#c98a00}.st.ko{color:var(--red)}
+.ind{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}.ind b{white-space:nowrap}
+.votes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:10px}
+.votes button{font:700 15px Figtree,sans-serif;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.votes button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vote-shown{font-weight:800;margin:8px 0 0}
+.cact{margin-top:12px}.cact .btn{width:100%}
+.decision{background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:10px 12px}
+.scope{font-weight:800;font-size:14px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 6px}
+@media(max-width:860px){.cgrid{grid-template-columns:minmax(0,1fr)}.krow,.chain{grid-template-columns:minmax(0,1fr)}.steps.two{columns:1}}
+@media(max-width:860px){.game{grid-template-columns:minmax(0,1fr)}.brief,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.score{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.fig{min-height:520px}.chart .fig{min-height:200px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.draw path.ser{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:dr 1.1s ease-out forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.topbar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:4px solid var(--red)}
+.tb{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;padding:8px max(5vw,16px)}
+.topbar .wrap{max-width:none}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;color:var(--ink);text-decoration:none}
+.av-pres.mini svg{width:34px;height:34px}
+.nav{display:flex;flex-wrap:wrap;gap:4px}
+.nav a{color:var(--ink);text-decoration:none;font-weight:600;padding:10px 12px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
+.nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.nav a:hover{background:var(--panel)}.nav a[aria-current=page]:hover{background:var(--ink)}
+.seg.small button{min-height:40px;padding:6px 10px;font-size:14px}
+.vt{font-size:clamp(28px,3.4vw,40px);margin-bottom:14px}
+.hero h1{font-size:clamp(36px,5.4vw,60px)}
+.cast{display:flex;gap:6px;margin:18px 0 6px}.cast svg{width:56px;height:56px}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:16px}
+.door{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--ink);background:var(--panel);border:2px solid transparent;border-radius:18px;padding:18px 20px}
+.door:hover,.door:focus-visible{border-color:var(--red)}
+.door svg{width:100%;max-height:150px;background:var(--bg);border-radius:12px;padding:10px}
+.door h2{font-size:30px;margin:6px 0 0}.door p{margin:0;flex:1}
+.door .btn{width:auto;align-self:flex-start;display:inline-flex;align-items:center;margin-top:6px}
+.felt{background:color-mix(in srgb,var(--green) 10%,var(--bg))}
+.gstart{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:26px;align-items:center}
+.slot{max-width:280px;justify-self:center;width:100%}
+.gtable{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:22px;align-items:start}
+.cards2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.gcard{border-radius:16px;background:var(--bg);box-shadow:0 2px 0 var(--line),0 6px 18px rgba(0,0,0,.08);overflow:hidden;min-height:260px;display:flex;flex-direction:column}
+.gcard.new{animation:flip .5s ease-out}
+#g-journal td:nth-child(2),#g-journal th:nth-child(2){text-align:left;white-space:normal}
+.gcard .ghead{display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:800;font-size:14px}
+.gcard .gbody{padding:10px 12px 14px;flex:1}
+.gcard h3{font-size:19px}.gcard p{font-size:15px}
+.gcard.back{background:repeating-linear-gradient(45deg,var(--red) 0 10px,color-mix(in srgb,var(--red) 80%,#000) 10px 20px);display:grid;place-items:center;animation:none}
+.backin{background:var(--bg);border-radius:12px;padding:18px 22px;text-align:center}.backin b{display:block;font-size:30px;letter-spacing:.04em}.backin span{color:var(--mute);font-size:14px}
+@keyframes flip{from{transform:rotateY(80deg);opacity:.3}to{transform:none;opacity:1}}
+.diff{font-weight:800;color:var(--amber);margin:0 0 6px;font-size:15px}
+.say{font:600 13px Figtree,sans-serif;margin-top:10px;min-height:36px;padding:4px 10px;border-radius:99px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.etags{display:flex;flex-wrap:wrap;gap:6px}.etag{font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--panel)}
+.etag.up{background:color-mix(in srgb,var(--green) 22%,var(--bg))}.etag.dn{background:color-mix(in srgb,var(--red) 18%,var(--bg))}
+.pile{border:0;background:none;padding:0;width:100%;cursor:pointer;display:flex;flex-direction:column;gap:8px;font:inherit}
+.pile .btn{width:100%;display:flex;align-items:center;justify-content:center}
+.board{background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px}
+.bhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.gscore b{font-size:34px;font-weight:800}.gscore small{color:var(--mute);margin-left:4px}
+.track{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:12px 0}
+.cell{border-radius:10px;background:var(--panel);text-align:center;padding:6px 2px;border:2px solid transparent;font-size:13px}
+.cell span{display:block;color:var(--mute)}.cell b{font-size:15px;min-height:1.2em;display:block}
+.cell.now{border-color:var(--red)}.cell.ok{background:color-mix(in srgb,var(--green) 25%,var(--bg))}.cell.near{background:color-mix(in srgb,var(--amber) 32%,var(--bg))}.cell.ko{background:color-mix(in srgb,var(--red) 18%,var(--bg))}
+@media(max-width:960px){.gtable{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.topbar{position:static}.gstart{grid-template-columns:minmax(0,1fr)}.nav{order:3;width:100%}.nav a{padding:8px 10px}}
+@media(max-width:480px){.cell{padding:4px 0;font-size:11px}.cell b{font-size:12px}.cards2{grid-template-columns:minmax(0,1fr)}.gcard{min-height:0}}
+</style>
+
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap tb">
+    <a class="brand" href="#accueil"><span class="av-pres mini"></span>Présider la BCE</a>
+    <nav class="nav" aria-label="Navigation principale"><a href="#accueil">Accueil</a><a href="#simulation">Simulation</a><a href="#jeu">Jeu solo</a><a href="#coop">Jeu en coop</a><a href="#mecanismes">Mécanismes</a><a href="#ressources">Lexique</a><a href="#contact">Contact</a></nav>
+    <div class="seg small" role="group" aria-label="Niveau" id="levels">
+      <button data-l="1" aria-pressed="true">Découverte</button>
+      <button data-l="2" aria-pressed="false">Approfondissement</button>
+      <button data-l="3" aria-pressed="false">Expert</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ================= ACCUEIL ================= -->
+<div id="v-accueil" class="view">
+  <section class="band hero">
+    <div class="wrap">
+      <h1>Présider la BCE</h1>
+      <p class="lede">Prenez la place de la présidence de la Banque centrale européenne. Fixez les taux, observez la transmission à l'économie et tenez votre mandat face aux chocs.</p>
+      <div class="cast" id="home-cast" aria-hidden="true"></div>
+      <div class="doors">
+        <a class="door" href="#simulation">
+          <svg viewBox="0 0 220 110" aria-hidden="true"><polyline points="10,60 50,60 90,60 130,60 170,60 210,60" fill="none" stroke="var(--red)" stroke-width="8" stroke-linecap="round"/><polyline points="50,60 66,18 150,18 170,60" fill="none" stroke="var(--blue)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><polyline points="30,96 110,96 130,60" fill="none" stroke="var(--green)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><g fill="var(--bg)" stroke="var(--ink)" stroke-width="4"><circle cx="10" cy="60" r="8"/><circle cx="50" cy="60" r="6"/><circle cx="90" cy="60" r="6"/><circle cx="130" cy="60" r="6"/><circle cx="170" cy="60" r="6"/><circle cx="210" cy="60" r="8"/><circle cx="66" cy="18" r="6"/><circle cx="150" cy="18" r="6"/><circle cx="30" cy="96" r="6"/></g></svg>
+          <h2>Simulation</h2>
+          <p>Le laboratoire. Choisissez une situation, déplacez les curseurs et voyez aussitôt les effets sur cinq ans, canal par canal, avec des patrons pour rédiger votre analyse.</p>
+          <span class="btn go">Entrer dans le laboratoire</span>
+        </a>
+        <a class="door" href="#jeu">
+          <svg viewBox="0 0 220 110" aria-hidden="true"><g transform="rotate(-12 80 60)"><rect x="52" y="14" width="58" height="82" rx="8" fill="var(--blue)"/><rect x="58" y="20" width="46" height="70" rx="5" fill="none" stroke="#fff" stroke-width="2"/></g><g transform="rotate(4 120 58)"><rect x="92" y="12" width="58" height="82" rx="8" fill="var(--red)"/><rect x="98" y="18" width="46" height="70" rx="5" fill="none" stroke="#fff" stroke-width="2"/></g><g transform="rotate(16 160 62)"><rect x="132" y="16" width="58" height="82" rx="8" fill="var(--ink)"/><circle cx="161" cy="57" r="16" fill="none" stroke="var(--bg)" stroke-width="4"/><circle cx="161" cy="57" r="6" fill="var(--bg)"/></g></svg>
+          <h2>Jeu solo</h2>
+          <p>Le jeu de cartes. Piochez un objectif secret parmi 20, puis affrontez 10 tours d'événements (crises, météo, commerce, énergie) en ajustant vos décisions pour rester dans la cible.</p>
+          <span class="btn go">Lancer une partie</span>
+        </a>
+        <a class="door" href="#coop">
+          <svg viewBox="0 0 220 110" aria-hidden="true"><ellipse cx="110" cy="62" rx="70" ry="30" fill="var(--panel)" stroke="var(--ink)" stroke-width="4"/><text x="110" y="68" text-anchor="middle" font-size="16" font-weight="800" fill="var(--ink)">BCE</text><g stroke="var(--bg)" stroke-width="3"><circle cx="40" cy="40" r="13" fill="#b8860b"/><circle cx="180" cy="40" r="13" fill="var(--blue)"/><circle cx="40" cy="88" r="13" fill="var(--green)"/><circle cx="180" cy="88" r="13" fill="var(--red)"/></g></svg>
+          <h2>Jeu en coop</h2>
+          <p>Le Conseil des gouverneurs, projeté au tableau. Chaque groupe représente la banque centrale d'un pays avec sa mission. Les cartes frappent un pays, une région ou toute la zone ; on vote ensemble le taux unique.</p>
+          <span class="btn go">Réunir le Conseil</span>
+        </a>
+      </div>
+      <p class="prog" style="margin-top:14px">Choisissez le niveau en haut de page pour la simulation et le jeu solo : Découverte (Première), Approfondissement (Terminale), Expert (formation des enseignants). Le jeu en coop est conçu pour la Terminale.</p>
+          </div>
+  </section>
+</div>
+
+<!-- ================= SIMULATION ================= -->
+<div id="v-simulation" class="view hide">
+  <section class="band">
+    <div class="wrap">
+      <h1 class="vt">Simulation</h1>
+      <h2>1. Choisissez une situation</h2>
+      <div class="missions" id="lab-missions"></div>
+      <div class="brief" id="lab-brief"></div>
+    </div>
+  </section>
+  <section class="band alt">
+    <div class="wrap game">
+      <div class="panel">
+        <div class="pres"><span class="av-pres"></span><h2 style="margin:0">2. Vos instruments</h2></div>
+        <div id="lab-controls"></div>
+        <button type="button" class="btn ghost" id="lab-reset" style="width:100%;margin-top:8px">Revenir aux réglages de départ</button>
+      </div>
+      <div class="map">
+        <div class="maphead">
+          <h2 style="margin:0">3. La transmission</h2>
+          <div class="seg" role="group" aria-label="Horizon" id="lab-horizons">
+            <button data-h="4" aria-pressed="false">Court terme · 1 an</button>
+            <button data-h="8" aria-pressed="true">Moyen terme · 2 ans</button>
+            <button data-h="20" aria-pressed="false">Long terme · 5 ans</button>
+          </div>
+        </div>
+        <div class="fig" id="lab-metro"><svg role="img" aria-label="Carte des canaux de transmission"></svg></div>
+        <div class="legend" id="lab-mlegend"></div>
+        <div class="kpis" id="lab-kpis"></div>
+      </div>
+    </div>
+    <div class="wrap" style="margin-top:26px">
+      <h2>Les acteurs réagissent</h2>
+      <div class="actors" id="lab-actors"></div>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap">
+      <h2>4. Les effets sur cinq ans</h2>
+      <div class="charts" id="lab-charts"></div>
+      <div class="legend" id="lab-clegend" style="margin-top:12px"></div>
+    </div>
+  </section>
+  <section class="band alt">
+    <div class="wrap">
+      <div><h2>5. Ce qui se passe</h2><ol class="steps two" id="lab-story"></ol></div>
+    </div>
+    <div class="wrap" id="lab-kit-w"><div id="lab-kit"></div></div>
+  </section>
+</div>
+
+<!-- ================= JEU ================= -->
+<div id="v-jeu" class="view hide">
+  <section class="band felt">
+    <div class="wrap">
+      <h1 class="vt">Jeu solo</h1>
+      <div id="g-start" class="gstart">
+        <div>
+          <h2>Règle du jeu</h2>
+          <ol class="steps">
+            <li>Piochez une <b>carte objectif</b> parmi 20 : c'est votre mission pour toute la partie.</li>
+            <li>À chaque tour (un semestre), piochez une <b>carte événement</b> : bonne ou mauvaise nouvelle pour l'économie.</li>
+            <li>Ajustez votre taux directeur (et vos autres instruments selon le niveau), puis jouez le tour.</li>
+            <li>Objectif atteint à la fin du tour : <b>+10 points</b>. Presque atteint : <b>+5</b>. La partie dure <b>10 tours</b>.</li>
+          </ol>
+          <p class="prog">Attention : une décision met plusieurs trimestres à agir, et un changement de taux de plus d'un point en un tour inquiète les marchés.</p>
+          <label class="namel" for="g-name">Votre prénom</label>
+          <input type="text" id="g-name" maxlength="30" placeholder="Ex. Léa" autocomplete="given-name">
+          <p class="prog" id="g-nmsg" aria-live="polite" style="color:var(--red);margin:4px 0 0"></p>
+          <button type="button" class="btn go" id="g-drawobj" style="margin-top:12px">Piocher ma carte objectif</button>
+        </div>
+        <div class="slot" id="g-objslot"></div>
+      </div>
+
+      <div id="g-table" class="hide">
+        <div class="gtable">
+          <div class="gcol">
+            <div class="cards2"><div id="g-obj"></div><div id="g-evt"></div></div>
+            <div class="panel" style="margin-top:14px">
+              <div class="pres"><span class="av-pres"></span><div><h2 style="margin:0">Vos décisions</h2><p class="yearlab" id="g-turnlab"></p></div></div>
+              <div id="g-controls"></div>
+              <div id="g-warn"></div>
+              <button type="button" class="btn go" id="g-play">Jouer le tour</button>
+              <button type="button" class="btn ghost" id="g-new" style="width:100%;margin-top:8px">Abandonner et recommencer</button>
+            </div>
+          </div>
+          <div class="gcol">
+            <div class="board">
+              <div class="bhead"><h2 style="margin:0">Plateau</h2><div class="gscore" id="g-score"></div></div>
+              <div class="track" id="g-track"></div>
+              <div id="g-status"></div>
+            </div>
+            <div id="g-after" class="hide">
+              <div class="actors" id="g-actors" style="margin-top:14px"></div>
+              <div class="charts" id="g-charts"></div>
+              <div class="legend" id="g-clegend" style="margin-top:10px"></div>
+              <h3 style="margin-top:16px">Journal de la partie</h3>
+              <div class="scroll"><table id="g-journal"><thead><tr><th>Tour</th><th>Événement</th><th>Taux</th><th>Inflation</th><th>Chômage</th><th>Points</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt hide" id="g-end">
+    <div class="wrap">
+      <div class="score"><div id="g-final"></div><div id="g-recap"></div>
+      </div>
+      <div id="g-kit"></div>
+      <h3 style="margin-top:22px">Classement sur cet appareil</h3>
+      <div class="scroll"><table id="g-hist"><thead><tr><th>Rang</th><th>Prénom</th><th>Objectif</th><th>Niveau</th><th>Score</th><th>Titre</th></tr></thead><tbody></tbody></table></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button type="button" class="btn go" id="g-again" style="width:auto">Nouvelle partie</button><button type="button" class="btn ghost" id="g-clear">Effacer le classement</button></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= COOP ================= -->
+<div id="v-coop" class="view hide">
+  <section class="band felt">
+    <div class="wrap">
+      <h1 class="vt">Jeu en coop : le Conseil des gouverneurs</h1>
+      <div id="c-setup" class="gstart">
+        <div>
+          <h2>Règle du jeu</h2>
+          <ol class="steps">
+            <li>Chaque groupe représente la <b>banque centrale nationale</b> d'un pays et reçoit une <b>mission</b> propre à son pays.</li>
+            <li>La partie commence par une <b>situation de départ</b>. Puis, à chaque tour (un semestre), on pioche dans l'une des trois pioches : <b>cartes individuelles</b> (un pays), <b>cartes collectives</b> (toute la zone) ou <b>événements aléatoires</b> (une région ou un pays désigné par le jeu).</li>
+            <li>Les groupes débattent puis votent une variation du <b>taux directeur unique</b>. Le vote médian l'emporte ; en cas d'égalité, le président de la BCE (l'enseignant) tranche. Selon le niveau, chaque pays fixe aussi sa <b>politique budgétaire</b>, sous le regard du pacte de stabilité.</li>
+            <li>Chaque tour où l'inflation de la zone reste entre 1,5 et 2,5 % rapporte <b>10 points collectifs</b>. Les missions nationales rapportent des points à chaque groupe. Victoire collective à 60 % du score maximal.</li>
+          </ol>
+          <p class="lvlnote" id="c-lvlnote"></p>
+          <h3 style="margin-top:14px">Pays autour de la table</h3>
+          <div class="chips" id="c-countries"></div>
+          <div id="c-names" class="cnames"></div>
+          <label class="namel" for="c-start-sel">Situation de départ</label>
+          <select id="c-start-sel"></select>
+          <h3 style="margin-top:14px">Pioches utilisées</h3>
+          <div class="chips" id="c-decks"></div>
+          <label class="namel" for="c-turns">Nombre de tours</label>
+          <select id="c-turns"><option value="6">6 tours (environ 30 min)</option><option value="8" selected>8 tours (environ 40 min)</option><option value="10">10 tours (environ 50 min)</option></select>
+          <p class="prog" id="c-smsg" aria-live="polite" style="color:var(--red)"></p>
+          <button type="button" class="btn go" id="c-start" style="margin-top:12px;width:auto">Distribuer les missions et commencer</button>
+          <p class="prog" style="margin-top:10px">Données de départ (automne 2026) : inflation d'octobre (Destatis, Insee, Istat, INE, CBS, Eurostat pour la Grèce), chômage (Eurostat et instituts nationaux), déficits 2025 (Eurostat, ordre de grandeur pour la France), poids approximatifs d'après les PIB 2025. Zone simplifiée aux pays choisis.</p>
+        </div>
+        <div class="slot"><div class="gcard back"><div class="backin"><b>BCE</b><span>Conseil des gouverneurs</span></div></div></div>
+      </div>
+
+      <div id="c-board" class="hide">
+        <div class="chead" id="c-head"></div>
+        <div id="c-startcard" class="startcard"></div>
+        <div id="c-thermo" class="thermo"></div>
+        <div class="cgrid">
+          <div><div id="c-evt"></div><div id="c-actions" class="cact"></div></div>
+          <div class="seats" id="c-seats"></div>
+        </div>
+        <div id="c-after" class="hide">
+          <div class="cols" style="margin-top:18px"><div id="c-story"></div><div><h3>Les acteurs de la zone réagissent</h3><div class="actors" id="c-actors"></div></div></div>
+          <div class="charts" id="c-charts"></div>
+          <div class="legend" id="c-clegend" style="margin-top:10px"></div>
+          <h3 style="margin-top:16px">Journal de la partie</h3>
+          <div class="scroll"><table id="c-journal"><thead><tr><th>Tour</th><th>Événement</th><th>Taux</th><th>Inflation zone</th><th>Points collectifs</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <button type="button" class="btn ghost" id="c-new" style="margin-top:16px;width:auto">Nouvelle partie</button>
+      </div>
+    </div>
+  </section>
+  <section class="band alt hide" id="c-end">
+    <div class="wrap">
+      <div class="score"><div id="c-final"></div><div id="c-rank"></div></div>
+      <div id="c-kit"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= CONTACT ================= -->
+<div id="v-contact" class="view hide">
+  <section class="band">
+    <div class="wrap narrow">
+      <h1 class="vt">Contact</h1>
+      <p>Cette application a été conçue par Mehdi Chouabi, professeur de SES et formateur auprès des enseignants de SES et de DGEMC de la zone Europe centrale et orientale du réseau AEFE.</p>
+      <p>Vous l'utilisez avec vos élèves ou en formation ? Vos retours m'aident à l'améliorer : une remarque, une idée de carte, une erreur repérée, un compte rendu de séance.</p>
+      <ul class="mails">
+        <li><a href="mailto:m.chouabi@gmail.com?subject=Pr%C3%A9sider%20la%20BCE">m.chouabi@gmail.com</a></li>
+        <li><a href="mailto:mehdi.chouabi@aefe.fr?subject=Pr%C3%A9sider%20la%20BCE">mehdi.chouabi@aefe.fr</a></li>
+      </ul>
+      <h2 style="font-size:20px;margin-top:22px">Pour un retour utile, précisez si possible</h2>
+      <ul class="plain">
+        <li>le volet utilisé : Simulation, Jeu solo ou Jeu en coop ;</li>
+        <li>le niveau et le public : Première, Terminale ou formation ;</li>
+        <li>ce qui a bien fonctionné et ce qui a bloqué les élèves ;</li>
+        <li>vos propositions : cartes, missions, situations, notions du lexique.</li>
+      </ul>
+      <p class="prog" style="margin-top:18px">Outil libre d'usage en classe. Le modèle est simplifié : il donne des ordres de grandeur plausibles, pas des prévisions. Données de départ de l'automne 2026 (Eurostat, BCE, Destatis, Insee, Istat, INE).</p>
+    </div>
+  </section>
+</div>
+
+<!-- ================= MECANISMES ================= -->
+<div id="v-mecanismes" class="view hide">
+  <section class="band">
+    <div class="wrap">
+      <h1 class="vt">Mécanismes du programme</h1>
+      <p class="prog" style="max-width:70ch">Les enchaînements de causes et de conséquences à connaître, maillon par maillon, d'après le programme de SES (Première : la monnaie ; Terminale : les politiques économiques dans le cadre européen) et les ressources du Collège de France (Campus Innovation Lycées). Touchez une notion pour sa définition.</p>
+      <div class="mfilter"><input type="search" id="mq" placeholder="Rechercher (ex. taux, inflation, dette)" aria-label="Rechercher un mécanisme">
+      <div class="seg small" role="group" aria-label="Niveau" id="mlv"><button data-lv="all" aria-pressed="true">Tous</button><button data-lv="Première" aria-pressed="false">Première</button><button data-lv="Terminale" aria-pressed="false">Terminale</button></div></div>
+      <div id="meca"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= MENTIONS ================= -->
+<div id="v-mentions" class="view hide">
+  <section class="band">
+    <div class="wrap narrow legal">
+      <h1 class="vt">Mentions légales et confidentialité</h1>
+      <h2>Éditeur du site</h2>
+      <p>Mehdi Chouabi, à titre personnel.<br>Contact : m.chouabi@gmail.com</p>
+      <p>Directeur de la publication : Mehdi Chouabi.</p>
+      <p>Ce site est un outil pédagogique indépendant et non officiel. Il n'a aucun lien avec la Banque centrale européenne, les banques centrales nationales ou les institutions citées.</p>
+      <h2>Hébergeur</h2>
+      <p>GitHub, Inc. (service GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
+      <h2>Données personnelles</h2>
+      <p>Le site ne demande aucune inscription, n'utilise aucun cookie de mesure d'audience ou de publicité et ne transmet aucune donnée à l'éditeur.</p>
+      <p>Les informations saisies (prénom, scores, textes rédigés, niveau choisi) sont enregistrées uniquement dans le navigateur de l'appareil utilisé, grâce au stockage local. Elles ne quittent pas cet appareil, sauf si l'utilisateur copie lui-même son bilan pour l'envoyer. Elles peuvent être effacées à tout moment : bouton « Effacer le classement » ou suppression des données du site dans les réglages du navigateur.</p>
+      <p>Comme tout hébergeur, GitHub enregistre des données techniques de connexion, comme l'adresse IP, pour assurer la sécurité et le fonctionnement du service. Ces traitements relèvent de la politique de confidentialité de GitHub.</p>
+      <h2>Propriété intellectuelle et licence</h2>
+      <p>Conception et contenus : Mehdi Chouabi. L'application est diffusée sous licence Creative Commons Attribution, Pas d'utilisation commerciale, Partage dans les mêmes conditions 4.0 International (CC BY-NC-SA 4.0). Vous pouvez la réutiliser et l'adapter en citant l'auteur, sans usage commercial, et en partageant vos adaptations sous la même licence.</p>
+      <h2>Comment citer ce travail</h2>
+      <p>Toute réutilisation, même partielle (textes, cartes, mécanismes, modèle, code), doit mentionner :</p>
+      <p class="cite">« Présider la BCE », Mehdi Chouabi, 2026, licence CC BY-NC-SA 4.0.</p>
+      <h2>Sources et limites</h2>
+      <p>Les données de départ proviennent d'Eurostat, de la BCE et des instituts statistiques nationaux (automne 2026). Les définitions sont reformulées à partir des glossaires de l'Insee, de la BCE, de la Banque de France et des ressources du Collège de France (Campus Innovation Lycées). Le modèle économique est simplifié : il donne des ordres de grandeur, pas des prévisions.</p>
+    </div>
+  </section>
+</div>
+
+<!-- ================= RESSOURCES ================= -->
+<div id="v-ressources" class="view hide">
+  <section class="band">
+    <div class="wrap">
+      <h1 class="vt">Lexique et programme</h1>
+      <p class="prog">Définitions courtes reformulées à partir des glossaires de l'Insee, de la BCE, de la Banque de France et des ressources du Collège de France (Campus Innovation Lycées) pour la Première et la Terminale.</p>
+      <div class="mfilter"><input type="search" id="q" placeholder="Rechercher une notion (ex. inflation)" aria-label="Rechercher une notion">
+      <div class="seg small" role="group" aria-label="Niveau" id="qlv"><button data-lv="all" aria-pressed="true">Toutes</button><button data-lv="Première" aria-pressed="false">Première</button><button data-lv="Terminale" aria-pressed="false">Terminale</button></div><span class="prog" id="qcount"></span></div>
+      <div class="lex" id="lex"></div>
+    </div>
+  </section>
+  <section class="band alt">
+    <div class="wrap cols">
+      <div>
+        <h2>Lien avec le programme de SES</h2>
+        <p><b>Première, « Qu'est-ce que la monnaie et comment est-elle créée ? »</b> : création monétaire par le crédit bancaire, rôle de la banque centrale et effet des taux directeurs sur le refinancement des banques (niveau Découverte).</p>
+        <p><b>Terminale, « Quelles politiques économiques dans le cadre européen ? »</b> : action des politiques monétaire et budgétaire sur la conjoncture, politique monétaire unique conduite par une BCE indépendante avec un objectif de stabilité des prix, politique budgétaire nationale contrainte par les règles européennes, chocs asymétriques et défaut de coordination (niveaux Approfondissement et Expert).</p>
+      </div>
+      <div>
+        <h2>Pour l'enseignant</h2>
+        <details open><summary>Séance proposée (55 min)</summary><p>1. Simulation en binôme (20 min) : situation « Zone euro, novembre 2026 », tester trois taux et comparer les horizons ; rédiger avec les patrons. 2. Jeu (25 min) : une partie de 10 tours par binôme, puis comparaison des cartes objectifs : certaines entrent en conflit avec le mandat de la BCE (plein emploi, euro faible). 3. Mise en commun (10 min) : pourquoi le mandat de la BCE donne-t-il la priorité à la stabilité des prix ?</p></details>
+        <details><summary>Ce que le modèle simplifie</summary><p>Modèle pédagogique à deux pays, l'Allemagne (72 % de la zone simplifiée) et l'Espagne (28 %), au pas trimestriel. Données de départ : Eurostat, Destatis, INE et BCE (automne 2026). Les relations (courbe de Phillips, effet du taux réel sur la demande, canal du change, ancrage des anticipations, crédibilité) sont stylisées pour donner des ordres de grandeur plausibles : ce n'est pas une prévision. Les exigences de fonds propres relèvent de la supervision bancaire ; elles sont regroupées ici avec les instruments de la BCE pour simplifier.</p></details>
+        <details><summary>Questions pour aller plus loin</summary><p>Pourquoi l'Espagne, où l'inflation est la plus forte, a-t-elle un taux réel plus bas que l'Allemagne avec le même taux directeur ? Une banque centrale crédible a-t-elle besoin de monter autant ses taux ? Quelle carte objectif est la plus difficile, et pourquoi ?</p></details>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap"><p>© 2026 Mehdi Chouabi · <a href="#contact">Contact</a> · <a href="#mentions">Mentions légales</a> · Licence CC BY-NC-SA 4.0</p></div>
+</footer>
+
+<div class="dlg" id="dlg" role="dialog" aria-live="polite"><button type="button" aria-label="Fermer" id="dlgx">×</button><h3 id="dlgt"></h3><p id="dlgp"></p><p class="src" id="dlgs"></p></div>
+<div class="tip" id="tip"></div>
+<script>
+{
+const LEX={
+bce:["Banque centrale européenne (BCE)","Institution de l'Union européenne qui conduit la politique monétaire unique de la zone euro. Son mandat principal est la stabilité des prix ; elle est indépendante des gouvernements.","BCE · Terminale"],
+polmon:["Politique monétaire","Action de la banque centrale sur le coût et la quantité de monnaie disponible dans l'économie (taux directeurs, refinancement, achats de titres) afin d'atteindre ses objectifs, au premier rang desquels la stabilité des prix.","Banque de France · Première, Terminale"],
+stab:["Stabilité des prix","Objectif de la BCE : une inflation de 2 % à moyen terme dans la zone euro. L'objectif est symétrique : un écart à la baisse est aussi indésirable qu'un écart à la hausse.","BCE · Terminale"],
+taux:["Taux directeur","Taux d'intérêt fixé par la banque centrale pour ses opérations avec les banques : taux de la facilité de dépôt, des opérations principales de refinancement et de la facilité de prêt marginal. Il oriente l'ensemble des taux de l'économie.","Banque de France · Première, Terminale"],
+refi:["Refinancement","Opération par laquelle une banque commerciale obtient de la monnaie centrale auprès de la banque centrale, contre des garanties, en payant le taux directeur.","Banque de France · Première"],
+interb:["Marché interbancaire (€STR)","Marché où les banques se prêtent de la monnaie centrale au jour le jour. L'€STR est le taux de référence de ces prêts en euros, publié par la BCE ; il suit de près les taux directeurs.","BCE · Terminale"],
+ti:["Taux d'intérêt","Prix de l'argent emprunté : rémunération versée au prêteur, exprimée en pourcentage du capital prêté par an.","Insee · Première"],
+treel:["Taux d'intérêt réel","Taux d'intérêt nominal diminué du taux d'inflation (anticipé). C'est lui qui mesure le coût véritable d'un emprunt.","Banque de France · Terminale"],
+infl:["Inflation","Perte du pouvoir d'achat de la monnaie, qui se traduit par une augmentation générale et durable des prix.","Insee · Première, Terminale"],
+ipch:["Indice des prix à la consommation harmonisé (IPCH)","Indice qui mesure l'évolution des prix à la consommation selon une méthode commune aux pays de l'Union européenne. La BCE s'y réfère pour son objectif d'inflation.","Insee · Terminale"],
+defl:["Déflation","Baisse générale et durable des prix. À ne pas confondre avec la désinflation, qui est un ralentissement de l'inflation.","Insee · Terminale"],
+credit:["Crédit bancaire","Prêt accordé par une banque à un ménage, une entreprise ou une administration, en contrepartie d'un remboursement augmenté d'intérêts.","Banque de France · Première"],
+creamon:["Création monétaire","Processus par lequel les banques commerciales créent de la monnaie scripturale en accordant des crédits : « les crédits font les dépôts ». Le remboursement détruit cette monnaie.","Banque de France · Première"],
+m3:["Masse monétaire (M3)","Ensemble des moyens de paiement détenus par les agents non bancaires de la zone euro. M3 est l'agrégat monétaire le plus large suivi par la BCE.","BCE · Première"],
+reserves:["Réserves obligatoires","Montant minimal de monnaie centrale que chaque banque doit détenir sur son compte à la banque centrale, calculé en pourcentage de certains dépôts de sa clientèle (1 % dans la zone euro depuis 2012).","BCE · Première"],
+fp:["Fonds propres et ratio de solvabilité","Les fonds propres sont les ressources apportées par les actionnaires d'une banque. La réglementation (accords de Bâle) impose un minimum de fonds propres par rapport aux crédits accordés, pondérés selon leur risque. Plus l'exigence est forte, plus la capacité à prêter est limitée.","BCE (supervision bancaire), ACPR · Première"],
+qe:["Assouplissement quantitatif","Achats massifs de titres (dettes publiques, obligations d'entreprises) par la banque centrale pour faire baisser les taux d'intérêt à long terme. L'opération inverse, la réduction de ces avoirs, est le resserrement quantitatif.","BCE · Terminale"],
+anticip:["Anticipations d'inflation","Inflation attendue par les ménages, les entreprises et les marchés. Quand la banque centrale est crédible, ces anticipations restent « ancrées » près de 2 %, ce qui facilite son action.","BCE · Terminale"],
+fg:["Indications sur l'orientation future (forward guidance)","Communication par laquelle la banque centrale annonce l'évolution probable de sa politique afin d'orienter les anticipations des agents.","BCE · Terminale"],
+change:["Taux de change","Prix d'une monnaie exprimé dans une autre monnaie. Une appréciation de l'euro rend les importations moins chères et les exportations plus chères.","Banque de France · Terminale"],
+pib:["Produit intérieur brut (PIB)","Agrégat qui mesure la richesse créée au cours d'une période par les unités productrices résidentes : somme des valeurs ajoutées.","Insee · Seconde, Terminale"],
+croiss:["Croissance économique","Augmentation soutenue, sur une longue période, de la production de biens et services, mesurée par le taux de variation du PIB en volume.","Insee · Terminale"],
+gap:["Écart de production","Différence entre le PIB effectif et le PIB potentiel (ce qui peut être produit sans tension sur les prix). Un écart positif signale une surchauffe, un écart négatif une sous-utilisation des capacités.","OCDE, Insee · Terminale"],
+chom:["Taux de chômage","Part des chômeurs, au sens du Bureau international du travail, dans la population active.","Insee · Terminale"],
+demande:["Demande globale","Ensemble des dépenses adressées à l'économie : consommation, investissement, dépenses publiques et exportations nettes.","Terminale"],
+invest:["Investissement","Acquisition de biens de production durables (machines, bâtiments, logiciels) ; mesuré par la formation brute de capital fixe (FBCF).","Insee · Terminale"],
+polbud:["Politique budgétaire","Utilisation par l'État de ses dépenses et de ses recettes publiques pour agir sur la conjoncture. Dans la zone euro, elle reste nationale.","Terminale"],
+pacte:["Règles budgétaires européennes","Le pacte de stabilité et de croissance fixe des valeurs de référence : un déficit public inférieur à 3 % du PIB et une dette publique inférieure à 60 % du PIB.","Commission européenne · Terminale"],
+asym:["Choc asymétrique","Événement qui touche un ou quelques pays d'une union monétaire, mais pas les autres. Une politique monétaire unique ne peut alors convenir à tous.","Terminale"],
+coord:["Défaut de coordination","Situation où les politiques économiques nationales, menées sans concertation, produisent un résultat moins favorable pour l'ensemble de la zone.","Terminale"],
+choc:["Choc d'offre, choc de demande","Un choc d'offre modifie les conditions de production (prix de l'énergie, pénurie) ; un choc de demande modifie les dépenses (crise immobilière, récession chez les partenaires).","Terminale"],
+transm:["Canaux de transmission","Chemins par lesquels une décision de politique monétaire atteint l'économie réelle : canal du taux d'intérêt, canal du crédit bancaire, canal du taux de change, canal des anticipations.","Banque de France · Terminale"],
+taylor:["Règle de Taylor","Repère qui indique le taux directeur « recommandé » en fonction de l'écart de l'inflation à sa cible et de l'écart de production.","John Taylor (1993) · niveau Expert"]
+};
+const CDF1="Collège de France, Campus Innovation Lycées · Première",CDF2="Collège de France, Campus Innovation Lycées · Terminale";
+Object.assign(LEX,{
+fonctions:["Fonctions de la monnaie","La monnaie sert d'intermédiaire des échanges (elle évite le troc et la double coïncidence des besoins), d'unité de compte (elle exprime tous les prix) et de réserve de valeur (elle conserve un pouvoir d'achat dans le temps).",CDF1],
+fiduciaire:["Monnaie fiduciaire","Billets et pièces dont la valeur faciale dépasse largement la valeur du support : ils valent parce que chacun a confiance dans leur acceptation. Les pièces forment la monnaie divisionnaire.",CDF1],
+scripturale:["Monnaie scripturale","Dépôts à vue sur les comptes bancaires, qui circulent par carte, virement ou chèque. Ces instruments ne sont pas de la monnaie, ils la font circuler. C'est la forme principale de la monnaie (plus de 90 %).",CDF1],
+crypto:["Cryptoactifs","Actifs numériques comme le bitcoin. Ils ne remplissent pas aujourd'hui les fonctions de la monnaie : peu acceptés, rarement utilisés comme unité de compte et trop instables pour servir de réserve de valeur.",CDF1],
+bilan:["Bilan bancaire","Tableau qui présente à l'actif ce que la banque possède (crédits accordés, réserves) et au passif ce qu'elle doit (dépôts de la clientèle, fonds propres). L'actif est toujours égal au passif.",CDF1],
+destruction:["Destruction monétaire","Le remboursement d'un crédit fait disparaître le dépôt et la créance correspondants. La masse monétaire augmente quand les nouveaux crédits dépassent les remboursements.",CDF1],
+mcentrale:["Monnaie centrale","Billets en circulation et dépôts des banques commerciales sur leur compte à la banque centrale. Seule la banque centrale peut la créer.",CDF1],
+bcentrale:["Banque centrale","« Banque des banques » et seule émettrice des billets. Dans la zone euro, la BCE et les banques centrales nationales forment l'Eurosystème.",CDF1],
+eurosysteme:["Eurosystème","Ensemble formé par la BCE et les banques centrales nationales des pays de la zone euro. La BCE décide de la politique monétaire, les banques centrales nationales la mettent en œuvre ; leurs gouverneurs siègent au Conseil des gouverneurs.",CDF2],
+mmonetaire:["Marché monétaire","Marché des prêts à court terme entre institutions financières, notamment le marché interbancaire où les banques se prêtent de la monnaie centrale.",CDF1],
+convertir:["Besoin de monnaie centrale","Les banques doivent convertir les dépôts de leurs clients en billets ou les transférer vers d'autres banques : elles ont donc besoin de monnaie centrale, qu'elles empruntent à un coût. Cela limite leur pouvoir de création monétaire.",CDF1],
+accomodante:["Politique monétaire accommodante ou restrictive","Accommodante (ou expansionniste) : la banque centrale baisse ses taux pour encourager le crédit. Restrictive : elle les relève pour freiner le crédit et l'inflation.",CDF1],
+tqm:["Théorie quantitative de la monnaie","Relation MV = PT : la masse monétaire multipliée par sa vitesse de circulation égale le niveau des prix multiplié par le volume des transactions. À long terme, une hausse de la masse monétaire se traduirait surtout par une hausse des prix.",CDF1],
+vitesse:["Vitesse de circulation de la monnaie","Nombre moyen de fois qu'une unité monétaire est utilisée pour des transactions au cours d'une période.",CDF1],
+neutralite:["Neutralité de la monnaie","Pour les classiques et les monétaristes, la monnaie n'agit que sur les prix, au moins à long terme. Pour les keynésiens, elle peut avoir des effets réels sur la production et l'emploi.",CDF1],
+phillips:["Courbe de Phillips","Relation inverse entre inflation et chômage. Pour Friedman, une politique monétaire expansive ne réduit le chômage que temporairement, tant que les agents n'ont pas ajusté leurs anticipations.",CDF1],
+hyper:["Hyperinflation","Hausse des prix extrêmement rapide qui détruit la fonction de réserve de valeur de la monnaie.",CDF1],
+zoneeuro:["Zone euro","Ensemble des États membres de l'Union européenne qui ont remplacé leur monnaie nationale par l'euro (21 pays depuis 2026).",CDF2],
+integration:["Intégration européenne","Processus par lequel des économies nationales se fondent progressivement dans un espace économique unique : zone de libre-échange, union douanière, marché commun, union économique et monétaire.",CDF2],
+marcheunique:["Marché unique","Espace garantissant la libre circulation des marchandises, des services, des personnes et des capitaux entre les pays de l'Union.",CDF2],
+maastricht:["Critères de convergence de Maastricht","Conditions d'entrée dans la zone euro portant sur l'inflation, le déficit et la dette publics, la stabilité du change et les taux d'intérêt à long terme.",CDF2],
+triangle:["Triangle d'incompatibilité","Un pays ne peut pas avoir à la fois un change fixe, une libre circulation des capitaux et une politique monétaire autonome.",CDF2],
+devaluation:["Dévaluation compétitive","Baisse volontaire de la valeur de sa monnaie pour rendre ses produits moins chers à l'export, au détriment des partenaires. L'euro supprime cette possibilité entre pays membres.",CDF2],
+pertechange:["Perte de l'instrument du change","En adoptant l'euro, un pays ne peut plus ajuster sa monnaie pour absorber un choc qui le touche particulièrement.",CDF2],
+musgrave:["Fonctions économiques de l'État","Selon Musgrave : allocation (corriger les défaillances du marché), redistribution (réduire les inégalités) et stabilisation (lisser les fluctuations de l'activité).",CDF2],
+conjoncture:["Politique conjoncturelle","Action de court terme des pouvoirs publics pour réduire l'écart entre la production effective et la production potentielle après un choc.",CDF2],
+contracyclique:["Politique contracyclique","Politique qui va à l'encontre du cycle : restrictive en période de surchauffe, expansive en période de récession.",CDF2],
+independance:["Indépendance de la banque centrale","La BCE décide sans recevoir d'instructions des gouvernements (long mandat, révocation exceptionnelle, budget propre). Cette indépendance, inscrite dans les traités, renforce sa crédibilité.",CDF2],
+credibilite:["Crédibilité","Confiance des agents dans la capacité et la volonté de la banque centrale d'atteindre son objectif. Une banque centrale crédible ancre les anticipations d'inflation.",CDF2],
+incoherence:["Incohérence temporelle","Tentation de s'écarter d'une politique annoncée une fois que les anticipations ont été formées ; elle mine la crédibilité, d'où l'intérêt de l'indépendance.",CDF2],
+ciblage:["Ciblage d'inflation","Stratégie qui consiste à fixer un objectif chiffré d'inflation, autour de 2 % pour la BCE.",CDF2],
+nonconv:["Politique monétaire non conventionnelle","Instruments utilisés quand la baisse des taux ne suffit plus, par exemple après 2008 ou pendant la crise sanitaire : achats massifs de titres, indications sur l'orientation future.",CDF2],
+policymix:["Policy mix","Combinaison de la politique monétaire et de la politique budgétaire pour agir sur l'économie.",CDF2],
+stagflation:["Stagflation","Situation qui combine forte inflation, croissance faible et chômage élevé, comme dans les années 1970.",CDF2],
+multiplicateur:["Multiplicateur budgétaire","Rapport entre la variation du PIB et la variation des dépenses publiques ou des impôts qui l'a provoquée. Il est plus élevé en période de crise.",CDF2],
+stabauto:["Stabilisateurs automatiques","Variations du solde budgétaire qui se produisent sans décision : en récession, les recettes fiscales baissent et les dépenses d'indemnisation du chômage augmentent, ce qui soutient la demande.",CDF2],
+discretionnaire:["Politique budgétaire discrétionnaire","Relance ou rigueur décidée volontairement par le gouvernement, quand les stabilisateurs automatiques ne suffisent pas.",CDF2],
+eviction:["Effet d'éviction","L'emprunt public peut faire monter les taux d'intérêt et réduire l'investissement privé, ce qui atténue l'effet de la relance.",CDF2],
+ricardo:["Équivalence ricardienne","Selon Barro, les ménages anticipent que les déficits seront remboursés par des impôts futurs : ils épargnent davantage, ce qui affaiblit l'efficacité de la relance.",CDF2],
+solde:["Solde budgétaire","Différence entre les recettes et les dépenses publiques. Un déficit est financé par l'emprunt, qui augmente la dette publique.",CDF2],
+soutenabilite:["Soutenabilité de la dette","Une dette publique très élevée renchérit le coût de l'emprunt et réduit les marges de manœuvre budgétaires.",CDF2],
+finmon:["Financement monétaire des États","Achat direct de dette publique par la banque centrale. Il est interdit à la BCE sur le marché primaire.",CDF2],
+externalite:["Externalités budgétaires","La politique budgétaire d'un pays de la zone euro affecte ses partenaires par le commerce, l'inflation et les taux d'intérêt, ce qui justifie des règles communes.",CDF2],
+passager:["Passager clandestin","Chaque pays peut être tenté d'attendre que les autres relancent pour profiter de leur demande sans supporter le coût du déficit.",CDF2],
+chocsym:["Choc symétrique","Événement qui touche tous les pays de la zone de façon semblable ; la politique monétaire unique peut y répondre.",CDF2],
+federalisme:["Fédéralisme budgétaire","Transferts entre États membres (assurance chômage commune, dette commune, impôts mis en commun) qui aideraient à amortir les chocs asymétriques.",CDF2],
+budgetue:["Budget européen","Environ 1 % du PIB de l'Union, contre environ un tiers du PIB pour le budget fédéral américain : sa petite taille limite la stabilisation des chocs à l'échelle européenne.",CDF2],
+prixactifs:["Canal du prix des actifs","Une baisse des taux fait monter le prix des actions et de l'immobilier : les ménages qui en détiennent se sentent plus riches et consomment davantage (effet de richesse).",CDF2],
+pacte2:["Pacte de stabilité et de croissance","Ensemble des règles budgétaires européennes : déficit public sous 3 % du PIB, dette sous 60 %. Une clause dérogatoire générale a été activée en mars 2020.",CDF2]
+});
+
+const termBtn=(k,txt)=>`<button type="button" class="term" data-t="${k}">${txt||LEX[k][0]}</button>`;
+
+
+// ---------- Utilitaires ----------
+const $=s=>document.querySelector(s);
+const nf=(v,d=1)=>(Math.abs(v)<.05&&d===1?0:v).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg=(v,d=1)=>(v>0.049?'+':v< -0.049?'−':'±')+nf(Math.abs(v),d);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LVL=['Découverte','Approfondissement','Expert'];
+let lvl=1;
+try{const s=JSON.parse(localStorage.getItem('bce-sim')||'{}');if(s.lvl)lvl=s.lvl}catch(e){}
+const saveLvl=()=>{try{localStorage.setItem('bce-sim',JSON.stringify({lvl}))}catch(e){}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// ---------- Missions ----------
+const Z={d:0,s:0,sp:0};
+const EV=(t0,A,B,ds=.75)=>({t0,ds,A:{...Z,...A},B:{...Z,...B}});
+const MISSIONS=[
+ {id:'reel',lvl:1,t:"Zone euro, novembre 2026",sym:true,real:true,kind:"Données Eurostat et BCE",r0:2.5,
+  init1:{pi0:{A:4,B:4},u:{A:5.3,B:9.6}},init2:{pi0:{A:2.8,B:4.9},u:{A:4,B:10.3}},ev1:[EV(1,{s:1.3},{s:1.3},.9)],ev2:[EV(1,{s:.7},{s:1.9},.9)],
+  news:"Situation réelle de départ. Sous l'effet du conflit au Moyen-Orient, l'inflation de la zone euro atteint 4,0 % en octobre 2026 (estimation rapide d'Eurostat), avec des prix de l'énergie en hausse de 20,8 % sur un an. Le chômage est à 6,5 % (septembre), la croissance à 1,3 % sur un an (3ᵉ trimestre). Votre taux directeur de départ est celui de la facilité de dépôt : 2,50 %.",
+  surprise:{t0:9,txt:"Accord de cessez-le-feu : les prix du pétrole et du gaz reculent nettement.",A:{s:-.7},B:{s:-.7}},
+  lesson:"La BCE fait face à un choc d'offre importé : elle doit empêcher l'inflation de s'installer dans les salaires et les anticipations, sans casser une croissance déjà modeste."},
+ {id:'energie',lvl:1,t:"Flambée des prix de l'énergie",sym:true,kind:"Choc d'offre",ev:[EV(1,{s:3},{s:3})],
+  news:"Le prix du pétrole et du gaz double en quelques semaines. Les entreprises répercutent la hausse de leurs coûts : l'inflation pourrait dépasser 4 % dans toute la zone euro.",
+  surprise:{t0:9,txt:"Les prix de l'énergie retombent brutalement grâce à de nouveaux approvisionnements.",A:{s:-1},B:{s:-1}},
+  lesson:"Face à un choc d'offre, la BCE doit éviter que l'inflation importée ne se diffuse aux salaires et aux anticipations, sans aggraver le ralentissement de l'activité."},
+ {id:'recession',lvl:1,t:"Récession mondiale",sym:true,kind:"Choc de demande",ev:[EV(1,{d:-2.5},{d:-2.5})],
+  news:"Les principaux partenaires commerciaux de la zone euro entrent en récession. Les commandes s'effondrent, les entreprises reportent leurs investissements.",
+  surprise:{t0:9,txt:"Reprise mondiale plus forte que prévu : les exportations repartent.",A:{d:1.5},B:{d:1.5}},
+  lesson:"Face à un choc de demande négatif, une baisse des taux soutient le crédit, l'investissement et l'emploi, tout en évitant que l'inflation ne tombe sous 2 %."},
+ {id:'surchauffe',lvl:1,t:"Emballement du crédit",sym:true,kind:"Choc de demande",ev:[EV(1,{d:2.5},{d:2.5})],
+  news:"Portés par l'optimisme, ménages et entreprises empruntent massivement. L'économie tourne à plein régime et les prix commencent à accélérer.",
+  surprise:{t0:9,txt:"Correction boursière : la confiance des ménages chute.",A:{d:-2},B:{d:-2}},
+  lesson:"En période de surchauffe, relever les taux freine le crédit et la demande pour contenir l'inflation : c'est une politique monétaire restrictive."},
+ {id:'krachB',lvl:2,t:"Krach immobilier en Espagne",sym:false,kind:"Choc de demande asymétrique",ev:[EV(1,{},{d:-3,sp:1})],
+  news:"Les prix de l'immobilier chutent de 20 % en Espagne. Le secteur de la construction licencie et les banques espagnoles prêtent plus cher. L'Allemagne n'est presque pas touchée.",
+  surprise:{t0:9,txt:"L'Allemagne, dont les exportations vers l'Espagne reculent, ralentit à son tour.",A:{d:-1.5},B:{}},
+  lesson:"Une baisse des taux aide l'Espagne mais risque de faire surchauffer l'Allemagne. Le taux unique ne peut convenir aux deux : c'est le problème des chocs asymétriques."},
+ {id:'gazA',lvl:2,t:"Pénurie de gaz en Allemagne",sym:false,kind:"Choc d'offre asymétrique",ev:[EV(1,{d:-1,s:3.5},{})],
+  news:"L'industrie allemande, très dépendante du gaz importé, subit une pénurie. Ses prix s'envolent alors que la production recule. L'Espagne, moins dépendante du gaz, est épargnée.",
+  surprise:{t0:9,txt:"De nouveaux terminaux gaziers entrent en service : les prix du gaz chutent en Allemagne.",A:{s:-2},B:{}},
+  lesson:"La BCE vise l'inflation moyenne de la zone : une hausse des taux pour freiner les prix allemands pénalise aussi l'Espagne, qui n'en avait pas besoin."},
+ {id:'opp',lvl:2,t:"Boom en Allemagne, crise en Espagne",sym:false,kind:"Chocs de demande opposés",ev:[EV(1,{d:2},{d:-2})],
+  news:"L'Allemagne connaît un boom des exportations, tandis que l'Espagne traverse une crise de confiance. La moyenne de la zone semble calme, mais les situations divergent.",
+  surprise:{t0:9,txt:"La crise de confiance gagne aussi l'Allemagne.",A:{d:-2.5},B:{}},
+  lesson:"Quand la moyenne cache des situations opposées, la politique monétaire unique est inadaptée aux deux pays à la fois : les politiques budgétaires nationales doivent prendre le relais."},
+ {id:'libre',lvl:3,t:"Choc sur mesure",sym:false,kind:"Construisez votre scénario",custom:true,ev:[],
+  news:"Composez vous-même un choc de demande, un choc d'offre et une tension sur les taux bancaires, pays par pays, puis cherchez la meilleure réponse.",
+  lesson:"Comparez un choc symétrique et un choc asymétrique de même ampleur : la réponse monétaire optimale change-t-elle ?"}
+];
+const ECO={r0:2,gPot:1.2,pi0:{A:2,B:2},u:{A:4,B:10.3},def:{A:2.7,B:2.4}};
+const W={A:.72,B:.28};
+const CN={A:'Allemagne',B:'Espagne'};
+const YEARS=5,TQ=20;
+
+// ---------- Modèle ----------
+function simulate(m,P){
+ const rN=1.9,ps=2,C=['A','B'];
+ const S={estr:[],long:[],euro:[100],exp:[],piZ:[],gapZ:[],uZ:[],gZ:[],creditZ:[],lendZ:[],m3:[],taylor:[],rate:[m.r0]};
+ const pz=W.A*m.pi0.A+W.B*m.pi0.B,e0=m.r0-.1,x0=.6*ps+.4*pz;
+ C.forEach(c=>{S[c]={pi:[m.pi0[c]],gap:[0],u:[m.u[c]],credit:[4],lend:[],g:[m.gPot],def:[m.def[c]],real:[]}});
+ S.estr[0]=e0;S.exp[0]=x0;S.long[0]=e0+.9+.2*(x0-2);
+ C.forEach(c=>{S[c].lend[0]=.5*e0+.5*S.long[0]+1.5;S[c].real[0]=S[c].lend[0]-x0});
+ const agg=(k,t)=>C.reduce((s,c)=>s+W[c]*S[c][k][t],0);
+ const zone=(t,qe)=>{S.piZ[t]=agg('pi',t);S.gapZ[t]=agg('gap',t);S.uZ[t]=agg('u',t);S.gZ[t]=agg('g',t);S.creditZ[t]=agg('credit',t);S.lendZ[t]=agg('lend',t);S.m3[t]=1+.8*S.creditZ[t]+.4*qe;S.taylor[t]=2+S.piZ[t]+.5*(S.piZ[t]-2)+.5*S.gapZ[t]};
+ zone(0,0);
+ const shock=(c,t,k,dec)=>m.ev.reduce((s,e)=>t>=e.t0?s+e[c][k]*Math.pow(k==='s'?e.ds:dec,t-e.t0):s,0);
+ for(let t=1;t<=TQ;t++){
+  const p=P[t];
+  const fgE=Math.max(.1,Math.min(.95,p.fg+.07*(p.r-2)-.12*Math.max(0,S.piZ[t-1]-2.5)));S.fgE=S.fgE||[];S.fgE[t]=fgE;
+  const estr=p.r-.1+.15*(p.rr-1)-.02*p.qe,exp=fgE*ps+(1-fgE)*S.piZ[t-1],long=estr+.9-.12*p.qe+.2*(exp-2);
+  const euro=S.euro[t-1]+.5*((100+4*(estr-2)-1.5*p.qe)-S.euro[t-1]);
+  S.estr[t]=estr;S.exp[t]=exp;S.long[t]=long;S.euro[t]=euro;S.rate[t]=p.r;
+  const pg={A:S.A.gap[t-1],B:S.B.gap[t-1]};
+  C.forEach(c=>{
+   const X=S[c],o=c==='A'?'B':'A',d=shock(c,t,'d',.85),sup=shock(c,t,'s',.75),spr=shock(c,t,'sp',.9)-.06*p.qe,fis=p.fiscal[c];
+   const eC=fgE*ps+(1-fgE)*X.pi[t-1];
+   const lend=X.lend[t-1]+.5*((.5*estr+.5*long+1.5+.15*(p.cap-10.5)+.1*(p.rr-1)+spr)-X.lend[t-1]);
+   const credit=X.credit[t-1]+.5*((4-1.2*(lend-eC-rN)-.8*(p.cap-10.5)-.5*(p.rr-1)+.4*X.gap[t-1]+.8*d)-X.credit[t-1]);
+   const gap=.7*X.gap[t-1]-.12*(X.real[t-1]-rN)+.05*(X.credit[t-1]-4)+.3*fis-.03*(S.euro[t-1]-100)-.15*sup+.04*p.qe+.35*d+.08*pg[o];
+   const pi=.55*X.pi[t-1]+.3*eC+.15*ps+.22*X.gap[t-1]+.6*sup-.03*(euro-100);
+   X.lend[t]=lend;X.real[t]=lend-eC;X.credit[t]=credit;X.gap[t]=gap;X.pi[t]=pi;X.u[t]=m.u[c]-.5*gap;X.g[t]=m.gPot+(gap-(t>=4?X.gap[t-4]:0));X.def[t]=m.def[c]-.5*gap+fis;
+  });
+  zone(t,p.qe);
+ }
+ return S;
+}
+
+// ---------- Instruments ----------
+const CTL=[
+ {k:'r',lvl:1,lab:"Taux directeur",term:'taux',min:-.5,max:6,step:.25,u:" %",hint:"Taux auquel les banques se refinancent auprès de la BCE."},
+ {k:'rr',lvl:2,lab:"Réserves obligatoires",term:'reserves',min:0,max:5,step:.5,def:1,u:" % des dépôts",hint:"Plus elles sont élevées, moins les banques disposent de liquidités pour prêter."},
+ {k:'cap',lvl:2,lab:"Exigence de fonds propres",term:'fp',min:8,max:16,step:.5,def:10.5,u:" %",hint:"Ratio minimal de fonds propres sur les crédits pondérés du risque."},
+ {k:'qe',lvl:3,lab:"Achats nets de titres",term:'qe',min:-4,max:8,step:1,def:0,u:" % du PIB/an",hint:"Positif : assouplissement quantitatif. Négatif : resserrement."},
+ {k:'fg',lvl:3,lab:"Orientation future (communication)",term:'fg',min:0,max:1,step:.1,def:.6,u:"",hint:"Degré d'ancrage des anticipations à 2 %. Dans le jeu, un changement de taux brutal le fait baisser.",fmt:v=>Math.round(v*100)+" %"},
+ {k:'fA',lvl:3,lab:"Politique budgétaire de l'Allemagne",term:'polbud',min:-2,max:3,step:.5,def:0,u:" pt de PIB",hint:"Relance (+) ou rigueur (−), décidée par le gouvernement allemand.",group:"Gouvernements nationaux (hors BCE)"},
+ {k:'fB',lvl:3,lab:"Politique budgétaire de l'Espagne",term:'polbud',min:-2,max:3,step:.5,def:0,u:" pt de PIB",hint:"Relance (+) ou rigueur (−), décidée par le gouvernement espagnol."}
+];
+const SHK=[['d',"Choc de demande",-4,4,.5],['s',"Choc d'offre (inflation)",-2,4,.5],['sp',"Tension sur les taux bancaires",0,3,.5]];
+
+
+
+const fmtCtl=(c,v)=>c.fmt?c.fmt(v):nf(v,c.step<.5?2:1)+c.u;
+const toParams=(v,pen=0)=>({r:v.r,rr:lvl>=2?v.rr:1,cap:lvl>=2?v.cap:10.5,qe:lvl>=3?v.qe:0,fg:Math.max(0,(lvl>=3?v.fg:.6)-pen),fiscal:{A:lvl>=3?v.fA:0,B:lvl>=3?v.fB:0}});
+const baseP=r0=>({r:r0,rr:1,cap:10.5,qe:0,fg:.6,fiscal:{A:0,B:0}});
+function ctlHTML(vals,pre,dis){let g='';return CTL.filter(c=>c.lvl<=lvl).map(c=>{
+ const head=c.group&&c.group!==g?`<p class="group">${(g=c.group)}</p>`:'';
+ return `${head}<div class="ctl"><label for="${pre}-${c.k}"><span>${c.lab}<button type="button" class="info" data-t="${c.term}" aria-label="Définition : ${c.lab}">i</button></span><output id="${pre}o-${c.k}">${fmtCtl(c,vals[c.k])}</output></label><input type="range" id="${pre}-${c.k}" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.step}" value="${vals[c.k]}" ${dis?'disabled':''}><p class="hint">${c.hint}</p></div>`}).join('')}
+
+// ---------- Personnages ----------
+const SKIN=['#f1c27d','#c68642','#8d5524','#e0ac69'];
+function avatar(k){
+ const head=(x,y,r,sk,hair)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${sk}"/>${hair||''}`;
+ const body=(x,w,col,y=44)=>`<path d="M${x-w/2} 64 V${y+8} Q${x-w/2} ${y} ${x-w/2+8} ${y} H${x+w/2-8} Q${x+w/2} ${y} ${x+w/2} ${y+8} V64 Z" fill="${col}"/>`;
+ const A={
+  pres:body(32,40,'#1d2b4f')+`<path d="M28 44 L32 58 L36 44 Z" fill="#fff"/><path d="M31 46 h2 l1 9 -2 3 -2 -3 Z" fill="var(--red)"/>`+head(32,26,12,SKIN[0],`<path d="M20 24 Q22 11 32 12 Q43 12 44 24 Q40 17 32 18 Q24 17 20 24Z" fill="#9aa0ab"/>`)+`<circle cx="50" cy="12" r="7" fill="#ffb400"/><text x="50" y="15.5" font-size="9" text-anchor="middle" font-weight="800" fill="#1a1300">€</text>`,
+  banque:body(32,38,'#00804a')+`<rect x="27" y="48" width="10" height="7" rx="1" fill="#fff"/>`+head(32,26,12,SKIN[3],`<path d="M20 25 Q20 12 32 12 Q44 12 44 25 Q44 30 42 34 Q42 20 32 19 Q22 20 22 34 Q20 30 20 25Z" fill="#3b2a1a"/>`)+`<circle cx="27" cy="27" r="3.4" fill="none" stroke="#111" stroke-width="1.6"/><circle cx="37" cy="27" r="3.4" fill="none" stroke="#111" stroke-width="1.6"/><path d="M30.4 27 h3.2" stroke="#111" stroke-width="1.6"/>`,
+  menage:body(24,30,'#e8702a',46)+head(24,30,10,SKIN[1],`<path d="M14 29 Q15 18 24 19 Q33 19 34 29 Q30 23 24 24 Q18 23 14 29Z" fill="#1a1a1a"/>`)+body(46,20,'#0a5cff',52)+head(46,41,8,SKIN[2],`<path d="M38 40 Q39 32 46 32 Q53 32 54 40 Q50 36 46 36 Q42 36 38 40Z" fill="#1a1a1a"/>`),
+  entreprise:body(32,40,'#2f6fb0')+`<rect x="24" y="48" width="16" height="10" rx="2" fill="#244f80"/>`+head(32,28,12,SKIN[2])+`<path d="M18 26 Q19 12 32 12 Q45 12 46 26 Z" fill="#ffb400"/><rect x="16" y="24" width="32" height="4" rx="2" fill="#e09d00"/>`,
+  salarie:body(32,38,'#6a3fb5')+head(32,27,12,SKIN[0],`<path d="M20 26 Q21 13 32 13 Q43 13 44 26 Q40 19 32 20 Q24 19 20 26Z" fill="#a0522d"/>`)+`<rect x="22" y="50" width="20" height="6" rx="1" fill="#fff" opacity=".85"/>`,
+  ministre:body(32,40,'#444b5a')+`<path d="M28 44 L32 56 L36 44 Z" fill="#fff"/>`+head(32,26,12,SKIN[1],`<path d="M20 22 Q24 12 32 13 Q41 12 44 22 Q38 18 32 18 Q26 18 20 22Z" fill="#222"/>`)+`<rect x="44" y="40" width="14" height="18" rx="2" fill="#c9a227"/><rect x="47" y="37" width="8" height="4" rx="1" fill="#c9a227"/>`
+ };
+ return `<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="var(--panel)"/><g clip-path="circle(32px at 32px 32px)">${A[k]}</g></svg>`;
+}
+
+const actorsHTML=L=>L.map(([k,n,t])=>`<figure class="actor">${avatar(k)}<figcaption><b>${n}</b><span>${t}</span></figcaption></figure>`).join('');
+function reactions(F,two){
+ const piTxt=F.piH>3?`Les prix augmentent encore de ${nf(F.piH)} % par an : on se serre la ceinture.`:F.piH<1?`Les prix stagnent (${nf(F.piH)} %) : on attend pour acheter, ce sera peut-être moins cher demain.`:`Les prix se calment (${nf(F.piH)} %), on respire un peu.`;
+ const L=[['menage','Les ménages',(F.dLend>0.3?"Le crédit immobilier coûte plus cher : on reporte l'achat de notre logement. ":F.dLend<-0.3?"Les taux baissent : c'est le moment d'emprunter pour notre projet. ":"")+piTxt],
+  ['entreprise','Les entreprises',F.dGap<-0.3?"La demande ralentit et emprunter coûte cher : nous reportons nos investissements.":F.dGap>0.3?"La demande est forte et le crédit bon marché : nous investissons et embauchons.":"Peu de changement pour nous : nous gardons nos projets en l'état."],
+  ['banque','Les banques',`Nous prêtons à ${nf(F.lendH)} % en moyenne. `+(F.dCred<-0.3?"Nos clients empruntent moins.":F.dCred>0.3?"La demande de crédit repart.":"Le volume de crédit est stable.")],
+  ['salarie','Les salariés',`Le chômage est à ${nf(F.uH)} %. `+(F.dU>0.3?"Les licenciements se multiplient dans certains secteurs.":F.dU<-0.3?"Les offres d'emploi se multiplient.":"Le marché du travail tient bon.")]];
+ if(two){const dA=F.dA,dB=F.dB;L.push(['ministre','Les gouvernements',Math.abs(dA-dB)>0.8?`Berlin et Madrid divergent : chômage ${sg(dA)} point en Allemagne, ${sg(dB)} point en Espagne. ${dB>dA?"Madrid":"Berlin"} réclame un soutien budgétaire.`:"Les deux pays évoluent à peu près ensemble : la politique monétaire unique leur convient."])}
+ return L;
+}
+
+// ---------- Carte de transmission ----------
+const LINES={red:{c:'var(--red)',n:"Canal du taux d'intérêt et du crédit",l:1},green:{c:'var(--green)',n:"Canal de la liquidité et des fonds propres bancaires",l:2},blue:{c:'var(--blue)',n:"Canal du taux de change",l:2},amber:{c:'var(--amber)',n:"Canal des anticipations",l:3}};
+const PATHS={red:['bce','ib','cr','cd','dm','em','pi'],green:['bk',[.45,.78],'cd'],blue:['ib',[.29,.08],'fx','im',[.9,.08],'pi'],amber:['bce',[.05,.97],'an',[.9,.97],'pi']};
+function stations(R,h,v){
+ const d=(a,b)=>R?a[h]-b[h]:null,S=R&&R.S,B=R&&R.B,pt=x=>x==null?'?':sg(x)+' pt';
+ return [
+  {id:'bce',x:.05,y:.48,line:'red',n:["Décision","de la BCE"],v:`taux ${nf(v.r,2)} %`,big:1,pos:'above',t:'taux'},
+  {id:'ib',x:.21,y:.48,line:'red',n:["Taux","interbancaire"],v:pt(R&&d(S.estr,B.estr)),t:'interb'},
+  {id:'cr',x:.37,y:.48,line:'red',n:["Taux des","crédits"],v:pt(R&&d(S.lendZ,B.lendZ)),t:'ti'},
+  {id:'cd',x:.52,y:.48,line:'red',n:["Crédit,","création monétaire"],v:R?sg(d(S.creditZ,B.creditZ))+' pt':'?',t:'creamon',pos:'above'},
+  {id:'dm',x:.66,y:.48,line:'red',n:["Demande","(conso., invest.)"],v:R?sg(d(S.gapZ,B.gapZ))+' pt PIB':'?',t:'demande'},
+  {id:'em',x:.79,y:.48,line:'red',n:["Production,","chômage"],v:R?'chôm. '+pt(d(S.uZ,B.uZ)):'?',t:'chom',pos:'above'},
+  {id:'pi',x:.9,y:.48,line:'red',n:["Inflation"],v:pt(R&&d(S.piZ,B.piZ)),t:'infl',big:1,pos:'right'},
+  {id:'bk',x:.14,y:.78,line:'green',n:["Réserves,","fonds propres"],v:`${nf(v.rr)} % · ${nf(v.cap)} %`,t:'fp'},
+  {id:'fx',x:.37,y:.08,line:'blue',n:["Taux de change","de l'euro"],v:R?sg(d(S.euro,B.euro))+' %':'?',t:'change'},
+  {id:'im',x:.66,y:.08,line:'blue',n:["Prix des","importations"],v:R?sg(-d(S.euro,B.euro))+' %':'?',t:'change'},
+  {id:'an',x:.66,y:.97,line:'amber',n:["Anticipations","d'inflation"],v:pt(R&&d(S.exp,B.exp)),t:'anticip',pos:'above'}
+ ].filter(s=>LINES[s.line].l<=lvl);
+}
+function drawMetro(box,leg,R,h,v){
+ const s=box.querySelector('svg'),W2=box.clientWidth,Hh=box.clientHeight;if(!W2)return;
+ const ST=stations(R,h,v),by=Object.fromEntries(ST.map(x=>[x.id,x])),vert=W2<600,red=ST.filter(x=>x.line==='red');
+ const want=!vert&&lvl===1?'200px':'';if(box.style.minHeight!==want){box.style.minHeight=want;return}
+ const XY=k=>{if(vert){const i=red.findIndex(x=>x.id===k);return [30,24+i*(Hh-48)/(red.length-1)]}const [x,y]=Array.isArray(k)?k:[by[k].x,by[k].y];return [30+x*(W2-60),22+y*(Hh-44)]};
+ let out='';
+ Object.entries(PATHS).forEach(([ln,seq])=>{if(LINES[ln].l>lvl||(vert&&ln!=='red'))return;out+=`<polyline points="${seq.map(XY).map(p=>p.join(',')).join(' ')}" fill="none" stroke="${LINES[ln].c}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>`});
+ (vert?red:ST).forEach(x=>{const [cx,cy]=XY(x.id),r=x.big?11:8,lit=R&&x.v!=='?',n=x.n.length;let tx=cx,ty,an='middle';
+  if(vert){tx=cx+24;an='start';ty=cy-4-(n-1)*8}else if(x.pos==='right'){tx=cx+18;an='start';ty=cy-6}else if(x.pos==='above'){ty=cy-24-n*16}else ty=cy+28;
+  out+=`<g data-t="${x.t}" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="${r+8}" fill="transparent"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><text x="${tx}" y="${ty}" text-anchor="${an}" font-size="13" font-weight="600" fill="var(--ink)">${x.n.map((t,i)=>`<tspan x="${tx}" dy="${i?16:0}">${t}</tspan>`).join('')}</text><text x="${tx}" y="${ty+n*16+1}" text-anchor="${an}" font-size="15" font-weight="800" fill="${lit?'var(--ink)':'var(--mute)'}">${x.v}</text></g>`});
+ s.innerHTML=out;
+ const others=vert?ST.filter(x=>x.line!=='red'):[];
+ leg.innerHTML=Object.values(LINES).filter(l=>l.l<=lvl).map(l=>`<span><i style="background:${l.c}"></i>${l.n}</span>`).join('')+others.map(x=>`<span style="width:100%;color:var(--ink)"><i style="background:${LINES[x.line].c}"></i>${termBtn(x.t,x.n.join(' '))} : <b>${x.v}</b></span>`).join('')+'<span>Touchez une station pour sa définition.</span>';
+}
+
+// ---------- Graphiques ----------
+const SER={zone:{c:'var(--ink)',n:'Zone euro, votre politique',w:2.5},A:{c:'var(--blue)',n:'Allemagne',w:2},B:{c:'var(--red)',n:'Espagne',w:2},ref:{c:'var(--refc)',n:'Zone euro sans réaction de la BCE',w:2,dash:'5 4'},tay:{c:'var(--amber)',n:'Règle de Taylor (repère)',w:2,dash:'2 3'},pol:{c:'var(--ink)',n:'Votre taux directeur',w:2.5}};
+function drawChart(el,c,o){
+ const s=el.querySelector('svg'),Wd=el.clientWidth,Ht=el.clientHeight;if(!Wd)return;
+ const TT=o.tmax||TQ,h=o.cut??TT,m={l:38,r:22,t:12,b:26},iw=Wd-m.l-m.r,ih=Ht-m.t-m.b;
+ const cut=c.s.map(([k,a])=>[k,a.slice(0,h+1)]);
+ const all=cut.flatMap(x=>x[1]).concat(c.ref!=null?[c.ref]:[]).concat(c.band?c.band.filter(isFinite):[]);
+ let lo=Math.min(...all),hi=Math.max(...all);const pad=Math.max(.5,(hi-lo)*.12);lo=Math.floor((lo-pad)*2)/2;hi=Math.ceil((hi+pad)*2)/2;
+ const X=t=>m.l+t/TT*iw,Y=v=>m.t+(hi-v)/(hi-lo)*ih,cl=v=>Math.max(m.t,Math.min(m.t+ih,Y(v)));
+ const step=[.5,1,2,5,10].find(k=>(hi-lo)/k<=5)||20;let g='';
+ if(c.band){const [a,b]=c.band;g+=`<rect x="${m.l}" width="${iw}" y="${cl(isFinite(b)?b:hi)}" height="${cl(isFinite(a)?a:lo)-cl(isFinite(b)?b:hi)}" fill="color-mix(in srgb,var(--green) 16%,transparent)"/>`}
+ if(h<TT)g+=`<rect x="${X(h)}" y="${m.t}" width="${X(TT)-X(h)}" height="${ih}" fill="var(--panel)"/><text x="${(X(h)+X(TT))/2}" y="${m.t+ih/2}" text-anchor="middle">à venir</text>`;
+ for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)g+=`<line x1="${m.l}" x2="${Wd-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${nf(v,step<1?1:0)}</text>`;
+ (o.ticks||[0,4,8,12,16,20]).forEach(t=>{if(Wd<420&&o.thin&&o.thin(t))return;g+=`<text x="${X(t)}" y="${Ht-6}" text-anchor="middle">${o.xl(t,Wd)}</text>`});
+ if(o.mark!=null)g+=`<rect x="${X(o.mark)-1}" y="${m.t}" width="2" height="${ih}" fill="var(--amber)" opacity=".8"/>`;
+ if(c.ref!=null)g+=`<line x1="${m.l}" x2="${Wd-m.r}" y1="${Y(c.ref)}" y2="${Y(c.ref)}" stroke="var(--mute)" stroke-dasharray="1 4" stroke-width="1.5"/>`;
+ cut.forEach(([k,a])=>{const sr=SER[k];const d=a.map((v,t)=>k==='pol'&&t?`H${X(t).toFixed(1)}V${Y(v).toFixed(1)}`:`${t?'L':'M'}${X(t).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+  g+=`<path class="ser" d="${d}" fill="none" stroke="${sr.c}" stroke-width="${sr.w}" ${sr.dash?`stroke-dasharray="${sr.dash}"`:''} stroke-linejoin="round" style="--len:${o.anim&&!sr.dash?1500:0}"/>`});
+ g+=`<line class="cross" x1="0" x2="0" y1="${m.t}" y2="${m.t+ih}" stroke="var(--mute)" visibility="hidden"/><rect class="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/>`;
+ s.innerHTML=g;s.classList.toggle('draw',!!o.anim);
+ const hit=s.querySelector('.hit'),cr=s.querySelector('.cross'),tip=$('#tip');
+ const move=e=>{const r=s.getBoundingClientRect(),px=(e.touches?e.touches[0].clientX:e.clientX)-r.left;const t=Math.max(0,Math.min(h,Math.round((px-m.l)/iw*TT)));
+  cr.setAttribute('x1',X(t));cr.setAttribute('x2',X(t));cr.setAttribute('visibility','visible');
+  tip.innerHTML=`<b>${o.tl(t)}</b><br>`+cut.slice().reverse().map(([k,a])=>`${SER[k].n} : ${nf(a[t])}${c.u?' '+c.u:''}`).join('<br>');
+  tip.style.display='block';const tx=r.left+X(t)+12+window.scrollX,tw=tip.offsetWidth;tip.style.left=Math.min(tx,window.scrollX+document.documentElement.clientWidth-tw-8)+'px';tip.style.top=(r.top+window.scrollY+8)+'px'};
+ hit.addEventListener('mousemove',move);hit.addEventListener('touchstart',move,{passive:true});hit.addEventListener('mouseleave',()=>{tip.style.display='none';cr.setAttribute('visibility','hidden')});
+}
+function chartsInto(wrap,leg,L,o){
+ (wrap._obs||[]).forEach(x=>x.disconnect());wrap._obs=[];
+ wrap.innerHTML=L.map((c,i)=>`<div class="chart"><h3>${termBtn(c.term,c.t)}</h3><div class="fig"><svg role="img" aria-label="${c.t}"></svg></div></div>`).join('');
+ [...wrap.querySelectorAll('.fig')].forEach((el,i)=>{let first=o.anim;const ro=new ResizeObserver(()=>{drawChart(el,L[i],{...o,anim:first});first=false});ro.observe(el);wrap._obs.push(ro)});
+ const used=[...new Set(L.flatMap(c=>c.s.map(x=>x[0])))];
+ leg.innerHTML=used.map(k=>`<span><i style="background:${SER[k].c}"></i>${SER[k].n}</span>`).join('')+(o.mark!=null?'<span><i style="background:var(--amber);width:4px;height:14px"></i>horizon choisi</span>':'')+(L.some(c=>c.band)?'<span><i style="background:color-mix(in srgb,var(--green) 30%,transparent);height:12px"></i>zone de l\'objectif</span>':'');
+}
+
+// ---------- Écriture ----------
+const CONN=['car','en effet','du fait de','en raison de','donc','par conséquent','dès lors','ce qui','il en résulte','cependant','toutefois','en revanche','néanmoins','de plus','par ailleurs','en outre','ainsi','in fine','en définitive','c\'est pourquoi','alors que','tandis que'];
+const VOC=['taux directeur','inflation','crédit','chômage','croissance','refinancement','demande','investissement','stabilité des prix','banque','anticipation','choc','taux d\'intérêt','création monétaire','objectif'];
+function setupWriting(p,bilan){
+ const obs=$('#'+p+'-obs'),wfb=$('#'+p+'-wfb');
+ const check=()=>{const t=(obs.value||'').toLowerCase();
+  const has=w=>new RegExp('(^|[^a-zà-ÿ])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^a-zà-ÿ])').test(t);
+  const nc=CONN.filter(has).length,nv=VOC.filter(has).length,nn=(t.match(/\d+([,.]\d+)?\s*(%|point)/g)||[]).length,w=t.split(/\s+/).filter(Boolean).length;
+  wfb.innerHTML=[[w>=60,`${w} mots (objectif : 60 et plus)`],[nc>=3,`${nc} connecteur${nc>1?'s':''} logique${nc>1?'s':''} (objectif : 3)`],[nn>=2,`${nn} donnée${nn>1?'s':''} chiffrée${nn>1?'s':''} avec unité (objectif : 2)`],[nv>=4,`${nv} notion${nv>1?'s':''} du programme (objectif : 4)`]].map(([ok,l])=>`<li class="${ok?'ok':'ko'}"><span>${ok?'✓':'○'}</span> ${l}</li>`).join('');
+  try{localStorage.setItem('bce-obs-'+p,obs.value)}catch(e){}};
+ try{obs.value=localStorage.getItem('bce-obs-'+p)||''}catch(e){}
+ obs.addEventListener('input',check);check();
+ $('#'+p+'-copy').addEventListener('click',()=>{const t=bilan()+'\n\nMes observations :\n'+(obs.value||'(vide)'),msg=$('#'+p+'-msg'),out=$('#'+p+'-out');
+  const manual=()=>{out.value=t;out.hidden=false;msg.textContent='Copie automatique impossible : sélectionnez le texte ci-dessous.'};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>msg.textContent='Bilan copié : collez-le dans l\'ENT, Moodle ou un mail à votre professeur.',manual);else manual()});
+}
+function framesBind(p,render){
+ let mode='fill';
+ $('#'+p+'-fmode').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;mode=b.dataset.f;$('#'+p+'-fmode').querySelectorAll('button[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));render(mode)});
+ $('#'+p+'-fcopy').addEventListener('click',()=>{const t=[...document.querySelectorAll('#'+p+'-frames p')].map(x=>x.innerText.replace(/ {3,}/g,'______')).join('\n\n');
+  const msg=$('#'+p+'-fmsg');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>msg.textContent='Patrons copiés.',()=>msg.textContent='Copie impossible ici : sélectionnez le texte à la main.');else msg.textContent='Copie impossible ici : sélectionnez le texte à la main.'});
+ return ()=>mode;
+}
+const B_=(mode,v)=>mode==='fill'?`<span class="fill">${v}</span>`:`<span class="blank">${' '.repeat(6)}</span>`;
+
+// =====================================================================
+// SIMULATION (laboratoire)
+// =====================================================================
+const lab={mid:'reel',h:8,val:{},custom:{A:{...Z},B:{...Z}},sim:null};
+const labMission=()=>MISSIONS.find(m=>m.id===lab.mid);
+function labM(){const m=labMission(),two=lvl>=2;const ev=m.custom?[EV(1,lab.custom.A,lab.custom.B)]:[...(m.ev||(two?m.ev2:m.ev1))];
+ const ini=m.real?(two?m.init2:m.init1):{};return {...ECO,r0:m.r0??2,pi0:ini.pi0||ECO.pi0,u:ini.u||ECO.u,ev}}
+function labDefaults(){const m=labMission();CTL.forEach(c=>lab.val[c.k]=c.k==='r'?(m.r0??2):c.def)}
+function labCompute(){const m=labM(),p=toParams(lab.val),P=[null],B=[null];for(let t=1;t<=TQ;t++){P.push(p);B.push(baseP(m.r0))}lab.sim={S:simulate(m,P),B:simulate(m,B),m,p}}
+function labMissions(){
+ const list=MISSIONS.filter(m=>m.lvl<=lvl);if(!list.find(m=>m.id===lab.mid))lab.mid=list[0].id;
+ $('#lab-missions').innerHTML=list.map(m=>`<button type="button" class="mcard" data-m="${m.id}" aria-pressed="${m.id===lab.mid}"><b>${m.t}</b><span class="tag ${m.real?'real':m.sym?'':'asym'}">${m.real?'Données réelles':m.sym?'Symétrique':'Asymétrique'}</span><span class="tag">${m.kind}</span></button>`).join('');
+ const m=labMission(),two=lvl>=2,M=labM(),uZ=W.A*M.u.A+W.B*M.u.B,pZ=W.A*M.pi0.A+W.B*M.pi0.B;
+ let html=`<div><h3>${m.t}</h3><p class="news">${m.news}</p><p class="prog">Déplacez les curseurs : les effets sur cinq ans s'affichent aussitôt, comparés à une BCE qui ne réagirait pas.</p>`;
+ if(m.custom)html+=`<div class="scroll"><table><thead><tr><th>Choc</th><th>Allemagne</th><th>Espagne</th></tr></thead><tbody>${SHK.map(([k,l,mi,ma,s])=>`<tr><td>${l}</td>${['A','B'].map(c=>`<td><input type="range" aria-label="${l} ${CN[c]}" data-c="${c}" data-k="${k}" min="${mi}" max="${ma}" step="${s}" value="${lab.custom[c][k]}" style="width:110px;height:32px"> <output>${nf(lab.custom[c][k])}</output></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ html+=`</div><div>${two?`<h3>Les deux économies de la zone simplifiée</h3><div class="scroll"><table><thead><tr><th></th><th>Allemagne</th><th>Espagne</th></tr></thead><tbody>
+ <tr><td>Poids (PIB 2025)</td><td>72 %</td><td>28 %</td></tr><tr><td>${termBtn('chom','Chômage')} au départ</td><td>${nf(M.u.A)} %</td><td>${nf(M.u.B)} %</td></tr><tr><td>${termBtn('pacte','Déficit public')} 2025</td><td>2,7 %</td><td>2,4 %</td></tr><tr><td>${termBtn('infl','Inflation')} au départ</td><td>${nf(M.pi0.A)} %</td><td>${nf(M.pi0.B)} %</td></tr></tbody></table></div><p class="prog" style="margin-top:6px">Sources : Eurostat (chômage, déficits), Destatis et INE (inflation d'octobre 2026)${m.real?'':' ; inflation de départ fixée à 2 % pour isoler le choc'}.</p>`:
+ `<h3>La zone euro au départ</h3><div class="scroll"><table><tbody><tr><td>${termBtn('infl','Inflation')}</td><td>${nf(pZ)} %</td></tr><tr><td>${termBtn('chom','Chômage')}</td><td>${nf(uZ)} %</td></tr><tr><td>${termBtn('croiss','Croissance')}</td><td>${m.real?'1,3':'1,2'} %</td></tr><tr><td>${termBtn('taux','Taux directeur')}</td><td>${nf(M.r0,2)} %</td></tr></tbody></table></div>${m.real?'<p class="prog" style="margin-top:6px">Sources : Eurostat (inflation d\'octobre 2026, chômage de septembre 2026, PIB du 3ᵉ trimestre 2026), BCE (29 octobre 2026).</p>':''}`}</div>`;
+ $('#lab-brief').innerHTML=html;
+}
+function labFacts(){const {S,B,m,p}=lab.sim,h=lab.h;return {S,B,h,p,r0:m.r0,dr:p.r-m.r0,lend0:S.lendZ[0],lendH:S.lendZ[h],dLend:S.lendZ[h]-B.lendZ[h],dCred:S.creditZ[h]-B.creditZ[h],dGap:S.gapZ[h]-B.gapZ[h],gH:S.gZ[h],gB:B.gZ[h],uH:S.uZ[h],dU:S.uZ[h]-B.uZ[h],piH:S.piZ[h],piB:B.piZ[h],dA:S.A.u[h]-S.A.u[0],dB:S.B.u[h]-S.B.u[0],hl:h===4?"au bout d'un an":h===8?'au bout de deux ans':'au bout de cinq ans'}}
+function labStory(){
+ const F=labFacts(),{S,B,h,p}=F,two=lvl>=2,m=labMission(),up=F.dr>0.01,down=F.dr<-0.01,L=[];
+ L.push(`${up?'En relevant':down?'En abaissant':'En maintenant'} son ${termBtn('taux','taux directeur')} ${up||down?`de ${nf(F.r0,2)} % à ${nf(p.r,2)} %`:`à ${nf(p.r,2)} %`}, la BCE ${up?'renchérit':down?'allège':'ne modifie pas'} le coût du ${termBtn('refi','refinancement')} des banques.`);
+ L.push(`Les banques répercutent cette décision : ${F.hl}, le ${termBtn('ti','taux des crédits')} est de ${nf(F.lendH)} %, soit ${sg(F.dLend)} point par rapport à une BCE inactive.`);
+ if(lvl>=2&&(p.rr!==1||p.cap!==10.5))L.push(`Les ${termBtn('reserves','réserves obligatoires')} (${nf(p.rr)} %) et l'${termBtn('fp','exigence de fonds propres')} (${nf(p.cap)} %) ${p.rr>1||p.cap>10.5?'limitent':'élargissent'} la capacité des banques à prêter.`);
+ if(lvl>=3&&p.qe!==0)L.push(`Les ${termBtn('qe',p.qe>0?'achats de titres':'ventes de titres')} ${p.qe>0?'font baisser':'font monter'} les taux à long terme (${nf(S.long[h])} %).`);
+ L.push(`La ${termBtn('credit','croissance du crédit')} varie de ${sg(F.dCred)} point : la ${termBtn('creamon','création monétaire')} ${F.dCred<-0.1?'ralentit':F.dCred>0.1?'accélère':'change peu'}.`);
+ L.push(`La ${termBtn('demande','demande')} ${F.dGap<-0.1?'recule':F.dGap>0.1?'progresse':'évolue peu'} : la ${termBtn('croiss','croissance')} atteint ${nf(F.gH)} % (contre ${nf(F.gB)} % sans réaction) et le ${termBtn('chom','chômage')} varie de ${sg(F.dU)} point.`);
+ if(two)L.push(`L'euro ${S.euro[h]-B.euro[h]>0.2?'s\'apprécie':S.euro[h]-B.euro[h]< -0.2?'se déprécie':'varie peu'} (${sg(S.euro[h]-B.euro[h])} %), ce qui ${S.euro[h]-B.euro[h]>0.2?'réduit':'augmente'} le prix des importations : c'est le ${termBtn('change','canal du change')}.`);
+ L.push(`${F.hl[0].toUpperCase()+F.hl.slice(1)}, l'${termBtn('infl','inflation')} est de ${nf(F.piH)} % (${nf(F.piB)} % sans réaction), ${Math.abs(F.piH-2)<Math.abs(F.piB-2)?'plus proche':'plus éloignée'} de l'objectif de 2 %.`);
+ if(two)L.push(`Le chômage varie de ${sg(F.dA)} point en Allemagne et de ${sg(F.dB)} point en Espagne. ${m.sym?'Le choc étant symétrique, le taux unique convient globalement aux deux.':`Le ${termBtn('asym','choc asymétrique')} rend le taux unique inadapté à l'un des deux pays.`}`);
+ $('#lab-story').innerHTML=L.map(x=>`<li>${x}</li>`).join('');
+}
+function labFrames(mode){
+ const F=labFacts(),two=lvl>=2,m=labMission(),up=F.dr>0.01,down=F.dr<-0.01,b=v=>B_(mode,v);
+ const fr=[`En ${b(up?'relevant':down?'abaissant':'maintenant')} son taux directeur ${b(up||down?'de '+nf(F.r0,2)+' % à '+nf(F.p.r,2)+' %':'à '+nf(F.p.r,2)+' %')}, la BCE ${b(up?'renchérit':down?'réduit':'maintient')} le coût du refinancement des banques commerciales.`,
+  `Les banques répercutent cette décision sur leurs taux : le taux des crédits passe de ${b(nf(F.lend0)+' %')} à ${b(nf(F.lendH)+' %')}. Dès lors, la demande de crédit des ménages et des entreprises ${b(F.dCred<-0.1?'ralentit':F.dCred>0.1?'accélère':'varie peu')}.`,
+  `Par conséquent, la consommation et l'investissement ${b(F.dGap<-0.1?'reculent':F.dGap>0.1?'progressent':'évoluent peu')}, ce qui ${b(F.dGap<0?'freine':'stimule')} la croissance (${b(nf(F.gH)+' %')} contre ${b(nf(F.gB)+' %')} sans réaction) et fait varier le chômage de ${b(sg(F.dU)+' point')}.`,
+  `In fine, ${F.hl}, l'inflation atteint ${b(nf(F.piH)+' %')}, ${b(Math.abs(F.piH-2)<Math.abs(F.piB-2)?'se rapprochant':'s\'éloignant')} de l'objectif de 2 % fixé par la BCE.`,
+  `Toutefois, cette politique a un coût : ${b(F.dU>0.1?'un chômage plus élevé':F.piH-F.piB>0.1?'une inflation plus forte':'des effets encore limités')}. La banque centrale arbitre donc entre stabilité des prix et soutien à l'activité.`];
+ if(two&&!m.sym)fr.push(`Cependant, le choc étant asymétrique, la politique monétaire unique ne peut répondre à la fois aux besoins de l'Allemagne, dont le chômage varie de ${b(sg(F.dA)+' point')}, et de l'Espagne, dont le chômage varie de ${b(sg(F.dB)+' point')}. C'est pourquoi les politiques budgétaires nationales doivent prendre le relais.`);
+ $('#lab-frames').innerHTML=fr.map(x=>`<p>${x}</p>`).join('');
+}
+let labMode=()=> 'fill';
+function labCharts(){
+ const {S,B}=lab.sim,two=lvl>=2;
+ const L=[{t:"Inflation",term:'infl',u:'%',s:[...(two?[['A',S.A.pi],['B',S.B.pi]]:[]),['ref',B.piZ],['zone',S.piZ]],ref:2},
+  {t:"Taux de chômage",term:'chom',u:'%',s:[...(two?[['A',S.A.u],['B',S.B.u]]:[]),['ref',B.uZ],['zone',S.uZ]]},
+  {t:"Croissance du PIB",term:'croiss',u:'%',s:[...(two?[['A',S.A.g],['B',S.B.g]]:[]),['ref',B.gZ],['zone',S.gZ]]},
+  {t:"Taux d'intérêt des crédits",term:'ti',u:'%',s:[...(two?[['A',S.A.lend],['B',S.B.lend]]:[]),['ref',B.lendZ],['zone',S.lendZ]]}];
+ if(two)L.push({t:"Croissance du crédit",term:'credit',u:'%',s:[['A',S.A.credit],['B',S.B.credit],['ref',B.creditZ],['zone',S.creditZ]]},{t:"Taux de change de l'euro (base 100)",term:'change',u:'',s:[['ref',B.euro],['zone',S.euro]]});
+ if(lvl>=3)L.push({t:"Déficit public (% du PIB)",term:'pacte',u:'%',s:[['A',S.A.def],['B',S.B.def]],ref:3},{t:"Taux directeur et règle de Taylor",term:'taylor',u:'%',s:[['tay',S.taylor],['pol',S.rate]]});
+ chartsInto($('#lab-charts'),$('#lab-clegend'),L,{mark:lab.h,xl:(t,w)=>t?(t/4)+(w<420?' a':' an'+(t>4?'s':'')):'départ',thin:t=>t===4||t===12,tl:t=>t?`Année ${Math.ceil(t/4)}, trimestre ${(t-1)%4+1}`:'Départ'});
+}
+let labRAF=0;
+function labRender(full){
+ labCompute();
+ drawMetro($('#lab-metro'),$('#lab-mlegend'),lab.sim,lab.h,lab.val);
+ const R=lab.sim,h=lab.h;
+ $('#lab-kpis').innerHTML=[["Inflation (zone)",R.S.piZ,R.B.piZ],["Chômage (zone)",R.S.uZ,R.B.uZ],["Croissance (zone)",R.S.gZ,R.B.gZ],["Taux des crédits",R.S.lendZ,R.B.lendZ]].map(([l,a,b])=>`<div class="kpi"><span>${l}</span><b>${nf(a[h])} %</b><small>sans réaction : ${nf(b[h])} %</small></div>`).join('')+(lvl>=2?`<div class="kpi"><span>Chômage All. / Esp.</span><b>${nf(R.S.A.u[h])} / ${nf(R.S.B.u[h])}</b><small>en %</small></div>`:'');
+ $('#lab-actors').innerHTML=actorsHTML(reactions(labFacts(),lvl>=2));
+ labCharts();labStory();kitRefresh('lab');
+}
+function labAll(){labMissions();labDefaults();$('#lab-controls').innerHTML=ctlHTML(lab.val,'li');labRender()}
+const labBilan=()=>{const R=lab.sim,h=lab.h;return [`Prénom : ${($('#g-name')&&$('#g-name').value)||''}`,`Simulation : ${labMission().t} (niveau ${LVL[lvl-1]})`,`Taux directeur choisi : ${nf(lab.val.r,2)} % (départ ${nf(R.m.r0,2)} %)`,`Horizon observé : ${h/4} an${h>4?'s':''}`,`Inflation : ${nf(R.S.piZ[h])} % (sans réaction : ${nf(R.B.piZ[h])} %)`,`Chômage : ${nf(R.S.uZ[h])} % (sans réaction : ${nf(R.B.uZ[h])} %)`].join('\n')};
+
+// =====================================================================
+// JEU (cartes)
+// =====================================================================
+const OBJ=[
+ {id:1,df:2,t:"Gardien des prix",d:"Maintenir l'inflation entre 1,5 % et 2,7 %.",c:[{k:'piZ',lo:1.5,hi:2.7,tol:.5}]},
+ {id:2,df:1,t:"Ni inflation ni déflation",d:"Garder l'inflation entre 1 % et 3 %.",c:[{k:'piZ',lo:1,hi:3,tol:.5}]},
+ {id:3,df:2,t:"Plein emploi",d:"Faire passer le chômage de la zone sous 5,6 %.",c:[{k:'uZ',lo:-Infinity,hi:5.6,tol:.3}]},
+ {id:4,df:1,t:"Croissance solide",d:"Obtenir une croissance d'au moins 1,5 %.",c:[{k:'gZ',lo:1.5,hi:Infinity,tol:.4}]},
+ {id:5,df:2,t:"Atterrissage en douceur",d:"Inflation sous 3 % et croissance au-dessus de 0,5 %.",c:[{k:'piZ',lo:-Infinity,hi:3,tol:.4},{k:'gZ',lo:.5,hi:Infinity,tol:.4}]},
+ {id:6,df:3,t:"Double mandat",d:"Inflation entre 1,5 et 2,8 % et chômage sous 6,2 %.",c:[{k:'piZ',lo:1.5,hi:2.8,tol:.5},{k:'uZ',lo:-Infinity,hi:6.2,tol:.3}]},
+ {id:7,df:1,t:"Crédit sain",d:"Croissance du crédit entre 3 % et 5 %.",c:[{k:'creditZ',lo:3,hi:5,tol:.7}]},
+ {id:8,df:3,t:"Pouvoir d'achat",d:"Inflation sous 2,8 % et chômage sous 6,4 %.",c:[{k:'piZ',lo:-Infinity,hi:2.8,tol:.4},{k:'uZ',lo:-Infinity,hi:6.4,tol:.3}]},
+ {id:9,df:3,t:"Cohésion de la zone",d:"Écart de conjoncture entre l'Allemagne et l'Espagne inférieur à 0,5 point.",c:[{k:'div',lo:-Infinity,hi:.5,tol:.3}]},
+ {id:10,df:2,t:"Relance espagnole",d:"Faire passer le chômage espagnol sous 10 %.",c:[{k:'uB',lo:-Infinity,hi:10,tol:.4}]},
+ {id:11,df:1,t:"Moteur allemand",d:"Croissance allemande d'au moins 1 %.",c:[{k:'gA',lo:1,hi:Infinity,tol:.4}]},
+ {id:12,df:1,t:"Euro fort",d:"Euro au-dessus de 102 (base 100) et inflation sous 3 %.",c:[{k:'euro',lo:102,hi:Infinity,tol:1},{k:'piZ',lo:-Infinity,hi:3,tol:.4}]},
+ {id:13,df:2,t:"Soutien aux exportateurs",d:"Euro sous 100,5 (base 100) et inflation sous 3,2 %.",c:[{k:'euro',lo:-Infinity,hi:100.5,tol:1},{k:'piZ',lo:-Infinity,hi:3.2,tol:.4}]},
+ {id:14,df:2,t:"Crédit abordable",d:"Taux des crédits sous 4,5 % et inflation sous 3,5 %.",c:[{k:'lendZ',lo:-Infinity,hi:4.5,tol:.3},{k:'piZ',lo:-Infinity,hi:3.5,tol:.4}]},
+ {id:15,df:2,t:"Économie à l'équilibre",d:"Écart de production entre −0,5 et +0,5 point de PIB.",c:[{k:'gapZ',lo:-.5,hi:.5,tol:.4}]},
+ {id:16,df:3,t:"Triple objectif",d:"Inflation entre 1,5 et 2,8 %, croissance d'au moins 0,8 %, chômage sous 6,4 %.",c:[{k:'piZ',lo:1.5,hi:2.8,tol:.5},{k:'gZ',lo:.8,hi:Infinity,tol:.4},{k:'uZ',lo:-Infinity,hi:6.4,tol:.3}]},
+ {id:17,df:2,t:"Main ferme",d:"Ne jamais bouger le taux de plus de 0,25 point par tour, inflation entre 1 et 3 %.",c:[{k:'dr',lo:-Infinity,hi:.25,tol:.25},{k:'piZ',lo:1,hi:3,tol:.5}]},
+ {id:18,df:2,t:"Prudence financière",d:"Croissance du crédit sous 4 % et inflation sous 2,6 %.",c:[{k:'creditZ',lo:-Infinity,hi:4,tol:.7},{k:'piZ',lo:-Infinity,hi:2.6,tol:.4}]},
+ {id:19,df:2,t:"Inflation sous contrôle",d:"Inflation sous 2,5 %.",c:[{k:'piZ',lo:-Infinity,hi:2.5,tol:.5}]},
+ {id:20,df:2,t:"Emploi d'abord",d:"Chômage de la zone sous 5,8 % et chômage espagnol sous 10,3 %.",c:[{k:'uZ',lo:-Infinity,hi:5.8,tol:.3},{k:'uB',lo:-Infinity,hi:10.3,tol:.4}]}
+];
+const KL={piZ:['Inflation (zone)','%','infl'],uZ:['Chômage (zone)','%','chom'],gZ:['Croissance (zone)','%','croiss'],creditZ:['Croissance du crédit','%','credit'],lendZ:['Taux des crédits','%','ti'],euro:["Taux de change de l'euro",'','change'],gapZ:['Écart de production','pt','gap'],uB:['Chômage en Espagne','%','chom'],gA:['Croissance en Allemagne','%','croiss'],div:['Écart All. / Esp.','pt','asym'],dr:['Variation du taux sur le tour','pt','taux']};
+const CAT={meteo:['Météo','#0a8fbf'],commerce:['Commerce extérieur','#0a5cff'],energie:['Énergie','#e6261f'],finance:['Finance','#6a3fb5'],conj:['Conjoncture','#00a05a'],techno:['Technologie','#2f6fb0'],social:['Social','#c2410c'],politique:['Politique','#444b5a'],sante:['Santé','#b4235a'],calme:['Calme','#6c7380']};
+const EVT=[
+ {cat:'meteo',t:"Canicule et sécheresse",d:"Les récoltes baissent, les prix alimentaires grimpent dans toute la zone.",A:{s:.6,d:-.2},B:{s:1,d:-.4}},
+ {cat:'meteo',t:"Inondations en Espagne",d:"Routes et usines à l'arrêt dans plusieurs régions espagnoles.",A:{},B:{d:-1.2,s:.4}},
+ {cat:'meteo',t:"Hiver très rigoureux",d:"La facture de chauffage explose, surtout en Allemagne.",A:{s:.8,d:-.4},B:{s:.3}},
+ {cat:'meteo',t:"Récoltes exceptionnelles",d:"Une météo idéale fait baisser les prix alimentaires.",A:{s:-.5},B:{s:-.7}},
+ {cat:'commerce',t:"Hausse des droits de douane américains",d:"Les exportations européennes vers les États-Unis reculent.",A:{d:-1.4},B:{d:-.6}},
+ {cat:'commerce',t:"Concurrence chinoise sur l'automobile",d:"Les voitures électriques importées, moins chères, prennent des parts de marché.",A:{d:-1,s:-.3},B:{d:-.3,s:-.2}},
+ {cat:'commerce',t:"Accord commercial signé",d:"Un nouvel accord de libre-échange ouvre des débouchés.",A:{d:.7},B:{d:.5}},
+ {cat:'commerce',t:"Boom du tourisme",d:"Record de visiteurs internationaux sur les côtes espagnoles.",A:{},B:{d:1.3}},
+ {cat:'energie',t:"Envolée du pétrole",d:"Tensions géopolitiques : le baril s'envole.",A:{s:1.3,d:-.3},B:{s:1.3,d:-.3}},
+ {cat:'energie',t:"Chute du prix du gaz",d:"De nouveaux approvisionnements font baisser les prix de l'énergie.",A:{s:-1},B:{s:-.6}},
+ {cat:'energie',t:"Pénurie d'électricité",d:"Plusieurs centrales à l'arrêt : l'industrie tourne au ralenti.",A:{s:.6,d:-.6},B:{s:.4,d:-.2}},
+ {cat:'finance',t:"Krach boursier",d:"Les marchés plongent, la confiance s'effondre.",A:{d:-1.3,sp:.4},B:{d:-1.3,sp:.6}},
+ {cat:'finance',t:"Faillite d'une grande banque",d:"Les banques se méfient les unes des autres et prêtent plus cher.",A:{d:-.6,sp:1},B:{d:-.8,sp:1.4}},
+ {cat:'finance',t:"Bulle immobilière en Espagne",d:"Les prix des logements s'emballent, le crédit explose.",A:{},B:{d:1.4}},
+ {cat:'conj',t:"Confiance au plus haut",d:"Ménages et entreprises sont optimistes : ils dépensent et investissent.",A:{d:1},B:{d:1}},
+ {cat:'conj',t:"Ralentissement mondial",d:"La demande mondiale s'essouffle.",A:{d:-1},B:{d:-.8}},
+ {cat:'techno',t:"Gains de productivité grâce à l'IA",d:"Les entreprises produisent plus avec autant de salariés : les coûts baissent.",A:{s:-.6,d:.4},B:{s:-.4,d:.3}},
+ {cat:'techno',t:"Pénurie de puces électroniques",d:"Les chaînes de production automobiles s'arrêtent.",A:{s:.6,d:-.6},B:{s:.2,d:-.2}},
+ {cat:'techno',t:"Cyberattaque sur les paiements",d:"Paiements bloqués plusieurs jours : la consommation chute.",A:{d:-.5,sp:.3},B:{d:-.5,sp:.3}},
+ {cat:'social',t:"Fortes hausses de salaires",d:"Les syndicats obtiennent des augmentations pour compenser l'inflation.",A:{s:.6,d:.4},B:{s:.5,d:.3}},
+ {cat:'social',t:"Grèves dans les transports",d:"Les livraisons sont perturbées pendant des semaines.",A:{s:.3,d:-.4},B:{s:.3,d:-.4}},
+ {cat:'politique',t:"Plan de relance européen",d:"L'Union européenne finance de grands investissements verts.",A:{d:.8},B:{d:1}},
+ {cat:'politique',t:"Cure de rigueur budgétaire",d:"Pour respecter les règles européennes, l'Espagne réduit ses dépenses.",A:{},B:{d:-1.1}},
+ {cat:'sante',t:"Épidémie saisonnière sévère",d:"Absences au travail et magasins désertés pendant plusieurs semaines.",A:{d:-.9,s:.2},B:{d:-.9,s:.2}},
+ {cat:'calme',t:"Calme plat",d:"Aucun événement majeur ce semestre. Profitez-en pour ajuster votre stratégie.",A:{},B:{}}
+];
+const ICON={
+ meteo:'<circle cx="20" cy="18" r="7" fill="currentColor"/><g stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 4v4M20 28v4M6 18h4M30 18h4M10 8l3 3M27 25l3 3M30 8l-3 3M13 25l-3 3"/></g>',
+ commerce:'<path d="M5 24h30l-4 8H9z" fill="currentColor"/><rect x="10" y="14" width="8" height="8" fill="currentColor"/><rect x="20" y="10" width="9" height="12" fill="currentColor" opacity=".7"/>',
+ energie:'<path d="M20 4c6 8 10 12 10 19a10 10 0 0 1-20 0c0-5 3-8 5-10 0 4 2 6 4 6-1-6 0-11 1-15z" fill="currentColor"/>',
+ finance:'<path d="M4 15 20 6l16 9z" fill="currentColor"/><g fill="currentColor"><rect x="8" y="17" width="4" height="12"/><rect x="18" y="17" width="4" height="12"/><rect x="28" y="17" width="4" height="12"/><rect x="5" y="31" width="30" height="3"/></g>',
+ conj:'<path d="M5 30 15 20l6 5 13-14" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 10h8v8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>',
+ techno:'<rect x="11" y="11" width="18" height="18" rx="2" fill="currentColor"/><g stroke="currentColor" stroke-width="2.5"><path d="M15 5v5M20 5v5M25 5v5M15 30v5M20 30v5M25 30v5M5 15h5M5 20h5M5 25h5M30 15h5M30 20h5M30 25h5"/></g>',
+ social:'<circle cx="13" cy="13" r="5" fill="currentColor"/><circle cx="27" cy="13" r="5" fill="currentColor"/><path d="M4 33c0-7 4-11 9-11s9 4 9 11zM18 33c0-7 4-11 9-11s9 4 9 11z" fill="currentColor"/>',
+ politique:'<path d="M8 16a12 9 0 0 1 24 0z" fill="currentColor"/><g fill="currentColor"><rect x="9" y="18" width="3" height="11"/><rect x="16" y="18" width="3" height="11"/><rect x="22" y="18" width="3" height="11"/><rect x="28" y="18" width="3" height="11"/><rect x="6" y="30" width="28" height="3"/></g>',
+ sante:'<path d="M16 6h8v10h10v8H24v10h-8V24H6v-8h10z" fill="currentColor"/>',
+ calme:'<path d="M4 22c5-6 9-6 14 0s9 6 14 0" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>',
+ obj:'<circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="20" r="9" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="20" r="3.5" fill="currentColor"/>'
+};
+const TURNS=10,QPT=2;
+const G={phase:'start',obj:null,deck:[],turn:0,events:[],dec:[],res:[],val:{},pen:0,sim:null,name:'',warn:''};
+const G_R0=2.5;
+function gM(){const ev=[EV(1,{s:.7},{s:1.9},.9)];G.events.forEach((e,i)=>ev.push(EV(i*QPT+1,e.A,e.B)));return {...ECO,r0:G_R0,pi0:{A:2.8,B:4.9},u:{A:4,B:10.3},ev}}
+function gCompute(){const m=gM(),P=[null],B=[null];for(let t=1;t<=TQ;t++){const k=Math.min(G.dec.length,Math.ceil(t/QPT))-1;P.push(k>=0?G.dec[k]:baseP(G_R0));B.push(baseP(G_R0))}G.sim={S:simulate(m,P),B:simulate(m,B)}}
+function gGet(k,t,turn){const S=G.sim.S;if(k==='uB')return S.B.u[t];if(k==='gA')return S.A.g[t];if(k==='div')return Math.abs(S.A.gap[t]-S.B.gap[t]);if(k==='dr'){const p=turn>1?G.dec[turn-2].r:G_R0;return Math.abs(G.dec[turn-1].r-p)}return S[k][t]}
+function gEval(turn){const t=turn*QPT;const r=G.obj.c.map(c=>{const v=gGet(c.k,t,turn);const ok=v>=c.lo&&v<=c.hi,near=v>=c.lo-c.tol&&v<=c.hi+c.tol;return {c,v,st:ok?'ok':near?'near':'ko'}});
+ const st=r.every(x=>x.st==='ok')?'ok':r.every(x=>x.st!=='ko')?'near':'ko';return {r,st,pts:st==='ok'?10:st==='near'?5:0}}
+const gTitle=s=>s>=80?"Gardien de l'euro":s>=60?"Banquier central solide":s>=40?"Mandat chahuté":"Apprenti banquier central";
+const tgtTxt=c=>{const d=c.k==='dr'?2:1;return `${isFinite(c.lo)&&isFinite(c.hi)?`entre ${nf(c.lo,d)} et ${nf(c.hi,d)}`:isFinite(c.lo)?`au moins ${nf(c.lo,d)}`:`au plus ${nf(c.hi,d)}`}${KL[c.k][1]?' '+KL[c.k][1]:''}`;};
+function effTags(e){const T=[];['A','B'].forEach(c=>{const x=e[c];if(!x)return;const who=CN[c];if(x.d>0.05)T.push(['up',`Demande ↑ ${who}`]);if(x.d<-0.05)T.push(['dn',`Demande ↓ ${who}`]);if(x.s>0.05)T.push(['dn',`Prix ↑ ${who}`]);if(x.s<-0.05)T.push(['up',`Prix ↓ ${who}`]);if(x.sp>0.05)T.push(['dn',`Crédit plus cher ${who}`])});return T.length?T:[['nt','Aucun effet']]}
+const canSay=(()=>{try{return 'speechSynthesis' in window}catch(e){return false}})();
+const sayBtn=t=>canSay?`<button type="button" class="say" data-say="${esc(t)}">Écouter la carte</button>`:'';
+function cardHTML(kind,o,face=true,nw=false){
+ if(!face)return `<div class="gcard back" aria-label="Carte face cachée"><div class="backin"><b>BCE</b><span>${kind==='obj'?'Objectif':'Événement'}</span></div></div>`;
+ if(kind==='obj')return `<div class="gcard obj ${nw?'new':''}"><div class="ghead" style="background:var(--ink);color:var(--bg)"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">${ICON.obj}</svg><span>Carte objectif n° ${o.id}</span></div><div class="gbody"><h3>${o.t}</h3><p>${o.d}</p><p class="diff" aria-label="Difficulté ${o.df} sur 3">Difficulté ${'★'.repeat(o.df)}${'☆'.repeat(3-o.df)}</p>${o.id===9?'<p class="prog">Indice : un taux unique agit peu sur cet écart.</p>':''}<p class="prog">Tour réussi : 10 points. Presque réussi : 5 points.</p>${sayBtn(o.t+'. '+o.d)}</div></div>`;
+ const [cn,col]=CAT[o.cat];
+ return `<div class="gcard ${nw?'new':''}"><div class="ghead" style="background:${col};color:#fff"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">${ICON[o.cat]}</svg><span>${cn}</span></div><div class="gbody"><h3>${o.t}</h3><p>${o.d}</p><div class="etags">${effTags(o).map(([c,t])=>`<span class="etag ${c}">${t}</span>`).join('')}</div>${sayBtn(o.t+'. '+o.d)}</div></div>`;
+}
+function gRender(anim){
+ const ph=G.phase,two=lvl>=2;
+ $('#g-start').classList.toggle('hide',ph!=='start');
+ $('#g-table').classList.toggle('hide',ph==='start');
+ $('#g-end').classList.toggle('hide',ph!=='end');
+ if(ph==='start'){$('#g-objslot').innerHTML=cardHTML('obj',null,false);return}
+ $('#g-obj').innerHTML=cardHTML('obj',G.obj,true,G.newObj);
+ const cur=G.phase==='decide'?G.deck[G.turn]:G.turn>0?G.events[G.turn-1]:null;
+ $('#g-evt').innerHTML=G.phase==='draw'?`<button type="button" class="pile" id="g-drawbtn" ${G.turn>=TURNS?'disabled':''}>${cardHTML('evt',null,false)}<span class="btn go">Piocher la carte du tour ${G.turn+1}</span></button>`:cur?cardHTML('evt',cur,true,G.newEvt):'';G.newObj=G.newEvt=false;
+ $('#g-turnlab').textContent=ph==='end'?'Partie terminée':`Tour ${Math.min(G.turn+1,TURNS)} sur ${TURNS}`+(ph==='draw'?' : piochez une carte':ph==='decide'?' : ajustez vos instruments':'');
+ $('#g-controls').innerHTML=ctlHTML(G.val,'gi',ph!=='decide');
+ $('#g-play').disabled=ph!=='decide';$('#g-play').textContent=ph==='end'?'Partie terminée':`Jouer le tour ${Math.min(G.turn+1,TURNS)}`;
+ $('#g-warn').innerHTML=G.warn;
+ const tot=G.res.reduce((s,x)=>s+x.pts,0);
+ $('#g-track').innerHTML=[...Array(TURNS)].map((_,i)=>{const r=G.res[i];return `<div class="cell ${r?r.st:''} ${i===G.turn&&ph!=='end'?'now':''}"><span>T${i+1}</span><b>${r?(r.pts?'+'+r.pts:'0'):i===G.turn&&ph!=='end'?'?':''}</b></div>`}).join('');
+ $('#g-score').innerHTML=`<b>${tot}</b><small>/${G.res.length*10||0} points</small>`;
+ if(G.sim&&G.turn>0){
+  const last=G.res[G.turn-1];
+  $('#g-status').innerHTML=`<h3>Fin du tour ${G.turn} : ${last.st==='ok'?'objectif atteint, +10':last.st==='near'?'presque, +5':'objectif manqué, 0'}</h3><ul class="crit">${last.r.map(x=>`<li><span class="${x.st==='ok'?'ok':x.st==='near'?'mid':'ko'}">${x.st==='ok'?'✓':x.st==='near'?'≈':'✗'}</span><span>${termBtn(KL[x.c.k][2],KL[x.c.k][0])} : <b>${nf(x.v,x.c.k==='dr'?2:1)}${KL[x.c.k][1]?' '+KL[x.c.k][1]:''}</b> (cible : ${tgtTxt(x.c)})</span><span></span></li>`).join('')}</ul>`;
+  const S=G.sim.S,B=G.sim.B,h=G.turn*QPT;
+  const F={piH:S.piZ[h],dLend:S.lendZ[h]-S.lendZ[Math.max(0,h-QPT)],dGap:S.gapZ[h]-S.gapZ[Math.max(0,h-QPT)],lendH:S.lendZ[h],dCred:S.creditZ[h]-S.creditZ[Math.max(0,h-QPT)],uH:S.uZ[h],dU:S.uZ[h]-S.uZ[Math.max(0,h-QPT)],dA:S.A.u[h]-S.A.u[0],dB:S.B.u[h]-S.B.u[0]};
+  $('#g-actors').innerHTML=actorsHTML(reactions(F,two));
+  const ks=[...new Set(G.obj.c.map(c=>c.k).filter(k=>k!=='dr').concat(['piZ','uZ']))].slice(0,4);
+  const ser=k=>k==='uB'?[['B',S.B.u]]:k==='gA'?[['A',S.A.g]]:k==='div'?[['zone',S.A.gap.map((x,t)=>Math.abs(x-S.B.gap[t]))]]:[['ref',B[k]],['zone',S[k]]];
+  const L=ks.map(k=>{const c=G.obj.c.find(x=>x.k===k);return {t:KL[k][0],term:KL[k][2],u:KL[k][1],s:ser(k),band:c?[c.lo,c.hi]:null,ref:k==='piZ'&&!c?2:null}});
+  L.push({t:"Votre taux directeur",term:'taux',u:'%',s:[['pol',S.rate]]});
+  chartsInto($('#g-charts'),$('#g-clegend'),L,{cut:h,anim,ticks:[0,4,8,12,16,20],xl:t=>t?'T'+t/QPT:'départ',tl:t=>t?`Tour ${Math.ceil(t/QPT)}`:'Départ'});
+  $('#g-journal tbody').innerHTML=G.events.map((e,i)=>`<tr><td>T${i+1}</td><td>${esc(e.t)}</td><td>${nf(G.dec[i].r,2)} %</td><td>${nf(S.piZ[(i+1)*QPT])} %</td><td>${nf(S.uZ[(i+1)*QPT])} %</td><td><b>${G.res[i].pts}</b></td></tr>`).join('');
+  $('#g-after').classList.remove('hide');
+ } else {$('#g-status').innerHTML=`<p class="prog">Situation de départ (données réelles, automne 2026) : inflation de 2,8 % en Allemagne et 4,9 % en Espagne, chômage de 4,0 % et 10,3 %. Le taux directeur est à 2,50 %.</p>`;$('#g-actors').innerHTML='';$('#g-after').classList.add('hide')}
+ if(ph==='end')gEnd();
+}
+function gEnd(){
+ const tot=G.res.reduce((s,x)=>s+x.pts,0),ok=G.res.filter(x=>x.st==='ok').length;
+ $('#g-final').innerHTML=`<div class="big">${tot}<small>/100</small></div><p style="font-weight:800;font-size:20px">${gTitle(tot)}</p><p>Objectif « ${esc(G.obj.t)} » atteint ${ok} tour${ok>1?'s':''} sur ${TURNS}.</p>`;
+ kitRefresh('g');gHist();
+}
+function gFrames(mode){
+ if(G.phase!=='end')return;
+ const b=v=>B_(mode,v),S=G.sim.S;
+ let k=0,big=-1;G.events.forEach((e,i)=>{const m=['A','B'].reduce((s,c)=>s+Math.abs(e[c].d||0)+Math.abs(e[c].s||0)+Math.abs(e[c].sp||0),0);if(m>big){big=m;k=i}});
+ const e=G.events[k],prev=k?G.dec[k-1].r:G_R0,now=G.dec[k].r,dr=now-prev,ok=G.res.filter(x=>x.st==='ok').length;
+ const fr=[`Ma carte objectif « ${b(esc(G.obj.t))} » m'imposait de ${b(G.obj.d.charAt(0).toLowerCase()+G.obj.d.slice(1).replace(/\.$/,''))}.`,
+  `Au tour ${b(k+1)}, la carte « ${b(esc(e.t))} » a provoqué ${b(effTags(e).map(x=>x[1].charAt(0).toLowerCase()+x[1].slice(1)).join(', '))}.`,
+  `J'ai donc ${b(dr>0.01?'relevé':dr<-0.01?'abaissé':'maintenu')} le taux directeur ${b(Math.abs(dr)>0.01?'de '+nf(prev,2)+' % à '+nf(now,2)+' %':'à '+nf(now,2)+' %')}, afin de ${b(dr>0.01?'freiner le crédit et la demande':dr<-0.01?'soutenir le crédit et la demande':'ne pas ajouter d\'incertitude')}.`,
+  `Par conséquent, à la fin du tour, l'inflation était de ${b(nf(S.piZ[(k+1)*QPT])+' %')} et le chômage de ${b(nf(S.uZ[(k+1)*QPT])+' %')}.`,
+  `Cependant, les effets de la politique monétaire sont décalés dans le temps : ${b('une décision met plusieurs trimestres à agir')}.`,
+  `Au total, j'ai atteint mon objectif ${b(ok)} tour${ok>1?'s':''} sur 10, ce qui montre que ${b(ok>=6?'ma stratégie était adaptée':'je devais mieux anticiper les chocs')}.`];
+ $('#g-frames').innerHTML=fr.map(x=>`<p>${x}</p>`).join('');
+}
+let gMode=()=> 'fill';
+function loadScores(){try{return JSON.parse(localStorage.getItem('bce-scores2')||'[]')}catch(e){return []}}
+function saveScores(a){try{localStorage.setItem('bce-scores2',JSON.stringify(a.slice(0,60)))}catch(e){}}
+function gHist(){const rows=loadScores().sort((a,b)=>b.score-a.score);
+ $('#g-hist tbody').innerHTML=rows.length?rows.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.obj)}</td><td>${esc(x.l)}</td><td><b>${x.score}</b></td><td>${esc(x.g)}</td></tr>`).join(''):'<tr><td colspan="6">Aucune partie terminée sur cet appareil.</td></tr>'}
+const gBilan=()=>{const tot=G.res.reduce((s,x)=>s+x.pts,0);return [`Prénom : ${G.name}`,`Jeu : carte objectif « ${G.obj.t} » (niveau ${LVL[lvl-1]})`,`Score : ${tot}/100 (${gTitle(tot)})`,''].concat(G.events.map((e,i)=>`Tour ${i+1} : ${e.t} ; taux ${nf(G.dec[i].r,2)} % ; inflation ${nf(G.sim.S.piZ[(i+1)*QPT])} % ; chômage ${nf(G.sim.S.uZ[(i+1)*QPT])} % ; ${G.res[i].pts} pts`)).join('\n')};
+function gNew(){G.phase='start';G.obj=null;G.turn=0;G.events=[];G.dec=[];G.res=[];G.pen=0;G.sim=null;G.warn='';CTL.forEach(c=>G.val[c.k]=c.k==='r'?G_R0:c.def);gRender()}
+
+
+// =====================================================================
+// Rédaction guidée (enseignement explicite : modèle, vérification, pratique guidée, pratique autonome)
+// =====================================================================
+const MODEL=[
+ ['c',"Entre juillet 2022 et septembre 2023, la BCE relève son taux de la facilité de dépôt de −0,50 % à 4 %, alors que l'inflation de la zone euro avait dépassé 10 % fin 2022.","Je pose la décision avec ses chiffres : niveau de départ, niveau d'arrivée, période."],
+ ['m',"Cette hausse renchérit le refinancement des banques commerciales, qui augmentent à leur tour les taux d'intérêt des crédits accordés aux ménages et aux entreprises.","J'explique le premier maillon : du taux directeur au taux des crédits."],
+ ['q',"Par conséquent, la demande de crédit recule, ce qui freine la consommation et l'investissement : la demande globale ralentit et les prix augmentent moins vite.","J'enchaîne les maillons un par un, chacun relié par un connecteur de conséquence."],
+ ['c',"Ainsi, l'inflation retombe à 2,9 % en décembre 2023.","Je reviens aux chiffres pour montrer l'effet final."],
+ ['n',"Toutefois, cette politique a un coût : la croissance reste faible, et ses effets mettent plusieurs trimestres à se faire sentir.","Je nuance : le coût, le délai, les limites."]
+];
+const FN={c:['Constater','#0a5cff'],m:['Expliquer le mécanisme','#00a05a'],q:['Enchaîner les conséquences','#c2410c'],n:['Nuancer','#6a3fb5']};
+const CHAIN={
+ hausse:["La BCE relève son taux directeur","Le refinancement des banques coûte plus cher","Les banques augmentent les taux des crédits","Ménages et entreprises empruntent moins","La consommation et l'investissement ralentissent","Les prix augmentent moins vite : l'inflation recule"],
+ baisse:["La BCE abaisse son taux directeur","Le refinancement des banques coûte moins cher","Les banques baissent les taux des crédits","Ménages et entreprises empruntent davantage","La consommation et l'investissement accélèrent","L'activité et l'emploi progressent, les prix peuvent accélérer"]
+};
+const CRIT=["J'indique la décision de la BCE avec des chiffres (de … % à … %).","J'explique au moins trois maillons de la chaîne de transmission.","J'utilise au moins trois connecteurs logiques.","Je cite au moins deux données chiffrées avec leur unité.","J'apporte une nuance (coût, délai, limite)."];
+const KIT={};
+function writeKitHTML(p,consigne){
+ return `<div class="kit">
+ <h2>Rédiger pas à pas</h2>
+ <div class="kgoal"><p><b>Objectif.</b> Expliquer, chiffres à l'appui, comment une décision de la BCE se transmet à l'économie.</p><p><b>Critères de réussite</b></p><ol>${CRIT.map(c=>`<li>${c}</li>`).join('')}</ol></div>
+ <div class="seg ktabs" role="tablist" aria-label="Étapes" id="${p}-ktabs">
+  <button role="tab" data-s="1" aria-pressed="true">1. J'observe un modèle</button><button role="tab" data-s="2" aria-pressed="false">2. Je vérifie que j'ai compris</button><button role="tab" data-s="3" aria-pressed="false">3. J'écris avec de l'aide</button><button role="tab" data-s="4" aria-pressed="false">4. J'écris seul</button>
+ </div>
+ <div class="kpane" data-s="1">
+  <p class="prog">Lisez le paragraphe modèle. Chaque couleur correspond à une étape du raisonnement ; la colonne de droite dit ce que le rédacteur pense en écrivant.</p>
+  <div class="kmodel">${MODEL.map(([f,t,n])=>`<div class="krow"><p class="kseg" style="--fc:${FN[f][1]}"><small>${FN[f][0]}</small>${t}</p><p class="knote">${n}</p></div>`).join('')}</div>
+ </div>
+ <div class="kpane hide" data-s="2">
+  <p class="prog">Remettez la chaîne de transmission dans l'ordre : touchez les étapes une à une. Touchez une étape placée pour la retirer.</p>
+  <div class="chain"><ol class="slots" id="${p}-slots"></ol><div class="tiles" id="${p}-tiles"></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn go" id="${p}-check" style="width:auto">Vérifier</button><button type="button" class="btn ghost" id="${p}-redo">Recommencer</button></div>
+  <p class="kfb" id="${p}-cfb" aria-live="polite"></p>
+ </div>
+ <div class="kpane hide" data-s="3">
+  <p class="prog">Complétez oralement ou par écrit chaque amorce. Bloqué ? Touchez un trou pour afficher un indice tiré de vos résultats.</p>
+  <div class="frames" id="${p}-frames"></div>
+  <details class="kbank"><summary>Banque de mots</summary><div class="conn">
+   <div><b>Conséquence</b>donc, par conséquent, dès lors, ce qui entraîne, il en résulte</div>
+   <div><b>Cause</b>car, en effet, du fait de, en raison de, sous l'effet de</div>
+   <div><b>Opposition</b>cependant, toutefois, en revanche, néanmoins</div>
+   <div><b>Conclusion</b>ainsi, in fine, en définitive, au total</div>
+   <div><b>Verbes utiles</b>relever, abaisser, renchérir, répercuter, freiner, stimuler, ralentir, accélérer</div>
+   <div><b>Dire une variation</b>« passe de 2 % à 3 % » = hausse de <b style="display:inline">1 point de pourcentage</b>, soit +50 %.</div>
+  </div></details>
+  <button type="button" class="btn ghost" id="${p}-toW" style="margin-top:10px">Recopier ces amorces dans ma rédaction</button>
+ </div>
+ <div class="kpane hide" data-s="4">
+  <div class="write">
+   <div><p><b>Consigne.</b> ${consigne}</p>
+    <label for="${p}-obs" class="namel">Ma rédaction</label>
+    <textarea id="${p}-obs" rows="9"></textarea>
+    <button type="button" class="btn go" id="${p}-copy" style="margin-top:10px">Copier mon bilan pour le professeur</button>
+    <p class="prog" id="${p}-msg" aria-live="polite"></p><textarea id="${p}-out" rows="8" hidden readonly aria-label="Bilan à copier"></textarea>
+   </div>
+   <div><h3>Je vérifie les critères</h3><ul class="crit wfb" id="${p}-wfb"></ul></div>
+  </div>
+ </div>
+ </div>`;
+}
+function kitCheck(p){
+ const obs=$('#'+p+'-obs'),t=(obs.value||'').toLowerCase();
+ const has=w=>new RegExp('(^|[^a-zà-ÿ])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^a-zà-ÿ])').test(t);
+ const nc=CONN.filter(has).length,nn=(t.match(/\d+([,.]\d+)?\s*(%|point)/g)||[]).length;
+ const links=[/refinanc/,/taux (d'intérêt )?des crédits|taux d'intérêt/,/crédit|emprunt/,/demande|consommation|investissement/,/inflation|prix/,/chômage|emploi|croissance|activité/].filter(r=>r.test(t)).length;
+ const dec=/taux directeur|taux de la facilité/.test(t)&&/de\s*[−-]?\d+([,.]\d+)?\s*%\s*à\s*[−-]?\d+([,.]\d+)?\s*%/.test(t);
+ const nu=['toutefois','cependant','néanmoins','en revanche','mais','limite','coût','délai'].some(has);
+ const it=[dec,links>=3,nc>=3,nn>=2,nu];
+ $('#'+p+'-wfb').innerHTML=CRIT.map((c,i)=>`<li class="${it[i]?'ok':'ko'}"><span>${it[i]?'✓':'○'}</span> ${c}</li>`).join('')+`<li class="ko"><span></span> ${t.split(/\s+/).filter(Boolean).length} mots</li>`;
+ try{localStorage.setItem('bce-obs-'+p,obs.value)}catch(e){}
+}
+function kitChain(p,reset){
+ const K=KIT[p],ctx=K.prov();const dir=ctx.dir==='baisse'?'baisse':'hausse';
+ if(reset||K.dir!==dir||!K.order){K.dir=dir;K.order=shuffle(CHAIN[dir].map((_,i)=>i));K.ans=[];$('#'+p+'-cfb').textContent=''}
+ $('#'+p+'-slots').innerHTML=CHAIN[dir].map((_,i)=>{const k=K.ans[i];return `<li>${k!=null?`<button type="button" class="tile placed" data-a="${i}">${CHAIN[dir][k]}</button>`:'<span class="empty">…</span>'}</li>`}).join('');
+ $('#'+p+'-tiles').innerHTML=K.order.filter(k=>!K.ans.includes(k)).map(k=>`<button type="button" class="tile" data-k="${k}">${CHAIN[dir][k]}</button>`).join('');
+}
+function kitFrames(p){
+ const fr=KIT[p].prov().frames;
+ $('#'+p+'-frames').innerHTML=fr.map(parts=>`<p>${parts.map(x=>typeof x==='string'?x:`<button type="button" class="hole" data-h="${esc(x.h)}" aria-label="Afficher un indice">……</button>`).join('')}</p>`).join('');
+}
+function bindKit(p,prov,bilan){
+ KIT[p]={prov,ans:[]};
+ const root=$('#'+p+'-kit');
+ root.addEventListener('click',e=>{
+  const tab=e.target.closest('[data-s][role=tab]');if(tab){root.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-pressed',x===tab));root.querySelectorAll('.kpane').forEach(x=>x.classList.toggle('hide',x.dataset.s!==tab.dataset.s));return}
+  const tl=e.target.closest('.tile[data-k]');if(tl){KIT[p].ans.push(+tl.dataset.k);kitChain(p);return}
+  const pl=e.target.closest('.tile[data-a]');if(pl){KIT[p].ans.splice(+pl.dataset.a,1);kitChain(p);return}
+  const h=e.target.closest('.hole');if(h){const on=h.classList.toggle('shown');h.textContent=on?h.dataset.h:'……';return}
+ });
+ $('#'+p+'-check').addEventListener('click',()=>{const K=KIT[p],n=CHAIN[K.dir].length;
+  if(K.ans.length<n){$('#'+p+'-cfb').textContent=`Placez les ${n} étapes avant de vérifier.`;return}
+  const ok=K.ans.filter((k,i)=>k===i).length;
+  root.querySelectorAll('#'+p+'-slots .tile').forEach((b,i)=>b.classList.add(K.ans[i]===i?'good':'bad'));
+  $('#'+p+'-cfb').textContent=ok===n?'Bravo : la chaîne est complète et dans le bon ordre. Passez à l\'étape 3.':`${ok} étape${ok>1?'s':''} sur ${n} à la bonne place. Relisez le modèle (étape 1), puis recommencez.`});
+ $('#'+p+'-redo').addEventListener('click',()=>kitChain(p,true));
+ $('#'+p+'-toW').addEventListener('click',()=>{const t=[...root.querySelectorAll('#'+p+'-frames p')].map(x=>[...x.childNodes].map(n=>n.nodeType===3?n.textContent:'…').join('')).join(' ');const o=$('#'+p+'-obs');o.value=(o.value?o.value+'\n\n':'')+t;kitCheck(p);root.querySelector('[role=tab][data-s="4"]').click();o.focus()});
+ const obs=$('#'+p+'-obs');try{obs.value=localStorage.getItem('bce-obs-'+p)||''}catch(e){}
+ obs.addEventListener('input',()=>kitCheck(p));kitCheck(p);
+ $('#'+p+'-copy').addEventListener('click',()=>{const t=bilan()+'\n\nMa rédaction :\n'+(obs.value||'(vide)'),msg=$('#'+p+'-msg'),out=$('#'+p+'-out');
+  const manual=()=>{out.value=t;out.hidden=false;msg.textContent='Copie automatique impossible : sélectionnez le texte ci-dessous.'};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>msg.textContent='Bilan copié : collez-le dans l\'ENT, Moodle ou un mail à votre professeur.',manual);else manual()});
+}
+function kitRefresh(p){if(!KIT[p])return;kitChain(p);kitFrames(p)}
+
+// =====================================================================
+// JEU EN COOP (Conseil des gouverneurs, écran projeté)
+// =====================================================================
+const CO={
+ DE:{n:'Allemagne',de:"de l'Allemagne",cb:'Bundesbank',w:4.45,pi0:2.8,u0:4.0,def0:2.7,col:'#b8860b',flag:'<rect width="30" height="7" fill="#111"/><rect y="7" width="30" height="6" fill="#dd0000"/><rect y="13" width="30" height="7" fill="#ffce00"/>'},
+ FR:{n:'France',de:'de la France',cb:'Banque de France',w:3.0,pi0:3.4,u0:8.5,def0:5.1,col:'#0a5cff',flag:'<rect width="10" height="20" fill="#002395"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ed2939"/>'},
+ IT:{n:'Italie',de:"de l'Italie",cb:"Banca d'Italia",w:2.3,pi0:5.4,u0:6.3,def0:3.1,col:'#00a05a',flag:'<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ce2b37"/>'},
+ ES:{n:'Espagne',de:"de l'Espagne",cb:'Banco de España',w:1.69,pi0:4.9,u0:10.3,def0:2.4,col:'#e6261f',flag:'<rect width="30" height="5" fill="#aa151b"/><rect y="5" width="30" height="10" fill="#f1bf00"/><rect y="15" width="30" height="5" fill="#aa151b"/>'},
+ NL:{n:'Pays-Bas',de:'des Pays-Bas',cb:'De Nederlandsche Bank',w:1.15,pi0:3.3,u0:4.0,def0:1.6,col:'#e8702a',flag:'<rect width="30" height="7" fill="#ae1c28"/><rect y="7" width="30" height="6" fill="#fff"/><rect y="13" width="30" height="7" fill="#21468b"/>'},
+ GR:{n:'Grèce',de:'de la Grèce',cb:'Banque de Grèce',w:.25,pi0:5.7,u0:7.6,def0:-1.7,col:'#00a6d6',flag:'<rect width="30" height="20" fill="#0d5eaf"/><g fill="#fff"><rect y="2.2" width="30" height="2.2"/><rect y="6.7" width="30" height="2.2"/><rect y="11.1" width="30" height="2.2"/><rect y="15.6" width="30" height="2.2"/></g><rect width="11" height="11" fill="#0d5eaf"/><rect x="4.4" width="2.2" height="11" fill="#fff"/><rect y="4.4" width="11" height="2.2" fill="#fff"/>'}
+};
+const CORDER=['DE','FR','IT','ES','NL','GR'];
+const flag=c=>`<svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true" style="border-radius:3px;box-shadow:0 0 0 1px var(--line);flex:none">${CO[c].flag}</svg>`;
+Object.keys(CO).forEach(c=>SER[c]={c:CO[c].col,n:CO[c].n,w:2});
+SER.zoneC={c:'var(--ink)',n:'Zone euro',w:3};
+const SCOPE={zone:CORDER,nord:['DE','NL'],sud:['IT','ES','GR'],med:['FR','IT','ES','GR'],ouest:['FR','ES'],core:['DE','FR','NL']};
+const SCN={zone:'Toute la zone euro',nord:"Europe du Nord",sud:"Europe du Sud",med:'Pays méditerranéens',ouest:'France et Espagne',core:'Allemagne, France, Pays-Bas'};
+const scopeOf=e=>e.dyn?e.dynTargets:(SCOPE[e.sc]||[e.sc]);
+const scopeName=e=>e.dyn?e.dynName:(SCN[e.sc]||CO[e.sc].n);
+
+// ---------- Situations de départ ----------
+const START=[
+ {t:"Automne 2026 (situation réelle)",d:"Le choc énergétique lié au conflit au Moyen-Orient pousse l'inflation de la zone à 4 %. Données Eurostat et instituts nationaux d'octobre 2026.",real:true,e:{DE:{s:.7},FR:{s:.9},IT:{s:2.2},ES:{s:1.9},NL:{s:.8},GR:{s:2.4}}},
+ {t:"Stagflation",d:"Les prix montent alors que l'activité ralentit : le pire des deux mondes pour une banque centrale.",e:{all:{s:1.6,d:-1}}},
+ {t:"Surchauffe généralisée",d:"Crédit facile et optimisme : l'économie tourne trop vite, les prix accélèrent.",e:{all:{d:1.6,s:.3}}},
+ {t:"Récession mondiale",d:"Les grands partenaires commerciaux de l'Europe entrent en récession.",e:{all:{d:-1.8}}},
+ {t:"Crise des dettes du Sud",d:"Les marchés doutent de la solvabilité des pays du Sud : leurs taux d'emprunt s'envolent.",e:{IT:{sp:1.5,d:-.8},ES:{sp:1.1,d:-.6},GR:{sp:1.8,d:-1},FR:{sp:.4}}},
+ {t:"Récession industrielle au Nord",d:"L'industrie automobile et chimique du Nord décroche face à la concurrence mondiale.",e:{DE:{d:-1.8},NL:{d:-1},FR:{d:-.5}}},
+ {t:"Bulle immobilière au Sud",d:"Les prix des logements flambent en Espagne et en Grèce, le crédit explose.",e:{ES:{d:1.8},GR:{d:1.4},IT:{d:.5}}},
+ {t:"Déflation rampante",d:"Les prix stagnent depuis des mois : ménages et entreprises reportent leurs achats.",e:{all:{s:-1.4,d:-.6}}},
+ {t:"Euro très fort",d:"Les capitaux affluent vers l'euro : les exportateurs souffrent, les importations sont bon marché.",e:{all:{d:-.8,s:-.6},DE:{d:-1.2},NL:{d:-1}}},
+ {t:"Crise bancaire",d:"Plusieurs grandes banques vacillent : le crédit se raréfie dans toute la zone.",e:{all:{sp:1.2,d:-.9}}},
+ {t:"Choc pétrolier",d:"Le prix du baril double en trois mois.",e:{all:{s:2,d:-.4}}},
+ {t:"Boom technologique",d:"L'intelligence artificielle dope la productivité et l'investissement.",e:{all:{d:.9,s:-.7}}},
+ {t:"Pandémie",d:"Un nouveau virus provoque fermetures et pénuries pendant plusieurs mois.",e:{all:{d:-1.6,s:.6}}},
+ {t:"Guerre commerciale",d:"Hausse généralisée des droits de douane entre grandes puissances.",e:{all:{d:-.9,s:.6},DE:{d:-1.4},NL:{d:-1}}},
+ {t:"Tensions à l'Est",d:"Les tensions entre l'Europe du Nord et la Russie font grimper les dépenses de défense et le prix du gaz.",e:{DE:{d:.6,s:.8,b:.6},NL:{d:.4,s:.6,b:.4},FR:{d:.4,s:.4,b:.5},IT:{s:.6},ES:{s:.3},GR:{s:.5}}},
+ {t:"Sécheresse historique",d:"Une sécheresse sans précédent frappe le pourtour méditerranéen.",e:{ES:{s:1.4,d:-.8},IT:{s:1.2,d:-.6},GR:{s:1.4,d:-.9},FR:{s:.7,d:-.4}}},
+ {t:"Reprise post-crise",d:"L'économie redémarre après une longue crise : le chômage reste élevé, l'inflation basse.",e:{all:{d:.6,s:-.5},ES:{d:.4},GR:{d:.5}}},
+ {t:"Grèves en Europe",d:"Une vague de grèves pour les salaires paralyse transports et industrie.",e:{all:{s:.8,d:-.6}}},
+ {t:"Transition énergétique accélérée",d:"De lourds investissements verts dopent la demande mais renchérissent l'énergie à court terme.",e:{all:{d:.7,s:.6}}},
+ {t:"Krach boursier",d:"Les marchés perdent 30 % : la confiance s'effondre.",e:{all:{d:-1.4,sp:.6}}},
+ {t:"Divergence Nord-Sud",d:"Le Nord est en surchauffe pendant que le Sud stagne.",e:{DE:{d:1.4},NL:{d:1.2},IT:{d:-1.2},ES:{d:-1},GR:{d:-1.3}}},
+ {t:"Afflux de touristes record",d:"Le tourisme international bat tous les records au Sud.",e:{ES:{d:1.3},GR:{d:1.5},IT:{d:1},FR:{d:.5}}},
+ {t:"Pénuries mondiales",d:"Les chaînes d'approvisionnement sont désorganisées : délais et prix explosent.",e:{all:{s:1.4,d:-.5}}},
+ {t:"Calme avant la tempête",d:"Inflation proche de 2 %, croissance modérée : tout semble sous contrôle… pour l'instant.",calm:true,e:{}}
+];
+
+// ---------- Cartes individuelles (un pays) ----------
+const CIND=[
+ {cat:'conj',sc:'DE',t:"Récession industrielle allemande",d:"L'industrie allemande recule pour le troisième trimestre.",e:{d:-1.3}},
+ {cat:'politique',sc:'DE',t:"Plan d'investissement allemand",d:"Berlin lance un grand programme d'infrastructures.",e:{d:1,b:.6}},
+ {cat:'commerce',sc:'DE',t:"Chute des exportations de machines",d:"La demande mondiale de machines-outils allemandes s'effondre.",e:{d:-1}},
+ {cat:'energie',sc:'DE',t:"Gaz plus cher en Allemagne",d:"L'industrie allemande, gourmande en gaz, voit sa facture flamber.",e:{s:.9,d:-.5}},
+ {cat:'social',sc:'DE',t:"Accord salarial dans la métallurgie",d:"IG Metall obtient de fortes hausses de salaires.",e:{s:.6,d:.4}},
+ {cat:'social',sc:'FR',t:"Grève générale en France",d:"Transports et raffineries bloqués plusieurs semaines.",e:{d:-.8,s:.3}},
+ {cat:'conj',sc:'FR',t:"Usines de batteries en France",d:"Plusieurs gigausines s'installent dans le Nord de la France.",e:{d:.8}},
+ {cat:'politique',sc:'FR',t:"Plan de rigueur français",d:"Pour réduire son déficit, Paris coupe dans les dépenses.",e:{d:-.8,b:-.7}},
+ {cat:'meteo',sc:'FR',t:"Incendies dans le Sud de la France",d:"Les feux de forêt font fuir les touristes de la Provence au Languedoc.",e:{d:-.7,s:.2}},
+ {cat:'politique',sc:'FR',t:"Crise politique en France",d:"Le gouvernement tombe, le budget est bloqué.",e:{sp:.6,d:-.4}},
+ {cat:'politique',sc:'IT',t:"Crise politique en Italie",d:"Le gouvernement tombe, les investisseurs s'inquiètent.",e:{sp:1.2,d:-.6}},
+ {cat:'finance',sc:'IT',t:"Banques italiennes fragilisées",d:"Les banques italiennes restreignent leurs prêts.",e:{sp:1,d:-.5}},
+ {cat:'commerce',sc:'IT',t:"Boom du luxe italien",d:"Les marques italiennes battent des records à l'export.",e:{d:.9}},
+ {cat:'meteo',sc:'IT',t:"Inondations en Émilie-Romagne",d:"Des crues détruisent récoltes et usines.",e:{d:-.8,s:.5}},
+ {cat:'politique',sc:'IT',t:"Fonds européens pour l'Italie",d:"Les fonds du plan de relance européen financent de nombreux chantiers.",e:{d:1}},
+ {cat:'meteo',sc:'ES',t:"Inondations en Espagne",d:"Routes et usines à l'arrêt dans plusieurs régions.",e:{d:-1.2,s:.4}},
+ {cat:'finance',sc:'ES',t:"Bulle immobilière espagnole",d:"Les prix des logements s'emballent, le crédit explose.",e:{d:1.4}},
+ {cat:'energie',sc:'ES',t:"Record d'énergie solaire en Espagne",d:"L'électricité bon marché attire de nouvelles industries.",e:{s:-.7,d:.5}},
+ {cat:'meteo',sc:'ES',t:"Sécheresse en Andalousie",d:"Les récoltes d'olives et de fruits s'effondrent.",e:{s:.8,d:-.4}},
+ {cat:'commerce',sc:'ES',t:"Boom du tourisme espagnol",d:"Record de visiteurs sur les côtes espagnoles.",e:{d:1.2}},
+ {cat:'finance',sc:'NL',t:"Krach immobilier aux Pays-Bas",d:"Les prix des logements néerlandais reculent fortement.",e:{d:-1.1}},
+ {cat:'commerce',sc:'NL',t:"Le port de Rotterdam tourne à plein",d:"Le commerce mondial passe par Rotterdam.",e:{d:.8}},
+ {cat:'techno',sc:'NL',t:"Commandes record pour les puces",d:"Les fabricants néerlandais de machines à puces croulent sous les commandes.",e:{d:1}},
+ {cat:'energie',sc:'NL',t:"Fermeture d'un gisement de gaz",d:"Les Pays-Bas ferment un grand gisement : l'énergie renchérit.",e:{s:.6,d:-.3}},
+ {cat:'meteo',sc:'GR',t:"Incendies en Grèce",d:"De gigantesques feux de forêt font annuler des milliers de séjours.",e:{d:-1.2,s:.4}},
+ {cat:'meteo',sc:'GR',t:"Canicule record en Grèce",d:"Plus de 45 °C pendant deux semaines : sites touristiques fermés.",e:{d:-.8,s:.5}},
+ {cat:'finance',sc:'GR',t:"Tensions sur la dette grecque",d:"Les marchés exigent des taux plus élevés à Athènes.",e:{sp:1.4,d:-.6}},
+ {cat:'commerce',sc:'GR',t:"Saison touristique exceptionnelle en Grèce",d:"Les îles grecques affichent complet tout l'été.",e:{d:1.3}},
+ {cat:'commerce',sc:'GR',t:"Le Pirée devient un grand hub logistique",d:"Le port du Pirée attire de nouveaux investissements.",e:{d:.7}},
+ {cat:'politique',sc:'DE',t:"Frein à l'endettement allemand",d:"Berlin réduit ses dépenses pour respecter sa règle budgétaire.",e:{d:-.7,b:-.6}}
+];
+// ---------- Cartes collectives (toute la zone) ----------
+const CCOL=[
+ {cat:'energie',sc:'zone',t:"Envolée du pétrole",d:"Tensions géopolitiques : le baril s'envole pour tous.",e:{s:1.3,d:-.3}},
+ {cat:'energie',sc:'zone',t:"Chute du prix du gaz",d:"De nouveaux approvisionnements font baisser les factures.",e:{s:-1}},
+ {cat:'finance',sc:'zone',t:"Krach boursier",d:"Les marchés plongent, la confiance s'effondre.",e:{d:-1.3,sp:.5}},
+ {cat:'finance',sc:'zone',t:"Faillite d'une grande banque",d:"Les banques se méfient et prêtent plus cher.",e:{d:-.7,sp:1.1}},
+ {cat:'conj',sc:'zone',t:"Confiance au plus haut",d:"Ménages et entreprises dépensent et investissent.",e:{d:1}},
+ {cat:'conj',sc:'zone',t:"Ralentissement mondial",d:"La demande mondiale s'essouffle.",e:{d:-1}},
+ {cat:'politique',sc:'zone',t:"Plan de relance européen",d:"L'Union finance de grands investissements verts.",e:{d:.9}},
+ {cat:'techno',sc:'zone',t:"Gains de productivité grâce à l'IA",d:"Produire coûte moins cher : les prix ralentissent.",e:{s:-.6,d:.4}},
+ {cat:'techno',sc:'zone',t:"Cyberattaque sur les paiements",d:"Paiements bloqués plusieurs jours.",e:{d:-.5,sp:.3}},
+ {cat:'sante',sc:'zone',t:"Épidémie saisonnière sévère",d:"Absences au travail et magasins désertés.",e:{d:-.9,s:.2}},
+ {cat:'commerce',sc:'zone',t:"Droits de douane américains",d:"Les exportations européennes vers les États-Unis reculent.",e:{d:-1}},
+ {cat:'commerce',sc:'zone',t:"Accord commercial signé",d:"Un accord de libre-échange ouvre des débouchés.",e:{d:.6}},
+ {cat:'social',sc:'zone',t:"Fortes hausses de salaires",d:"Les syndicats obtiennent des augmentations partout en Europe.",e:{s:.6,d:.3}},
+ {cat:'meteo',sc:'zone',t:"Canicule européenne",d:"Récoltes en baisse, prix alimentaires en hausse.",e:{s:.8,d:-.3}},
+ {cat:'calme',sc:'zone',t:"Calme plat",d:"Aucun événement majeur ce semestre.",e:{}},
+ {cat:'politique',sc:'zone',t:"Tensions avec la Russie",d:"L'Europe augmente ses dépenses d'armement et le gaz renchérit.",e:{d:.5,s:.6,b:.4}},
+ {cat:'commerce',sc:'zone',t:"Blocage d'une grande route maritime",d:"Le fret contourne l'Afrique : délais et coûts explosent.",e:{s:.9,d:-.3}},
+ {cat:'commerce',sc:'zone',t:"Concurrence chinoise",d:"Les produits chinois à bas prix inondent le marché européen.",e:{s:-.5,d:-.5}},
+ {cat:'finance',sc:'zone',t:"Dollar en forte hausse",d:"L'euro baisse face au dollar : les importations renchérissent.",e:{s:.7,d:.3}},
+ {cat:'finance',sc:'zone',t:"Euro en forte hausse",d:"L'euro grimpe : les exportations souffrent, les prix importés baissent.",e:{s:-.6,d:-.5}},
+ {cat:'conj',sc:'zone',t:"Reprise chinoise",d:"La Chine relance son économie : les commandes à l'Europe repartent.",e:{d:.8,s:.3}},
+ {cat:'meteo',sc:'zone',t:"Récoltes exceptionnelles",d:"Une météo idéale fait baisser les prix alimentaires.",e:{s:-.6}},
+ {cat:'techno',sc:'zone',t:"Pénurie de puces électroniques",d:"Les chaînes de production s'arrêtent dans toute l'Europe.",e:{s:.6,d:-.6}},
+ {cat:'sante',sc:'zone',t:"Nouvelle pandémie",d:"Restrictions sanitaires pendant plusieurs mois.",e:{d:-1.5,s:.5}},
+ {cat:'social',sc:'zone',t:"Vieillissement et pénurie de main-d'œuvre",d:"Les entreprises peinent à recruter et augmentent les salaires.",e:{s:.5}},
+ {cat:'politique',sc:'zone',t:"Nouvelles règles budgétaires européennes",d:"Tous les États doivent réduire leurs déficits.",e:{d:-.5,b:-.4}},
+ {cat:'finance',sc:'zone',t:"Bulle des cryptoactifs qui éclate",d:"Des épargnants perdent gros, la consommation recule.",e:{d:-.5}},
+ {cat:'energie',sc:'zone',t:"Hiver doux",d:"La demande de chauffage baisse, le prix du gaz aussi.",e:{s:-.6}},
+ {cat:'conj',sc:'zone',t:"Moral des ménages en berne",d:"Inquiets, les ménages épargnent davantage.",e:{d:-.8}},
+ {cat:'politique',sc:'zone',t:"Union des marchés de capitaux",d:"Les entreprises européennes se financent plus facilement.",e:{sp:-.4,d:.4}}
+];
+// ---------- Événements aléatoires (régionaux et cartes spéciales) ----------
+const CALEA=[
+ {cat:'meteo',sc:'med',t:"Canicule et incendies en Méditerranée",d:"Grèce, Sud de la France, Italie et Espagne brûlent : le tourisme s'effondre.",e:{d:-1,s:.5}},
+ {cat:'meteo',sc:'sud',t:"Sécheresse méditerranéenne",d:"Récoltes perdues, prix alimentaires en hausse.",e:{s:1,d:-.4}},
+ {cat:'commerce',sc:'sud',t:"Boom du tourisme au Sud",d:"Record de visiteurs sur les côtes méditerranéennes.",e:{d:1.3}},
+ {cat:'finance',sc:'sud',t:"Tensions sur les dettes du Sud",d:"Les marchés exigent des taux plus élevés à l'Italie, l'Espagne et la Grèce.",e:{sp:1.2,d:-.6}},
+ {cat:'politique',sc:'sud',t:"Afflux de fonds européens",d:"Les fonds de relance financent de nombreux chantiers au Sud.",e:{d:1}},
+ {cat:'meteo',sc:'nord',t:"Hiver très rigoureux",d:"La facture de chauffage explose au Nord.",e:{s:.8,d:-.4}},
+ {cat:'commerce',sc:'nord',t:"Concurrence chinoise sur l'automobile",d:"Les constructeurs du Nord perdent des parts de marché.",e:{d:-1,s:-.3}},
+ {cat:'conj',sc:'nord',t:"Boom des exportations industrielles",d:"Les carnets de commandes de l'industrie du Nord débordent.",e:{d:1}},
+ {cat:'politique',sc:'nord',t:"Réarmement face à la Russie",d:"Les pays du Nord augmentent fortement leurs dépenses militaires.",e:{d:.8,b:.7}},
+ {cat:'energie',sc:'nord',t:"Coupure du gaz russe",d:"Les livraisons de gaz s'arrêtent brutalement au Nord.",e:{s:1.2,d:-.7}},
+ {cat:'meteo',sc:'ouest',t:"Tempête atlantique",d:"Une tempête dévaste les côtes françaises et espagnoles.",e:{d:-.6,s:.3}},
+ {cat:'energie',sc:'core',t:"Nouveaux réacteurs et éoliennes",d:"L'électricité devient moins chère au cœur de la zone.",e:{s:-.6,d:.3}},
+ {cat:'finance',sc:'core',t:"Fuite des capitaux vers le Nord",d:"Les épargnants placent leur argent au Nord, jugé plus sûr.",e:{sp:-.3}},
+ {cat:'commerce',sc:'med',t:"Réouverture du canal de Suez",d:"Le commerce méditerranéen reprend des couleurs.",e:{d:.6,s:-.3}},
+ {cat:'sante',sc:'sud',t:"Épidémie estivale au Sud",d:"Des annulations massives de séjours touristiques.",e:{d:-.9}},
+ {cat:'politique',dyn:'solid',t:"Solidarité européenne",d:"Le pays où le chômage est le plus élevé reçoit une aide financée par les autres."},
+ {cat:'politique',dyn:'sanction',t:"Avertissement de Bruxelles",d:"Le pays au déficit le plus élevé doit réduire ses dépenses ; les marchés s'inquiètent."},
+ {cat:'finance',dyn:'contagion',t:"Contagion",d:"La crise du pays le plus fragile se propage à ses voisins."},
+ {cat:'finance',dyn:'refuge',t:"Fuite vers la qualité",d:"Les investisseurs fuient les pays les plus endettés vers les plus sûrs."},
+ {cat:'conj',dyn:'boom',t:"Champion européen",d:"Le pays à la croissance la plus forte entraîne ses voisins."},
+ {cat:'politique',dyn:'election',t:"Élections anticipées",d:"Un pays tiré au sort entre en campagne électorale : incertitude et promesses de dépenses."},
+ {cat:'meteo',dyn:'catastrophe',t:"Catastrophe naturelle",d:"Un séisme ou une inondation frappe un pays tiré au sort."},
+ {cat:'techno',dyn:'innovation',t:"Percée technologique",d:"Une start-up d'un pays tiré au sort révolutionne son secteur."},
+ {cat:'social',dyn:'greve',t:"Grève nationale",d:"Un pays tiré au sort est paralysé par une grève."},
+ {cat:'commerce',dyn:'contrat',t:"Contrat géant à l'export",d:"Un pays tiré au sort décroche un contrat historique."},
+ {cat:'finance',dyn:'banque',t:"Faillite bancaire nationale",d:"Une grande banque d'un pays tiré au sort fait faillite."},
+ {cat:'energie',dyn:'energie',t:"Panne géante d'électricité",d:"Un pays tiré au sort est privé de courant pendant plusieurs jours."},
+ {cat:'calme',dyn:'repit',t:"Répit",d:"Le pays le plus en difficulté connaît une accalmie bienvenue."},
+ {cat:'politique',dyn:'relance',t:"Relance coordonnée",d:"Les pays en dessous de 3 % de déficit relancent ensemble leur économie."},
+ {cat:'calme',sc:'zone',t:"Semestre sans surprise",d:"Aucun événement majeur : l'occasion de corriger le cap.",e:{}}
+];
+const CDECKS=[['ind','Cartes individuelles',CIND],['col','Cartes collectives',CCOL],['alea','Événements aléatoires',CALEA]];
+function resolveDyn(card){
+ if(!card.dyn)return card;
+ const cs=C.cs,S=C.sim,h=C.turn*QPT,v=(c,k)=>S?S[c][k][h]:(k==='u'?CO[c].u0:k==='def'?CO[c].def0:k==='g'?1.2:CO[c].pi0);
+ const by=(k,f)=>cs.reduce((a,c)=>f(v(c,k),v(a,k))?c:a,cs[0]);const rnd=()=>cs[Math.floor(Math.random()*cs.length)];
+ const one=(c,e,name)=>({...card,dynTargets:[c],dynName:name||CO[c].n,eff:{[c]:e}});
+ switch(card.dyn){
+  case 'solid':{const c=by('u',(x,y)=>x>y);const eff={};cs.forEach(x=>eff[x]=x===c?{d:1,b:-.3}:{d:-.15,b:.15});return {...card,dynTargets:cs,dynName:`Au profit ${CO[c].de}`,eff}}
+  case 'sanction':{const c=by('def',(x,y)=>x>y);return one(c,{d:-.6,sp:.5,b:-.6},`${CO[c].n} (déficit le plus élevé)`)}
+  case 'contagion':{const c=by('u',(x,y)=>x>y);const eff={};cs.forEach(x=>eff[x]=x===c?{d:-.8,sp:.6}:{d:-.4,sp:.2});return {...card,dynTargets:cs,dynName:`Depuis ${CO[c].n}`,eff}}
+  case 'refuge':{const r=cs.slice().sort((a,b)=>v(b,'def')-v(a,'def'));const eff={};r.forEach((x,i)=>eff[x]=i<Math.ceil(r.length/2)?{sp:.6,d:-.3}:{sp:-.3,d:.2});return {...card,dynTargets:cs,dynName:'Des pays les plus fragiles vers les plus sûrs',eff}}
+  case 'boom':{const c=by('g',(x,y)=>x>y);const eff={};cs.forEach(x=>eff[x]=x===c?{d:1}:{d:.4});return {...card,dynTargets:cs,dynName:`Entraînés par ${CO[c].n}`,eff}}
+  case 'election':{const c=rnd();return one(c,{sp:.5,d:.3,b:.6})}
+  case 'catastrophe':{const c=rnd();return one(c,{d:-1.2,s:.5})}
+  case 'innovation':{const c=rnd();return one(c,{d:.8,s:-.4})}
+  case 'greve':{const c=rnd();return one(c,{d:-.8,s:.4})}
+  case 'contrat':{const c=rnd();return one(c,{d:1})}
+  case 'banque':{const c=rnd();return one(c,{sp:1.2,d:-.8})}
+  case 'energie':{const c=rnd();return one(c,{d:-.7,s:.4})}
+  case 'repit':{const c=by('u',(x,y)=>x>y);return one(c,{d:.7,sp:-.3},`${CO[c].n} (le plus en difficulté)`)}
+  case 'relance':{const t=cs.filter(c=>v(c,'def')<3);const eff={};t.forEach(c=>eff[c]={d:.6,b:.5});return {...card,dynTargets:t.length?t:[cs[0]],dynName:t.length?'Pays sous 3 % de déficit':'Aucun pays éligible',eff}}
+ }
+ return card;
+}
+const cardEff=(e,c)=>e.dyn?(e.eff[c]||null):(scopeOf(e).includes(c)?e.e:null);
+
+// ---------- Missions nationales ----------
+const MISS=[
+ {t:c=>`Ramener l'inflation ${CO[c].de} sous 3 %`,k:'pi',lo:-Infinity,hi:()=>3,tol:.4,ok:c=>CO[c].pi0>3},
+ {t:c=>`Inflation ${CO[c].de} entre 1,5 % et 2,5 %`,k:'pi',lo:1.5,hi:()=>2.5,tol:.5,ok:c=>CO[c].pi0<=4},
+ {t:c=>`Ramener l'inflation ${CO[c].de} sous 4 %`,k:'pi',lo:-Infinity,hi:()=>4,tol:.4,ok:c=>CO[c].pi0>4.5},
+ {t:c=>`Chômage ${CO[c].de} sous ${nf(CO[c].u0-.3)} %`,k:'u',lo:-Infinity,hi:c=>CO[c].u0-.3,tol:.3},
+ {t:c=>`Empêcher le chômage ${CO[c].de} de dépasser ${nf(CO[c].u0+.3)} %`,k:'u',lo:-Infinity,hi:c=>CO[c].u0+.3,tol:.3},
+ {t:c=>`Croissance ${CO[c].de} d'au moins 1 %`,k:'g',lo:1,hi:()=>Infinity,tol:.4},
+ {t:c=>`Croissance ${CO[c].de} d'au moins 1,5 %`,k:'g',lo:1.5,hi:()=>Infinity,tol:.4},
+ {t:c=>`Crédit dynamique : croissance du crédit ${CO[c].de} d'au moins 3 %`,k:'credit',lo:3,hi:()=>Infinity,tol:.7},
+ {t:c=>`Crédit abordable : taux des crédits ${CO[c].de} sous 4,5 %`,k:'lend',lo:-Infinity,hi:()=>4.5,tol:.3},
+ {t:c=>`Respecter le pacte : déficit ${CO[c].de} sous 3 %`,k:'def',lo:-Infinity,hi:()=>3,tol:.4,lv:2,ok:c=>CO[c].def0>1},
+ {t:c=>`Assainir les finances : déficit ${CO[c].de} sous 2 %`,k:'def',lo:-Infinity,hi:()=>2,tol:.4,lv:2,ok:c=>CO[c].def0>2},
+ {t:c=>`Rester proche de la zone : écart d'inflation ${CO[c].de} avec la zone inférieur à 0,8 point`,k:'gapPi',lo:-Infinity,hi:()=>.8,tol:.4}
+];
+
+// ---------- Modèle à N pays ----------
+function simulateN(cs,ev,P,real=true){
+ const PI0=c=>real?CO[c].pi0:2;
+ const rN=1.9,ps=2,tw=cs.reduce((s,c)=>s+CO[c].w,0),w=Object.fromEntries(cs.map(c=>[c,CO[c].w/tw]));
+ const S={rate:[2.5],qe:[0],estr:[2.4],euro:[100],exp:[],piZ:[],uZ:[],gZ:[],gapZ:[],lendZ:[],creditZ:[],w};
+ const pz=cs.reduce((s,c)=>s+w[c]*PI0(c),0),x0=.6*ps+.4*pz;S.exp[0]=x0;const long0=2.4+.9+.2*(x0-2);
+ cs.forEach(c=>{const l=.5*2.4+.5*long0+1.5;S[c]={pi:[PI0(c)],gap:[0],u:[CO[c].u0],credit:[4],lend:[l],g:[1.2],real:[l-x0],def:[CO[c].def0],sp:[0]}});
+ const agg=(k,t)=>cs.reduce((s,c)=>s+w[c]*S[c][k][t],0);
+ const zone=t=>{S.piZ[t]=agg('pi',t);S.uZ[t]=agg('u',t);S.gZ[t]=agg('g',t);S.gapZ[t]=agg('gap',t);S.lendZ[t]=agg('lend',t);S.creditZ[t]=agg('credit',t)};zone(0);
+ const shock=(c,t,k,dec)=>ev.reduce((s,e)=>{const x=t>=e.t0&&e.eff[c];return x?s+(x[k]||0)*Math.pow(k==='s'?e.ds:dec,t-e.t0):s},0);
+ for(let t=1;t<=TQ;t++){
+  const p=P[t],r=p.r,qe=p.qe||0,fgE=Math.max(.1,Math.min(.95,.6+.07*(r-2)-.12*Math.max(0,S.piZ[t-1]-2.5)));
+  const estr=r-.1-.02*qe,exp=fgE*ps+(1-fgE)*S.piZ[t-1],long=estr+.9-.12*qe+.2*(exp-2),euro=S.euro[t-1]+.5*((100+4*(estr-2)-1.5*qe)-S.euro[t-1]);
+  S.rate[t]=r;S.qe[t]=qe;S.estr[t]=estr;S.exp[t]=exp;S.euro[t]=euro;
+  const pg=Object.fromEntries(cs.map(c=>[c,S[c].gap[t-1]]));
+  cs.forEach(c=>{const X=S[c],d=shock(c,t,'d',.85),sup=shock(c,t,'s',.75),fis=(p.fis&&p.fis[c])||0,bud=shock(c,t,'b',.9);
+   const mkt=.2*Math.max(0,X.def[t-1]-3);const spr=shock(c,t,'sp',.9)+mkt-.06*qe;
+   const oth=cs.filter(x=>x!==c),og=oth.length?oth.reduce((s,x)=>s+pg[x],0)/oth.length:0;
+   const eC=fgE*ps+(1-fgE)*X.pi[t-1];
+   const lend=X.lend[t-1]+.5*((.5*estr+.5*long+1.5+spr)-X.lend[t-1]);
+   const credit=X.credit[t-1]+.5*((4-1.2*(lend-eC-rN)+.4*X.gap[t-1]+.8*d)-X.credit[t-1]);
+   const gap=.7*X.gap[t-1]-.12*(X.real[t-1]-rN)+.05*(X.credit[t-1]-4)+.3*fis-.03*(S.euro[t-1]-100)-.15*sup+.35*d+.1*og+.04*qe;
+   const pi=.55*X.pi[t-1]+.3*eC+.15*ps+.22*X.gap[t-1]+.6*sup-.03*(euro-100);
+   X.lend[t]=lend;X.real[t]=lend-eC;X.credit[t]=credit;X.gap[t]=gap;X.pi[t]=pi;X.u[t]=CO[c].u0-.5*gap;X.g[t]=1.2+(gap-(t>=4?X.gap[t-4]:0));
+   X.def[t]=CO[c].def0-.5*gap+fis+bud+.1*Math.max(0,lend-4);X.sp[t]=spr;
+  });
+  zone(t);
+ }
+ return S;
+}
+
+// ---------- État et calculs ----------
+const C={phase:'setup',cs:['DE','FR','IT','ES'],names:{},turns:8,decks:{ind:true,col:true,alea:true},start:null,startChoice:'rand',miss:{},deck:[],turn:0,events:[],dec:[],votes:{},qvotes:{},fis:{},res:[],sim:null,pending:null,tie:null,qpend:0};
+const cLvl=()=>lvl;
+function cSim(){
+ const ev=[];const st=C.start;
+ const se={};C.cs.forEach(c=>{const x={...(st.e.all||{}),...(st.e[c]||{})};if(Object.keys(x).length)se[c]=x});
+ ev.push({t0:1,ds:.9,eff:se});
+ C.events.forEach((e,i)=>{const eff={};C.cs.forEach(c=>{const x=cardEff(e,c);if(x)eff[c]=x});ev.push({t0:i*QPT+1,ds:.75,eff})});
+ const P=[null];for(let t=1;t<=TQ;t++){const k=Math.min(C.dec.length,Math.ceil(t/QPT))-1;P.push(k>=0?C.dec[k]:{r:2.5,qe:0,fis:{}})}
+ C.sim=simulateN(C.cs,ev,P,!!C.start.real)}
+function cGet(c,k,t){const S=C.sim;if(k==='gapPi')return Math.abs(S[c].pi[t]-S.piZ[t]);return S[c][k][t]}
+function cEvalMiss(c,turn){const m=C.miss[c],t=turn*QPT,v=cGet(c,m.k,t),hi=m.hi(c);const ok=v>=m.lo&&v<=hi,near=v>=m.lo-m.tol&&v<=hi+m.tol;return {v,st:ok?'ok':near?'near':'ko',pts:ok?10:near?5:0}}
+function cEvalZone(turn){const v=C.sim.piZ[turn*QPT];const ok=v>=1.5&&v<=2.5,near=v>=1&&v<=3;return {v,st:ok?'ok':near?'near':'ko',pts:ok?10:near?5:0}}
+const cName=c=>C.names[c]||CO[c].cb;
+const cRate=()=>C.dec.length?C.dec[C.dec.length-1].r:2.5;
+const cQE=()=>C.dec.length?C.dec[C.dec.length-1].qe:0;
+const sgn=(d,dec=2)=>`${d>0?'+':d<0?'−':''}${nf(Math.abs(d),dec)}`;
+
+// ---------- Rendu ----------
+function cSetup(){
+ $('#c-countries').innerHTML=CORDER.map(c=>`<label class="chip"><input type="checkbox" value="${c}" ${C.cs.includes(c)?'checked':''}> ${flag(c)} ${CO[c].n}</label>`).join('');
+ $('#c-names').innerHTML=C.cs.map(c=>`<label class="namel" for="cn-${c}">${flag(c)} Nom du groupe ${CO[c].n} <span class="prog">(facultatif)</span></label><input type="text" id="cn-${c}" data-c="${c}" maxlength="30" placeholder="${CO[c].cb}" value="${esc(C.names[c]||'')}">`).join('');
+ $('#c-start-sel').innerHTML=`<option value="rand" ${C.startChoice==='rand'?'selected':''}>Tirage au sort parmi ${START.length} situations</option>`+START.map((s,i)=>`<option value="${i}" ${String(C.startChoice)===String(i)?'selected':''}>${s.t}</option>`).join('');
+ $('#c-decks').innerHTML=CDECKS.map(([k,n,arr])=>`<label class="chip"><input type="checkbox" data-deck="${k}" ${C.decks[k]?'checked':''}> ${n} (${arr.length})</label>`).join('');
+ const L=cLvl();
+ $('#c-lvlnote').innerHTML=`<b>Niveau ${LVL[L-1]}.</b> ${L===1?'Les groupes votent le taux directeur.':L===2?'Les groupes votent le taux directeur et chaque pays fixe sa politique budgétaire : attention au pacte de stabilité (déficit sous 3 %).':'Taux directeur, politique budgétaire nationale et vote des achats de titres par la BCE. Les marchés sanctionnent les déficits excessifs.'} Changez de niveau en haut de page.`;
+}
+function cRender(anim){
+ const ph=C.phase,L=cLvl();
+ $('#c-setup').classList.toggle('hide',ph!=='setup');$('#c-board').classList.toggle('hide',ph==='setup');$('#c-end').classList.toggle('hide',ph!=='end');
+ if(ph==='setup'){cSetup();return}
+ const h=C.turn*QPT,S=C.sim,w=c=>CO[c].w/C.cs.reduce((s,x)=>s+CO[x].w,0);
+ const piz=S?S.piZ[h]:C.cs.reduce((s,c)=>s+w(c)*(C.start.real?CO[c].pi0:2),0),zr=C.res.reduce((s,r)=>s+r.zone.pts,0);
+ $('#c-head').innerHTML=`<div><span class="prog">Tour</span><b>${Math.min(C.turn+(ph==='end'?0:1),C.turns)} / ${C.turns}</b></div><div><span class="prog">Taux directeur</span><b>${nf(cRate(),2)} %</b></div>${L>=3?`<div><span class="prog">Achats de titres</span><b>${sgn(cQE(),0)} pt PIB</b></div>`:''}<div><span class="prog">Inflation de la zone</span><b>${nf(piz)} %</b></div><div><span class="prog">Score collectif</span><b>${zr}<small> / ${C.res.length*10}</small></b></div>`;
+ const pos=v=>Math.max(0,Math.min(100,v/6*100));
+ $('#c-thermo').innerHTML=`<div class="th"><div class="tband" style="left:${pos(1.5)}%;width:${pos(2.5)-pos(1.5)}%"></div><div class="mk" style="left:${pos(piz)}%"><span>${nf(piz)} %</span></div></div><div class="thl"><span>0 %</span><span>Cible collective : inflation de la zone entre 1,5 et 2,5 %</span><span>6 %</span></div>`;
+ $('#c-startcard').innerHTML=`<p class="prog" style="margin:0"><b>Situation de départ :</b> ${esc(C.start.t)}. ${esc(C.start.d)}</p>`;
+ const cur=ph==='vote'||ph==='decide'?C.cur:C.turn>0?C.events[C.turn-1]:null;
+ $('#c-evt').innerHTML=ph==='draw'?`<div class="piles">${CDECKS.filter(([k])=>C.decks[k]).map(([k,n,arr])=>`<button type="button" class="pile small" data-pile="${k}">${cardHTML('evt',null,false)}<span class="btn go">${n}</span></button>`).join('')}</div><p class="prog" style="margin-top:6px">Le groupe dont c'est le tour choisit la pioche, ou l'enseignant tire au hasard : <button type="button" class="btn ghost" data-pile="any" style="min-height:36px;padding:4px 10px">Pioche au hasard</button></p>`:cur?cCard(cur,C.newEvt):'';C.newEvt=false;
+ // sièges
+ $('#c-seats').innerHTML=C.cs.map(c=>{const m=C.miss[c],last=C.res.length?C.res[C.res.length-1].nat[c]:null,tot=C.res.reduce((s,r)=>s+r.nat[c].pts,0);
+  const hit=cur&&(ph==='vote'||ph==='decide')&&cardEff(cur,c);
+  const g=k=>S?S[c][k][h]:k==='pi'?(C.start.real?CO[c].pi0:2):k==='u'?CO[c].u0:k==='def'?CO[c].def0:k==='g'?1.2:k==='credit'?4:k==='sp'?0:S?0:4.35;
+  const lend=S?S[c].lend[h]:4.35,def=g('def'),hors=def>3;
+  const ind=[[`Inflation`,nf(g('pi'))+' %'],[`Chômage`,nf(g('u'))+' %'],[`Croissance`,nf(g('g'))+' %']];
+  if(L>=2)ind.push(['Taux des crédits',nf(lend)+' %'],['Déficit public',`<span class="${hors?'bad':''}">${nf(def)} %</span>`]);
+  if(L>=3)ind.push(['Crédit',nf(g('credit'))+' %'],['Prime de risque',(S?sgn(S[c].sp[h],1):'0,0')+' pt']);
+  const quote=S&&C.turn>0?cQuote(c):'';
+  const vr=C.votes[c],vf=C.fis[c]||0;
+  return `<div class="seat ${hit?'hit':''}" style="--cc:${CO[c].col}"><div class="sh">${flag(c)}<div><b>${esc(cName(c))}</b><span>${CO[c].n}</span></div><div class="pts">${tot}<small> pts</small></div></div>
+  <p class="mis"><b>Mission :</b> ${m.t(c)} ${last?`<span class="st ${last.st}">${last.st==='ok'?'✓ atteinte':last.st==='near'?'≈ presque':'✗ manquée'}</span>`:''}</p>
+  <div class="ind2">${ind.map(([a,b])=>`<span>${a}<b>${b}</b></span>`).join('')}</div>
+  ${L>=2?`<p class="pacte ${hors?'ko':'ok'}">${hors?'Hors pacte de stabilité : déficit au-dessus de 3 % du PIB':'Dans le pacte de stabilité (déficit sous 3 %)'}</p>`:''}
+  ${quote?`<p class="quote">${quote}</p>`:''}
+  ${ph==='vote'?`<p class="vlab">Vote sur le taux directeur</p><div class="votes" role="group" aria-label="Vote ${CO[c].n}">${[-.5,-.25,0,.25,.5].map(d=>`<button type="button" data-c="${c}" data-v="${d}" aria-pressed="${vr===d}">${sgn(d)}</button>`).join('')}</div>
+   ${L>=3?`<p class="vlab">Vote sur les achats de titres (pt de PIB/an)</p><div class="votes" role="group">${[-2,0,2,4].map(d=>`<button type="button" data-c="${c}" data-q="${d}" aria-pressed="${C.qvotes[c]===d}">${sgn(d,0)}</button>`).join('')}</div>`:''}
+   ${L>=2?`<p class="vlab">Politique budgétaire nationale (pt de PIB)</p><div class="votes six" role="group">${[-1,-.5,0,.5,1,2].map(d=>`<button type="button" data-c="${c}" data-f="${d}" aria-pressed="${vf===d}">${sgn(d,1)}</button>`).join('')}</div>`:''}`:''}
+  ${ph==='decide'&&vr!=null?`<p class="vote-shown">Vote : ${sgn(vr)} pt${L>=2?` · budget ${sgn(vf,1)} pt`:''}</p>`:''}</div>`}).join('');
+ const allV=C.cs.every(c=>C.votes[c]!=null)&&(L<3||C.cs.every(c=>C.qvotes[c]!=null));
+ let act='';
+ if(ph==='vote')act=`<p class="prog">Débattez, puis chaque groupe vote. Rappel : au Conseil des gouverneurs, chacun vote dans l'intérêt de toute la zone euro. ${L>=2?'La politique budgétaire, elle, relève de chaque pays.':''}</p><button type="button" class="btn go" id="c-tally" ${allV?'':'disabled'}>Dépouiller le vote</button>`;
+ if(ph==='decide'){const d=C.pending;act=`<div class="decision">${C.tie?`<p><b>Égalité.</b> Le président de la BCE tranche :</p><div class="votes">${C.tie.map(x=>`<button type="button" data-tie="${x}">${sgn(x)} pt</button>`).join('')}</div>`:`<p>Décision du Conseil (vote médian) : <b>${sgn(d)} point</b>, soit un taux directeur de <b>${nf(Math.max(-.5,cRate()+d),2)} %</b>${L>=3?` ; achats de titres : <b>${sgn(C.qpend,0)} pt de PIB</b>`:''}.</p><button type="button" class="btn go" id="c-apply">Appliquer la décision</button>`}</div>`}
+ $('#c-actions').innerHTML=act;
+ if(S&&C.turn>0){
+  $('#c-story').innerHTML=cStory();
+  const z=cZoneFacts();$('#c-actors').innerHTML=actorsHTML(reactions(z,false));
+  const Lc=[{t:"Inflation par pays",term:'infl',u:'%',s:[...C.cs.map(c=>[c,S[c].pi]),['zoneC',S.piZ]],band:[1.5,2.5]},{t:"Chômage par pays",term:'chom',u:'%',s:C.cs.map(c=>[c,S[c].u])},{t:"Croissance par pays",term:'croiss',u:'%',s:C.cs.map(c=>[c,S[c].g])},{t:"Taux directeur voté",term:'taux',u:'%',s:[['pol',S.rate]]}];
+  if(L>=2)Lc.push({t:"Déficit public par pays (% du PIB)",term:'pacte',u:'%',s:C.cs.map(c=>[c,S[c].def]),ref:3},{t:"Taux des crédits par pays",term:'ti',u:'%',s:C.cs.map(c=>[c,S[c].lend])});
+  if(L>=3)Lc.push({t:"Croissance du crédit par pays",term:'credit',u:'%',s:C.cs.map(c=>[c,S[c].credit])});
+  chartsInto($('#c-charts'),$('#c-clegend'),Lc,{cut:h,anim,tmax:C.turns*QPT,ticks:[0,4,8,12,16,20].filter(t=>t<=C.turns*QPT),xl:t=>t?'T'+t/QPT:'départ',tl:t=>t?`Tour ${Math.ceil(t/QPT)}`:'Départ'});
+  $('#c-journal tbody').innerHTML=C.events.map((e,i)=>`<tr><td>T${i+1}</td><td>${esc(e.t)}<br><small class="prog">${esc(scopeName(e))}</small></td><td>${nf(C.dec[i].r,2)} %</td><td>${nf(S.piZ[(i+1)*QPT])} %</td><td>${C.res[i].zone.pts}</td></tr>`).join('');
+  $('#c-after').classList.remove('hide');
+ } else $('#c-after').classList.add('hide');
+ if(ph==='end')cEnd();
+}
+function cZoneFacts(){const S=C.sim,h=C.turn*QPT,p=Math.max(0,h-QPT);return {piH:S.piZ[h],dLend:S.lendZ[h]-S.lendZ[p],dGap:S.gapZ[h]-S.gapZ[p],lendH:S.lendZ[h],dCred:S.creditZ[h]-S.creditZ[p],uH:S.uZ[h],dU:S.uZ[h]-S.uZ[p]}}
+function cQuote(c){const S=C.sim,h=C.turn*QPT,p=h-QPT,X=S[c];const dU=X.u[h]-X.u[p],dP=X.pi[h]-X.pi[p];
+ const who=['Une boulangère','Un chef d\'entreprise','Une étudiante','Un ouvrier','Une agricultrice','Un retraité'][(CORDER.indexOf(c)+C.turn)%6];
+ if(dU>0.3)return `${who} : « Les licenciements se multiplient ici, la BCE devrait penser à nous. »`;
+ if(dU<-0.3)return `${who} : « On embauche à nouveau dans notre ville. »`;
+ if(X.pi[h]>3.5)return `${who} : « Tout augmente encore, surtout l'alimentation et l'énergie. »`;
+ if(dP<-0.4)return `${who} : « Les prix se calment enfin. »`;
+ if(cLvl()>=2&&X.def[h]>3)return `${who} : « On parle de coupes budgétaires pour respecter les règles européennes. »`;
+ return `${who} : « Pas de grand changement ce semestre. »`;
+}
+function cStory(){
+ const S=C.sim,h=C.turn*QPT,p=h-QPT,L=cLvl(),d=C.dec[C.turn-1],prev=C.turn>1?C.dec[C.turn-2].r:2.5,e=C.events[C.turn-1];
+ const it=[];const dr=d.r-prev;
+ it.push(`<b>Décision.</b> Le Conseil ${dr>0.01?'relève':dr<-0.01?'abaisse':'maintient'} le ${termBtn('taux','taux directeur')} ${Math.abs(dr)>0.01?`de ${nf(prev,2)} % à ${nf(d.r,2)} %`:`à ${nf(d.r,2)} %`}${L>=3&&d.qe?` et ${d.qe>0?'achète':'vend'} des titres (${sgn(d.qe,0)} pt de PIB)`:''}.`);
+ it.push(`<b>Transmission.</b> Le ${termBtn('ti','taux moyen des crédits')} passe à ${nf(S.lendZ[h])} % (${sgn(S.lendZ[h]-S.lendZ[p],1)} pt) ; la croissance du crédit est de ${nf(S.creditZ[h])} %.`);
+ const tg=scopeOf(e).filter(c=>C.cs.includes(c)&&cardEff(e,c));
+ if(tg.length&&tg.length<C.cs.length){const c=tg.reduce((a,x)=>Math.abs(S[x].u[h]-S[x].u[p])>Math.abs(S[a].u[h]-S[a].u[p])?x:a,tg[0]);it.push(`<b>Choc ${tg.length===1?'national':'régional'}.</b> « ${esc(e.t)} » touche ${tg.map(x=>CO[x].n).join(', ')} : le chômage ${CO[c].de} varie de ${sgn(S[c].u[h]-S[c].u[p],1)} point. C'est un ${termBtn('asym','choc asymétrique')}.`)}
+ else if(tg.length)it.push(`<b>Choc collectif.</b> « ${esc(e.t)} » touche toute la zone : un seul taux peut y répondre.`);
+ it.push(`<b>Zone euro.</b> Inflation ${nf(S.piZ[h])} % (${sgn(S.piZ[h]-S.piZ[p],1)} pt), chômage ${nf(S.uZ[h])} %, croissance ${nf(S.gZ[h])} %.`);
+ const hi=C.cs.reduce((a,c)=>S[c].pi[h]>S[a].pi[h]?c:a,C.cs[0]),lo=C.cs.reduce((a,c)=>S[c].pi[h]<S[a].pi[h]?c:a,C.cs[0]);
+ it.push(`<b>Divergence.</b> L'inflation va de ${nf(S[lo].pi[h])} % (${CO[lo].n}) à ${nf(S[hi].pi[h])} % (${CO[hi].n}) : le même taux directeur donne un ${termBtn('treel','taux réel')} plus bas là où l'inflation est forte.`);
+ if(L>=2){const hors=C.cs.filter(c=>S[c].def[h]>3);it.push(`<b>${termBtn('pacte','Pacte de stabilité')}.</b> ${hors.length?`${hors.map(c=>CO[c].n).join(', ')} ${hors.length>1?'dépassent':'dépasse'} 3 % de déficit${L>=3?' : les marchés exigent une prime de risque plus élevée':''}.`:'Tous les pays restent sous 3 % de déficit.'}`)}
+ return `<h3>Ce tour en bref</h3><ul class="brief2">${it.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+}
+function cCard(e,nw){const [cn,col]=CAT[e.cat],tg=scopeOf(e).filter(c=>C.cs.includes(c));
+ const effs=e.dyn?Object.entries(e.eff||{}).slice(0,1).map(([c,x])=>effTags({A:x})).flat():effTags({A:e.e});
+ const kind=e.dyn?'Événement aléatoire':CIND.includes(e)?'Carte individuelle':CCOL.includes(e)?'Carte collective':'Événement aléatoire';
+ return `<div class="gcard ${nw?'new':''}"><div class="ghead" style="background:${col};color:#fff"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">${ICON[e.cat]}</svg><span>${cn} · ${kind}</span></div><div class="gbody"><p class="scope">${esc(scopeName(e))} ${tg.map(flag).join(' ')}</p><h3>${e.t}</h3><p>${e.d}</p><div class="etags">${effs.map(([c,t])=>`<span class="etag ${c}">${t.replace(' Allemagne','')}</span>`).join('')}${(e.e&&e.e.b)||(e.eff&&Object.values(e.eff).some(x=>x.b))?'<span class="etag nt">Déficit modifié</span>':''}</div>${sayBtn(e.t+'. '+e.d)}</div></div>`}
+function cEnd(){
+ const zr=C.res.reduce((s,r)=>s+r.zone.pts,0),max=C.turns*10,win=zr>=.6*max,S=C.sim,h=C.turns*QPT,L=cLvl();
+ const rank=C.cs.map(c=>[c,C.res.reduce((s,r)=>s+r.nat[c].pts,0)]).sort((a,b)=>b[1]-a[1]);
+ $('#c-final').innerHTML=`<div class="big">${zr}<small>/${max}</small></div><p style="font-weight:800;font-size:22px">${win?'Victoire collective : la zone euro est restée stable.':'La zone euro a dérapé : défaite collective.'}</p><p class="prog">Score collectif : tours où l'inflation de la zone est restée proche de 2 %.</p>`;
+ $('#c-rank').innerHTML=`<h3>Missions nationales</h3><div class="scroll"><table><thead><tr><th>Rang</th><th>Groupe</th><th>Mission</th><th>Inflation</th><th>Chômage</th>${L>=2?'<th>Déficit</th>':''}<th>Points</th></tr></thead><tbody>${rank.map(([c,p],i)=>`<tr><td>${i+1}</td><td>${flag(c)} ${esc(cName(c))}</td><td>${C.miss[c].t(c)}</td><td>${nf(S[c].pi[h])} %</td><td>${nf(S[c].u[h])} %</td>${L>=2?`<td>${nf(S[c].def[h])} %</td>`:''}<td><b>${p}</b> / ${max}</td></tr>`).join('')}</tbody></table></div>
+ <h3 style="margin-top:16px">Ce que nous retenons</h3><ol class="steps"><li>La BCE fixe <b>un seul taux directeur</b> pour toute la zone euro : il ne peut pas convenir à chaque pays en même temps.</li><li>Quand un <b>choc asymétrique</b> frappe un pays, la politique monétaire unique ne peut pas lui répondre sans pénaliser les autres.</li><li>Le mandat de la BCE est la <b>stabilité des prix dans l'ensemble de la zone</b> : les gouverneurs votent pour la zone, pas pour leur pays.</li><li>Pour amortir les chocs propres à un pays, il faut d'autres outils : <b>politiques budgétaires nationales</b>, encadrées par le pacte de stabilité, et coordination européenne.</li></ol>`;
+ kitRefresh('c');
+}
+function cProv(){const d=C.dec.length?C.dec[0].r-2.5:0,S=C.sim,h=C.turn*QPT;
+ let best=C.cs[0],bd=-1;C.cs.forEach(c=>{const x=Math.abs(S[c].u[h]-S[c].u[0]);if(x>bd){bd=x;best=c}});
+ const hi=C.cs.reduce((a,c)=>S[c].pi[h]>S[a].pi[h]?c:a,C.cs[0]),lo=C.cs.reduce((a,c)=>S[c].pi[h]<S[a].pi[h]?c:a,C.cs[0]),H=v=>({h:String(v)});
+ const fr=[["Au cours de la partie, le Conseil des gouverneurs a fait passer le taux directeur de ",H('2,50 %')," à ",H(nf(cRate(),2)+' %'),"."],
+  ["Cette décision a agi sur toute la zone : l'inflation de la zone euro est passée de ",H(nf(S.piZ[0])+' %')," à ",H(nf(S.piZ[h])+' %'),", car ",H('les banques ont répercuté le taux directeur sur les taux des crédits'),"."],
+  ["Cependant, les pays n'ont pas réagi de la même façon : en fin de partie, l'inflation atteint ",H(nf(S[hi].pi[h])+' % en '+CO[hi].n)," mais seulement ",H(nf(S[lo].pi[h])+' % en '+CO[lo].n),"."],
+  ["En effet, des chocs asymétriques ont touché ",H(CO[best].n+' en particulier'),", dont le chômage a varié de ",H(sg(S[best].u[h]-S[best].u[0])+' point'),"."],
+  ["Par conséquent, un taux unique ne pouvait pas satisfaire ",H('tous les pays à la fois'),". C'est pourquoi ",H('les politiques budgétaires nationales et la coordination européenne'),", encadrées par le pacte de stabilité, sont nécessaires."]];
+ return {dir:d>=0?'hausse':'baisse',frames:fr};
+}
+const cBilan=()=>{const zr=C.res.reduce((s,r)=>s+r.zone.pts,0);return [`Jeu en coop (niveau ${LVL[cLvl()-1]}) : ${C.cs.map(c=>cName(c)+' ('+CO[c].n+')').join(', ')}`,`Situation de départ : ${C.start.t}`,`Score collectif : ${zr}/${C.turns*10}`,''].concat(C.events.map((e,i)=>`Tour ${i+1} : ${e.t} (${scopeName(e)}) ; taux ${nf(C.dec[i].r,2)} % ; inflation zone ${nf(C.sim.piZ[(i+1)*QPT])} %`)).join('\n')};
+function cStart(){
+ C.cs=CORDER.filter(c=>[...document.querySelectorAll('#c-countries input:checked')].some(i=>i.value===c));
+ if(C.cs.length<2){$('#c-smsg').textContent='Choisissez au moins deux pays.';return}
+ if(!Object.values(C.decks).some(Boolean)){$('#c-smsg').textContent='Gardez au moins une pioche.';return}
+ $('#c-smsg').textContent='';C.turns=+$('#c-turns').value;
+ document.querySelectorAll('#c-names input').forEach(i=>{if(i.value.trim())C.names[i.dataset.c]=i.value.trim().slice(0,30)});
+ const sc=$('#c-start-sel').value;C.startChoice=sc;C.start=sc==='rand'?START[Math.floor(Math.random()*START.length)]:START[+sc];
+ const L=cLvl();C.cs.forEach(c=>{const o=MISS.filter(x=>(!x.ok||x.ok(c))&&(!x.lv||L>=x.lv));C.miss[c]=o[Math.floor(Math.random()*o.length)]});
+ C.pools={};CDECKS.forEach(([k,n,arr])=>{C.pools[k]=shuffle(arr.filter(e=>e.dyn||scopeOf(e).some(c=>C.cs.includes(c))))});
+ C.turn=0;C.events=[];C.dec=[];C.res=[];C.votes={};C.qvotes={};C.fis=Object.fromEntries(C.cs.map(c=>[c,0]));C.sim=null;C.phase='draw';cRender();
+}
+function cDraw(k){const keys=CDECKS.map(x=>x[0]).filter(x=>C.decks[x]&&C.pools[x]&&C.pools[x].length);if(!keys.length)return;
+ const key=k==='any'||!keys.includes(k)?keys[Math.floor(Math.random()*keys.length)]:k;
+ C.cur=resolveDyn(C.pools[key].shift());C.phase='vote';C.newEvt=true;cRender()}
+function med(v){v=v.slice().sort((a,b)=>a-b);const n=v.length;return n%2?{m:v[(n-1)/2]}:v[n/2-1]===v[n/2]?{m:v[n/2]}:{tie:[v[n/2-1],v[n/2]]}}
+function cTally(){const r=med(C.cs.map(c=>C.votes[c]));C.pending=r.m??null;C.tie=r.tie||null;
+ if(cLvl()>=3){const q=med(C.cs.map(c=>C.qvotes[c]));C.qpend=q.m??Math.round((q.tie[0]+q.tie[1])/2)}else C.qpend=0;
+ C.phase='decide';cRender()}
+function cApply(){C.events.push(C.cur);C.dec.push({r:Math.max(-.5,cRate()+C.pending),qe:C.qpend,fis:cLvl()>=2?{...C.fis}:{}});C.turn++;cSim();
+ C.res.push({zone:cEvalZone(C.turn),nat:Object.fromEntries(C.cs.map(c=>[c,cEvalMiss(c,C.turn)]))});C.votes={};C.qvotes={};C.tie=null;C.cur=null;
+ C.phase=C.turn>=C.turns?'end':'draw';cRender(true)}
+
+function labProv(){const F=labFacts(),m=labMission(),two=lvl>=2,up=F.dr>0.01,down=F.dr<-0.01,H=v=>({h:String(v)});
+ const fr=[["En ",H(up?'relevant':down?'abaissant':'maintenant')," son taux directeur ",H(up||down?`de ${nf(F.r0,2)} % à ${nf(F.p.r,2)} %`:`à ${nf(F.p.r,2)} %`),", la BCE ",H(up?'renchérit':down?'réduit':'ne modifie pas')," le coût du refinancement des banques commerciales."],
+ ["Les banques répercutent cette décision : le taux des crédits passe de ",H(nf(F.lend0)+' %')," à ",H(nf(F.lendH)+' %'),"."],
+ ["Dès lors, la demande de crédit ",H(F.dCred<-0.1?'ralentit':F.dCred>0.1?'accélère':'varie peu'),", ce qui ",H(F.dGap<0?'freine':'stimule')," la consommation et l'investissement."],
+ ["Par conséquent, "+F.hl+", la croissance atteint ",H(nf(F.gH)+' %')," contre ",H(nf(F.gB)+' %')," sans réaction, et le chômage varie de ",H(sg(F.dU)+' point'),"."],
+ ["Ainsi, l'inflation atteint ",H(nf(F.piH)+' %'),", ",H(Math.abs(F.piH-2)<Math.abs(F.piB-2)?'plus près':'plus loin')," de l'objectif de 2 %."],
+ ["Toutefois, ",H(F.dU>0.1?'cette politique augmente le chômage':F.piH-F.piB>0.1?'cette politique alimente l\'inflation':'les effets restent limités'),", et ses effets mettent plusieurs trimestres à se faire sentir."]];
+ if(two&&!m.sym)fr.push(["Cependant, le choc étant asymétrique, le taux unique ne convient pas à la fois à l'Allemagne, dont le chômage varie de ",H(sg(F.dA)+' point'),", et à l'Espagne, dont le chômage varie de ",H(sg(F.dB)+' point'),"."]);
+ return {dir:up?'hausse':down?'baisse':(F.piH>2?'hausse':'baisse'),frames:fr}}
+function gProv(){const H=v=>({h:String(v)});if(!G.sim||!G.events.length)return {dir:'hausse',frames:[]};
+ const S=G.sim.S;let k=0,big=-1;G.events.forEach((e,i)=>{const m=['A','B'].reduce((s,c)=>s+Math.abs(e[c].d||0)+Math.abs(e[c].s||0)+Math.abs(e[c].sp||0),0);if(m>big){big=m;k=i}});
+ const e=G.events[k],prev=k?G.dec[k-1].r:G_R0,now=G.dec[k].r,dr=now-prev,ok=G.res.filter(x=>x.st==='ok').length;
+ return {dir:G.dec[0].r>=G_R0?'hausse':'baisse',frames:[
+  ["Ma carte objectif « ",H(G.obj.t)," » m'imposait de ",H(G.obj.d.charAt(0).toLowerCase()+G.obj.d.slice(1).replace(/\.$/,'')),"."],
+  ["Au tour ",H(k+1),", la carte « ",H(e.t)," » a provoqué ",H(effTags(e).map(x=>x[1].charAt(0).toLowerCase()+x[1].slice(1)).join(', ')),"."],
+  ["J'ai donc ",H(dr>0.01?'relevé':dr<-0.01?'abaissé':'maintenu')," le taux directeur ",H(Math.abs(dr)>0.01?'de '+nf(prev,2)+' % à '+nf(now,2)+' %':'à '+nf(now,2)+' %'),", afin de ",H(dr>0.01?'freiner le crédit et la demande':dr<-0.01?'soutenir le crédit et la demande':'ne pas ajouter d\'incertitude'),"."],
+  ["Par conséquent, à la fin du tour, l'inflation était de ",H(nf(S.piZ[(k+1)*QPT])+' %')," et le chômage de ",H(nf(S.uZ[(k+1)*QPT])+' %'),"."],
+  ["Cependant, ",H('une décision met plusieurs trimestres à agir'),", ce qui oblige à anticiper."],
+  ["Au total, j'ai atteint mon objectif ",H(ok)," tour"+(ok>1?'s':'')+" sur 10, ce qui montre que ",H(ok>=6?'ma stratégie était adaptée':'je devais mieux anticiper les chocs'),"."]]}}
+
+// =====================================================================
+// Mécanismes du programme
+// =====================================================================
+const MECA=[
+ {th:"La monnaie et sa création",lv:'Première',it:[
+  {t:"Un crédit bancaire crée de la monnaie",s:["La banque accorde un crédit","Elle crédite le compte de l'emprunteur","Un nouveau dépôt apparaît","La masse monétaire augmente"],n:['creamon','bilan']},
+  {t:"Le remboursement détruit de la monnaie",s:["L'emprunteur rembourse","Le dépôt et la créance disparaissent","La masse monétaire diminue"],n:['destruction']},
+  {t:"Le pouvoir de création des banques est limité",s:["Les banques accordent plus de crédits","Leurs clients retirent des billets et font des virements","Elles ont besoin de monnaie centrale","Elles se refinancent, à un coût","Ce coût freine le crédit"],n:['convertir','refi','mcentrale']},
+  {t:"Une hausse des réserves obligatoires freine le crédit",s:["La BCE relève les réserves obligatoires","Les banques gardent plus de monnaie centrale bloquée","Elles peuvent moins prêter","La création monétaire ralentit"],n:['reserves']},
+  {t:"L'inflation affaiblit la monnaie",s:["Les prix augmentent","Le pouvoir d'achat de la monnaie baisse","Sa fonction de réserve de valeur s'affaiblit"],n:['fonctions','infl','hyper']},
+  {t:"Théorie quantitative de la monnaie",s:["La masse monétaire augmente plus vite que la production","La vitesse de circulation est stable","À long terme, le niveau des prix augmente"],n:['tqm','vitesse','neutralite']}]},
+ {th:"La politique monétaire conventionnelle",lv:'Première et Terminale',it:[
+  {t:"Une baisse des taux directeurs (politique expansive)",s:["Les taux directeurs baissent","Le refinancement des banques coûte moins cher","Les taux des crédits baissent","Ménages et entreprises empruntent davantage","Consommation et investissement augmentent","Production et emploi progressent"],x:"Si l'économie est proche du plein emploi, la hausse de la demande fait surtout monter les prix.",n:['taux','accomodante','transm']},
+  {t:"Une hausse des taux directeurs (politique restrictive)",s:["Les taux directeurs augmentent","Le refinancement coûte plus cher","Les taux des crédits augmentent","Le crédit ralentit","Consommation et investissement reculent","La demande ralentit","L'inflation recule"],x:"Coût : la croissance ralentit et le chômage peut augmenter.",n:['taux','accomodante','stab']},
+  {t:"Le canal du taux de change",s:["Les taux de la zone euro baissent","Les capitaux cherchent de meilleurs rendements ailleurs","L'euro se déprécie","Les exportations deviennent moins chères, les importations plus chères","La demande augmente, les prix importés aussi"],x:"Une hausse des taux produit l'effet inverse : l'euro s'apprécie et les prix importés baissent.",n:['change']},
+  {t:"Le canal du prix des actifs",s:["Les taux baissent","Le prix des actions et des logements monte","Leurs détenteurs se sentent plus riches","Ils consomment davantage"],n:['prixactifs']},
+  {t:"Le canal des anticipations",s:["Une BCE crédible annonce son objectif de 2 %","Les anticipations d'inflation restent ancrées","Salariés et entreprises modèrent les hausses de salaires et de prix","L'inflation revient vers la cible"],n:['anticip','credibilite','independance']},
+  {t:"Un même taux, des effets différents selon les pays",s:["Le taux directeur est unique","L'inflation est plus forte dans un pays","Son taux d'intérêt réel est plus bas","Sa demande est davantage stimulée","Les écarts entre pays se creusent"],n:['treel','asym']},
+  {t:"La règle de Taylor",s:["L'inflation dépasse la cible ou l'économie est en surchauffe","Le taux directeur recommandé augmente"],x:"Si l'inflation est sous la cible ou l'activité trop faible, le taux recommandé baisse.",n:['taylor','gap']}]},
+ {th:"Inflation, déflation et anticipations",lv:'Terminale',it:[
+  {t:"La boucle prix-salaires",s:["Les prix augmentent","Les salariés demandent des hausses de salaires","Les coûts des entreprises augmentent","Les entreprises relèvent leurs prix"],n:['infl','anticip']},
+  {t:"Un choc d'offre négatif",s:["Le prix de l'énergie augmente","Les coûts de production augmentent","Les prix montent et la production recule"],x:"Quand inflation et chômage augmentent ensemble, on parle de stagflation : la banque centrale doit arbitrer.",n:['choc','stagflation']},
+  {t:"Un choc de demande positif",s:["La demande augmente","Les entreprises produisent davantage","Les capacités de production sont tendues","Les prix augmentent"],n:['choc','demande','gap']},
+  {t:"La spirale déflationniste",s:["Les agents anticipent une baisse des prix","Ils reportent leurs achats","La demande recule","La production et l'emploi baissent","Les prix baissent encore"],x:"La déflation alourdit aussi le poids réel des dettes.",n:['defl']},
+  {t:"La réaction de la BCE à une hausse de l'inflation",s:["L'inflation s'éloigne au-dessus de 2 %","La BCE relève ses taux directeurs","Le crédit et la demande ralentissent","L'inflation revient vers 2 %"],n:['stab','ciblage']},
+  {t:"Courbe de Phillips et anticipations",s:["La banque centrale stimule la demande","Le chômage baisse à court terme","Les agents ajustent leurs anticipations d'inflation","Le chômage revient à son niveau initial, avec plus d'inflation"],n:['phillips','anticip']}]},
+ {th:"La politique monétaire non conventionnelle",lv:'Terminale',it:[
+  {t:"L'assouplissement quantitatif",s:["La BCE achète massivement des titres","Elle crée de la monnaie centrale","Les taux d'intérêt à long terme baissent","Le financement de l'économie devient moins cher","La demande est soutenue, le risque de déflation s'éloigne"],x:"Risque : l'abondance de liquidités peut alimenter des bulles sur les marchés d'actifs.",n:['qe','nonconv']},
+  {t:"Les indications sur l'orientation future",s:["La BCE annonce que ses taux resteront bas longtemps","Les taux à long terme baissent","Ménages et entreprises avancent leurs projets d'investissement"],n:['fg']}]},
+ {th:"La politique budgétaire",lv:'Terminale',it:[
+  {t:"Une relance budgétaire",s:["L'État augmente ses dépenses ou baisse les impôts","Le revenu disponible augmente","La consommation augmente","Les entreprises reçoivent plus de commandes, embauchent et produisent davantage","Le PIB augmente plus que la dépense initiale (multiplicateur)"],n:['polbud','multiplicateur']},
+  {t:"L'effet d'éviction",s:["L'État emprunte davantage","Les taux d'intérêt montent","L'investissement privé recule","L'effet de la relance est atténué"],n:['eviction']},
+  {t:"L'équivalence ricardienne",s:["Le déficit public augmente","Les ménages anticipent des impôts futurs","Ils épargnent davantage","La consommation augmente peu"],n:['ricardo']},
+  {t:"Les fuites par les importations",s:["Un pays relance sa demande","Ses importations augmentent","Une partie de la relance profite aux partenaires"],n:['externalite']},
+  {t:"Les stabilisateurs automatiques",s:["L'économie entre en récession","Les recettes fiscales baissent, les allocations chômage augmentent","Le déficit se creuse sans décision","La demande est soutenue automatiquement"],n:['stabauto','solde']},
+  {t:"Déficits et dette",s:["Les déficits se répètent","La dette publique augmente","Les marchés exigent une prime de risque","L'État emprunte plus cher","Ses marges de manœuvre se réduisent"],n:['soutenabilite','solde']}]},
+ {th:"La zone euro et les chocs asymétriques",lv:'Terminale',it:[
+  {t:"Un choc asymétrique",s:["Un choc négatif frappe un seul pays","Son chômage augmente","La BCE vise la moyenne de la zone et garde son taux","Le pays ne peut plus dévaluer","Son budget est encadré par le pacte de stabilité","La récession dure, et les partenaires en subissent le coût"],n:['asym','pertechange','pacte2']},
+  {t:"Un choc symétrique",s:["Un choc touche tous les pays","La BCE ajuste son taux directeur","La réponse convient à l'ensemble de la zone"],n:['chocsym']},
+  {t:"Les externalités budgétaires",s:["Un pays relance sa demande","Il importe davantage de chez ses partenaires","L'activité des partenaires progresse"],x:"À l'inverse, un déficit jugé excessif peut faire monter les taux pour toute la zone : d'où des règles communes.",n:['externalite','coord']},
+  {t:"Le passager clandestin",s:["Chaque pays attend que les autres relancent","Personne ne relance assez","La croissance de la zone est plus faible que possible"],x:"C'est un défaut de coordination.",n:['passager','coord']},
+  {t:"Le fédéralisme budgétaire",s:["Un pays entre en récession","Il reçoit des transferts des pays en expansion","Les revenus de ses habitants sont soutenus","Le choc est amorti pour toute la zone"],x:"Le budget européen, d'environ 1 % du PIB, limite aujourd'hui ce mécanisme.",n:['federalisme','budgetue']},
+  {t:"Le pacte de stabilité en action",s:["Le déficit d'un pays dépasse 3 % du PIB","Bruxelles l'invite à corriger, les marchés s'inquiètent","Le pays adopte une politique de rigueur","Sa demande intérieure ralentit"],n:['pacte2','pacte']}]},
+ {th:"Le marché unique et la croissance",lv:'Terminale',it:[
+  {t:"Les économies d'échelle",s:["Le marché s'élargit","Les entreprises produisent davantage","Le coût unitaire baisse","Prix plus bas, production et croissance plus fortes"],n:['marcheunique']},
+  {t:"Concurrence et innovation",s:["Les barrières aux échanges tombent","La concurrence s'intensifie","Les entreprises innovent et baissent leurs prix","La productivité et la demande augmentent"],n:['marcheunique','integration']}]}
+];
+const mf={q:'',lv:'all'};
+function renderMeca(){
+ const q=mf.q.trim().toLowerCase();
+ $('#meca').innerHTML=MECA.map(g=>{
+  if(mf.lv!=='all'&&!g.lv.includes(mf.lv))return '';
+  const items=g.it.filter(i=>!q||(i.t+' '+i.s.join(' ')+' '+(i.x||'')).toLowerCase().includes(q));
+  if(!items.length)return '';
+  return `<section class="mgroup"><h2>${g.th} <span class="tag">${g.lv}</span></h2>${items.map(i=>`<article class="mcard2"><h3>${i.t}</h3><ol class="mchain">${i.s.map(x=>`<li>${x}</li>`).join('<span class="arr" aria-hidden="true">→</span>')}</ol>${i.x?`<p class="mx">${i.x}</p>`:''}<p class="mn">Notions : ${i.n.filter(k=>LEX[k]).map(k=>termBtn(k)).join(', ')}</p></article>`).join('')}</section>`}).join('')||'<p>Aucun mécanisme ne correspond.</p>';
+}
+
+// =====================================================================
+// Navigation, niveaux, lexique, événements
+// =====================================================================
+let qlv='all';
+function renderLex(){const q=$('#q').value.trim().toLowerCase();const L=Object.entries(LEX).filter(([k,[t,d,src]])=>(!q||(t+' '+d).toLowerCase().includes(q))&&(qlv==='all'||src.includes(qlv))).sort((a,b)=>a[1][0].localeCompare(b[1][0],'fr'));$('#qcount').textContent=L.length+' notion'+(L.length>1?'s':'');
+ $('#lex').innerHTML=L.map(([k,[t,d,s]])=>`<article><h3>${t}</h3><p>${d}</p><p class="src">${s}</p></article>`).join('')||'<p>Aucune notion ne correspond.</p>'}
+function showDef(k){const e=LEX[k];if(!e)return;$('#dlgt').textContent=e[0];$('#dlgp').textContent=e[1];$('#dlgs').textContent=e[2];$('#dlg').style.display='block'}
+const VIEWS=['accueil','simulation','jeu','coop','mecanismes','ressources','contact','mentions'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'accueil';
+ VIEWS.forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v));
+ document.querySelectorAll('.nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));
+ window.scrollTo(0,0)}
+function renderLevels(){document.querySelectorAll('#levels button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===lvl))}
+$('#levels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lvl=+b.dataset.l;saveLvl();renderLevels();labAll();if(C.phase==='setup')cSetup();else cRender();if(G.phase==='start'||G.phase==='end')gNew();else gRender()});
+// simulation
+$('#lab-missions').addEventListener('click',e=>{const b=e.target.closest('.mcard');if(!b)return;lab.mid=b.dataset.m;labAll()});
+$('#lab-brief').addEventListener('input',e=>{const i=e.target;if(!i.dataset.c)return;lab.custom[i.dataset.c][i.dataset.k]=+i.value;i.nextElementSibling.textContent=nf(+i.value);cancelAnimationFrame(labRAF);labRAF=requestAnimationFrame(()=>labRender())});
+$('#lab-controls').addEventListener('input',e=>{const i=e.target,c=CTL.find(x=>x.k===i.dataset.k);if(!c)return;lab.val[c.k]=+i.value;$('#lio-'+c.k).textContent=fmtCtl(c,+i.value);cancelAnimationFrame(labRAF);labRAF=requestAnimationFrame(()=>labRender())});
+$('#lab-reset').addEventListener('click',()=>{labDefaults();$('#lab-controls').innerHTML=ctlHTML(lab.val,'li');labRender()});
+$('#lab-horizons').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lab.h=+b.dataset.h;$('#lab-horizons').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));labRender()});
+$('#lab-kit').innerHTML=writeKitHTML('lab',"En vous appuyant sur votre simulation, montrez comment la décision de la BCE se transmet à l'économie de la zone euro.");bindKit('lab',labProv,labBilan);
+// jeu
+$('#g-drawobj').addEventListener('click',()=>{G.name=($('#g-name').value||'').trim().slice(0,30);if(!G.name){$('#g-nmsg').textContent='Indiquez votre prénom pour entrer au classement.';$('#g-name').focus();return}
+ $('#g-nmsg').textContent='';try{localStorage.setItem('bce-name',G.name)}catch(e){}
+ G.obj=OBJ[Math.floor(Math.random()*OBJ.length)];G.newObj=true;G.deck=shuffle(EVT).slice(0,TURNS);G.phase='draw';gRender();$('#g-table').scrollIntoView({behavior:'smooth'})});
+$('#g-evt').addEventListener('click',e=>{if(!e.target.closest('#g-drawbtn'))return;G.phase='decide';G.warn='';G.newEvt=true;gRender()});
+$('#g-controls').addEventListener('input',e=>{const i=e.target,c=CTL.find(x=>x.k===i.dataset.k);if(!c)return;G.val[c.k]=+i.value;$('#gio-'+c.k).textContent=fmtCtl(c,+i.value)});
+$('#g-play').addEventListener('click',()=>{if(G.phase!=='decide')return;
+ const prev=G.dec.length?G.dec[G.dec.length-1].r:G_R0;G.warn='';
+ if(Math.abs(G.val.r-prev)>1){G.pen=Math.min(.6,G.pen+.15);G.warn='<b class="flash">Changement de taux brutal : les marchés doutent de la BCE, les anticipations se désancrent un peu.</b>'}
+ G.events.push(G.deck[G.turn]);G.dec.push(toParams(G.val,G.pen));G.turn++;gCompute();G.res.push(gEval(G.turn));
+ if(G.turn>=TURNS){G.phase='end';const tot=G.res.reduce((s,x)=>s+x.pts,0);const a=loadScores();a.unshift({name:G.name,obj:G.obj.t,l:LVL[lvl-1],score:tot,g:gTitle(tot)});saveScores(a)}else G.phase='draw';
+ gRender(true)});
+$('#g-new').addEventListener('click',()=>{gNew();$('#v-jeu').scrollIntoView()});
+$('#g-again').addEventListener('click',()=>{gNew();$('#v-jeu').scrollIntoView()});
+$('#g-kit').innerHTML=writeKitHTML('g',"Racontez votre partie en montrant comment vos décisions de taux directeur ont agi sur l'économie face aux événements.");bindKit('g',gProv,gBilan);
+$('#g-clear').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.armed){saveScores([]);gHist();b.textContent='Effacer le classement';delete b.dataset.armed}else{b.dataset.armed=1;b.textContent='Confirmer l\'effacement'}});
+// commun
+$('#q').addEventListener('input',renderLex);
+$('#qlv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;qlv=b.dataset.lv;$('#qlv').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderLex()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t&&LEX[t.dataset.t]){showDef(t.dataset.t);return}if(!e.target.closest('#dlg'))$('#dlg').style.display='none'});
+$('#dlgx').addEventListener('click',()=>$('#dlg').style.display='none');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(b.dataset.say);u.lang='fr-FR';speechSynthesis.speak(u)}catch(err){}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').style.display='none'});
+window.addEventListener('hashchange',route);
+const mObs=new ResizeObserver(()=>{if(lab.sim)drawMetro($('#lab-metro'),$('#lab-mlegend'),lab.sim,lab.h,lab.val)});mObs.observe($('#lab-metro'));
+try{$('#g-name').value=localStorage.getItem('bce-name')||''}catch(e){}
+document.querySelectorAll('.av-pres').forEach(x=>x.innerHTML=avatar('pres'));
+$('#home-cast').innerHTML=['pres','banque','menage','entreprise','salarie'].map(k=>avatar(k)).join('');
+$('#c-kit').innerHTML=writeKitHTML('c',"Montrez pourquoi une politique monétaire unique peut difficilement satisfaire tous les pays de la zone euro, en vous appuyant sur la partie.");bindKit('c',cProv,cBilan);
+$('#c-countries').addEventListener('change',()=>{C.cs=CORDER.filter(c=>[...document.querySelectorAll('#c-countries input:checked')].some(i=>i.value===c));document.querySelectorAll('#c-names input').forEach(i=>{C.names[i.dataset.c]=i.value.trim()});cSetup()});
+$('#c-decks').addEventListener('change',e=>{const i=e.target;if(i.dataset.deck)C.decks[i.dataset.deck]=i.checked});
+$('#c-start-sel').addEventListener('change',e=>{C.startChoice=e.target.value});
+$('#c-start').addEventListener('click',cStart);
+$('#c-board').addEventListener('click',e=>{
+ const pl=e.target.closest('[data-pile]');if(pl&&C.phase==='draw'){cDraw(pl.dataset.pile);return}
+ const v=e.target.closest('[data-v]');if(v&&C.phase==='vote'){C.votes[v.dataset.c]=+v.dataset.v;cRender();return}
+ const q=e.target.closest('[data-q]');if(q&&C.phase==='vote'){C.qvotes[q.dataset.c]=+q.dataset.q;cRender();return}
+ const f=e.target.closest('.seat [data-f]');if(f&&C.phase==='vote'){C.fis[f.dataset.c]=+f.dataset.f;cRender();return}
+ if(e.target.closest('#c-tally')){cTally();return}
+ const t=e.target.closest('[data-tie]');if(t){C.pending=+t.dataset.tie;C.tie=null;cRender();return}
+ if(e.target.closest('#c-apply')){cApply();return}
+ if(e.target.closest('#c-new')){C.phase='setup';cRender();window.scrollTo(0,0)}});
+$('#mq').addEventListener('input',e=>{mf.q=e.target.value;renderMeca()});
+$('#mlv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mf.lv=b.dataset.lv;$('#mlv').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderMeca()});
+renderMeca();
+renderLevels();renderLex();labAll();gNew();gHist();cRender();route();
+
+}
+</script>
+</body>
+</html>
