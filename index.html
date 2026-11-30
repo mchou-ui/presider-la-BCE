@@ -256,6 +256,11 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
 .lvseg button[aria-pressed=true] b,.lvseg button[aria-pressed=true] small{color:#111}
 .menub{display:none;font:700 15px Figtree,sans-serif;min-height:44px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;order:2}
 @media(max-width:700px){.menub{display:inline-block}.topbar .nav{display:none}.topbar .nav.open{display:flex}.lvseg button small{display:none}.lvlab{font-size:13px}}
+.labth .th .mk.ghost{background:var(--mute);width:3px;opacity:.85;z-index:0}
+.labth .th .mk{z-index:1}
+.labth .th .mk.ghost span{top:auto;bottom:-24px;font-weight:600;font-size:13px;color:var(--mute)}
+.labth .thl{margin-top:28px}
+.trend span.still{animation:none}
 .quiz{border:2px solid var(--blue);border-radius:12px;padding:10px 12px;margin:12px 0 4px;background:color-mix(in srgb,var(--blue) 5%,var(--bg));animation:fadein .5s ease-out both}
 .quiz.done{animation:none}.quiz h4{margin:0 0 6px;font-size:16px}.quiz .opts{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 .quiz .opts button{font:500 15px Figtree,sans-serif;text-align:left;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
@@ -397,6 +402,8 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
         </div>
         <div class="fig" id="lab-metro"><svg role="img" aria-label="Carte des canaux de transmission"></svg></div>
         <div class="legend" id="lab-mlegend"></div>
+        <div class="thermo gth labth" id="lab-thermo"></div>
+        <div class="trend" id="lab-trend" aria-live="polite"></div>
         <div class="kpis" id="lab-kpis"></div>
       </div>
     </div>
@@ -1027,9 +1034,25 @@ function labRender(full){
  drawMetro($('#lab-metro'),$('#lab-mlegend'),lab.sim,lab.h,lab.val);
  const R=lab.sim,h=lab.h;
  $('#lab-kpis').innerHTML=[["Inflation (zone)",R.S.piZ,R.B.piZ],["Chômage (zone)",R.S.uZ,R.B.uZ],["Croissance (zone)",R.S.gZ,R.B.gZ],["Taux des crédits",R.S.lendZ,R.B.lendZ]].map(([l,a,b])=>`<div class="kpi"><span>${l}</span><b>${nf(a[h])} %</b><small>sans réaction : ${nf(b[h])} %</small></div>`).join('')+(lvl>=2?`<div class="kpi"><span>Chômage All. / Esp.</span><b>${nf(R.S.A.u[h])} / ${nf(R.S.B.u[h])}</b><small>en %</small></div>`:'');
+ labThermo();
  $('#lab-actors').innerHTML=actorsHTML(reactions(labFacts(),lvl>=2));
  labCharts();labStory();kitRefresh('lab');
 }
+function labThermo(){const el=$('#lab-thermo'),{S,B}=lab.sim,h=lab.h,v=S.piZ[h],vb=B.piZ[h],pos=x=>Math.max(0,Math.min(100,x/6*100));
+ const hl=h===4?"dans un an":h===8?'dans deux ans':'dans cinq ans';
+ if(!el.dataset.built){el.innerHTML=`<p style="margin:0 0 26px;font-weight:700"><span id="lab-thl"></span></p><div class="th"><div class="tband" style="left:${pos(1.5)}%;width:${pos(2.5)-pos(1.5)}%"></div><div class="lim" style="left:${pos(4)}%"></div><div class="mk ghost" id="lab-mkb"><span></span></div><div class="mk" id="lab-mk"><span></span></div></div><div class="thl"><span>0 %</span><span>6 %</span></div><p style="margin:4px 0 0;font-size:13px;color:var(--mute)">Cadre vert : cible de 2 % · Pointillés rouges : limite du mandat (4 %) · Trait gris : BCE qui ne réagit pas</p>`;el.dataset.built=1}
+ $('#lab-thl').innerHTML=`${termBtn('infl','Inflation de la zone')} ${hl}`;
+ const set=(id,x,txt)=>{const m=$('#'+id),sp=m.querySelector('span');m.style.left=pos(x)+'%';sp.textContent=txt;sp.style.cssText=x>5.2?'left:auto;right:0;transform:none':x<.8?'left:0;transform:none':''};
+ set('lab-mk',v,`${nf(v)} %`);set('lab-mkb',vb,`sans réaction : ${nf(vb)} %`);
+ const d=Math.abs(v-2),db=Math.abs(vb-2),du=S.uZ[h]-B.uZ[h],T=[];
+ if(d<.5)T.push(['up','✓ Inflation proche de la cible de 2 %']);else if(d<db-.05)T.push(['up','↗ Votre politique rapproche l\'inflation de 2 %']);else if(d>db+.05)T.push(['dn','↘ Votre politique éloigne l\'inflation de 2 %']);else T.push(['eq','→ Effet faible sur l\'inflation']);
+ if(du>.05)T.push(['al',`Coût : chômage ${sg(du)} pt par rapport à une BCE qui ne réagit pas`]);else if(du<-.05)T.push(['up',`Chômage ${sg(du)} pt par rapport à une BCE qui ne réagit pas`]);
+ if(v>4)T.push(['dn','⚠ Mandat dépassé : inflation au-dessus de 4 %']);else if(v<0)T.push(['dn','⚠ Déflation : mandat non respecté']);else if(v>3.4)T.push(['al','⚠ L\'inflation approche la limite du mandat']);else if(v<.6)T.push(['al','⚠ Risque de déflation']);
+ const key=JSON.stringify(lab.val)+'|'+lab.mid,pr=lab._pt;let fresh=null;
+ if(pr&&pr.key!==key&&pr.h===h&&pr.mid===lab.mid){const dd=d-pr.d;fresh=dd<-.05?['up','Depuis votre dernier réglage : ↗ plus près de la cible']:dd>.05?['dn','Depuis votre dernier réglage : ↘ plus loin de la cible']:['eq','Depuis votre dernier réglage : → presque rien ne change'];lab._fresh=fresh}
+ else if(pr&&pr.key===key)fresh=lab._fresh;
+ lab._pt={key,d,h,mid:lab.mid};
+ $('#lab-trend').innerHTML=T.map(([c,t])=>`<span class="${c} still">${t}</span>`).join('')+(fresh?`<span class="${fresh[0]}" ${pr&&pr.key!==key?'':'style="animation:none"'}>${fresh[1]}</span>`:'')}
 function labAll(){labMissions();labDefaults();$('#lab-controls').innerHTML=ctlHTML(lab.val,'li');labRender()}
 const labBilan=()=>{const R=lab.sim,h=lab.h;return [`Prénom : ${($('#g-name')&&$('#g-name').value)||''}`,`Simulation : ${labMission().t} (niveau ${LVL[lvl-1]})`,`Taux directeur choisi : ${nf(lab.val.r,2)} % (départ ${nf(R.m.r0,2)} %)`,`Horizon observé : ${h/4} an${h>4?'s':''}`,`Inflation : ${nf(R.S.piZ[h])} % (sans réaction : ${nf(R.B.piZ[h])} %)`,`Chômage : ${nf(R.S.uZ[h])} % (sans réaction : ${nf(R.B.uZ[h])} %)`].join('\n')};
 
@@ -1137,7 +1160,7 @@ function gDist(turn){const t=turn*QPT;let d=0,n=0;G.obj.c.forEach(c=>{if(c.k==='
 function gThermo(anim){const el=$('#g-thermo');if(!G.sim||!G.turn){el.innerHTML='';$('#g-trend').innerHTML='';return}
  const S=G.sim.S,h=G.turn*QPT,v=S.piZ[h],v0=S.piZ[h-QPT],pos=x=>Math.max(0,Math.min(100,x/6*100));
  const pc=G.obj.c.find(c=>c.k==='piZ'),lo=pc?Math.max(0,pc.lo):null,hi=pc?Math.min(6,pc.hi):null;
- el.innerHTML=`<p style="margin:0 0 26px;font-weight:700">${termBtn('infl','Inflation de la zone')}</p><div class="th">${pc?`<div class="tband" style="left:${pos(lo)}%;width:${pos(hi)-pos(lo)}%"></div>`:''}<div class="lim" style="left:${pos(4)}%"></div><div class="mk" style="left:${pos(anim?v0:v)}%"><span style="${v>5.2?'left:auto;right:0;transform:none':v<.8?'left:0;transform:none':''}">${nf(v)} %</span></div></div><div class="thl"><span>0 %</span><span>${pc?'Cadre vert : votre objectif · ':''}Pointillés : limite du mandat (4 %)</span><span>6 %</span></div>`;
+ el.innerHTML=`<p style="margin:0 0 26px;font-weight:700">${termBtn('infl','Inflation de la zone')}</p><div class="th">${pc?`<div class="tband" style="left:${pos(lo)}%;width:${pos(hi)-pos(lo)}%"></div>`:''}<div class="lim" style="left:${pos(4)}%"></div><div class="mk" style="left:${pos(anim?v0:v)}%"><span style="${v>5.2?'left:auto;right:0;transform:none':v<.8?'left:0;transform:none':''}">${nf(v)} %</span></div></div><div class="thl"><span>0 %</span><span>6 %</span></div><p style="margin:4px 0 0;font-size:13px;color:var(--mute)">${pc?'Cadre vert : votre objectif · ':''}Pointillés rouges : limite du mandat (4 %)</p>`;
  const mk=el.querySelector('.mk');if(anim)requestAnimationFrame(()=>requestAnimationFrame(()=>{mk.style.left=pos(v)+'%'}));
  const T=[],d1=gDist(G.turn),d0=G.turn>1?gDist(G.turn-1):null;
  if(d1!==null){if(d1<1e-9)T.push(['up','✓ Dans la cible de votre carte']);else if(d0===null)T.push(['eq',"Pas encore dans la cible"]);else if(d1<d0-.05)T.push(['up','↗ Vous vous rapprochez de la cible']);else if(d1>d0+.05)T.push(['dn','↘ Vous vous éloignez de la cible']);else T.push(['eq','→ Distance à la cible stable'])}
