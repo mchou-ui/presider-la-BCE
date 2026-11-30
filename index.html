@@ -230,6 +230,32 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
 @media(max-width:860px){.cgrid{grid-template-columns:minmax(0,1fr)}.krow,.chain{grid-template-columns:minmax(0,1fr)}.steps.two{columns:1}}
 @media(max-width:860px){.game{grid-template-columns:minmax(0,1fr)}.brief,.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.score{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.fig{min-height:520px}.chart .fig{min-height:200px}}
+.cell.mandat{background:color-mix(in srgb,var(--red) 40%,var(--bg));border-color:var(--red)}
+.cell.pop{animation:pop .6s ease-out}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.gth{margin:18px 0 6px}.gth .th .lim{position:absolute;top:-6px;bottom:-6px;width:0;border-left:3px dashed var(--red)}
+.gth .th .mk{transition:left 1s cubic-bezier(.3,1.4,.5,1)}
+.trend{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.trend span{border-radius:99px;padding:4px 12px;font-weight:700;font-size:14px;animation:pop .6s ease-out both}
+.trend .up{background:color-mix(in srgb,var(--green) 25%,var(--bg))}.trend .dn{background:color-mix(in srgb,var(--red) 20%,var(--bg))}.trend .eq{background:var(--panel)}.trend .al{background:color-mix(in srgb,var(--amber) 35%,var(--bg))}
+.mandbox{border:2px solid var(--red);border-radius:12px;padding:10px 12px;margin:8px 0;background:color-mix(in srgb,var(--red) 6%,var(--bg))}
+.mandbox p{margin:4px 0}
+.live{margin-top:10px}.live h4{margin:0;font-size:15px}
+.live .mchain li,.live .mchain .arr{animation:fadein .35s ease-out both;animation-delay:calc(var(--i)*90ms)}
+.live .mchain li{font-size:14px;padding:4px 8px}
+.mchain li>span{display:inline}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.gscore b.bump{display:inline-block;animation:pop .6s ease-out}
+.lvlbar{background:color-mix(in srgb,var(--amber) 16%,var(--bg));border-top:1px solid color-mix(in srgb,var(--amber) 45%,var(--bg))}
+.lvw{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:6px max(5vw,16px)}
+.lvlab{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:14px;color:#7a5600}
+.lvseg{display:flex;flex-wrap:wrap;gap:6px}
+.lvseg button{font:600 14px Figtree,sans-serif;min-height:40px;padding:4px 14px;border-radius:99px;border:1.5px dashed #c98a00;background:transparent;color:var(--ink);cursor:pointer}
+.lvseg button b{color:#c98a00;margin-right:2px}.lvseg button small{font-weight:400;color:var(--mute);margin-left:4px}
+.lvseg button[aria-pressed=true]{background:var(--amber);border:1.5px solid var(--amber);color:#111}
+.lvseg button[aria-pressed=true] b,.lvseg button[aria-pressed=true] small{color:#111}
+.menub{display:none;font:700 15px Figtree,sans-serif;min-height:44px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;order:2}
+@media(max-width:700px){.menub{display:inline-block}.topbar .nav{display:none}.topbar .nav.open{display:flex}.lvseg button small{display:none}.lvlab{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .draw path.ser{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:dr 1.1s ease-out forwards}
 @keyframes dr{to{stroke-dashoffset:0}}
@@ -288,12 +314,18 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
 <body>
 <header class="topbar">
   <div class="wrap tb">
+    <button type="button" class="menub" id="menub" aria-expanded="false" aria-controls="mainnav" aria-label="Menu">☰ Menu</button>
     <a class="brand" href="#accueil"><span class="av-pres mini"></span>Présider la BCE</a>
-    <nav class="nav" aria-label="Navigation principale"><a href="#accueil">Accueil</a><a href="#simulation">Simulation</a><a href="#jeu">Jeu solo</a><a href="#coop">Jeu en coop</a><a href="#mecanismes">Mécanismes</a><a href="#ressources">Lexique</a><a href="#contact">Contact</a></nav>
-    <div class="seg small" role="group" aria-label="Niveau" id="levels">
-      <button data-l="1" aria-pressed="true">Découverte</button>
-      <button data-l="2" aria-pressed="false">Approfondissement</button>
-      <button data-l="3" aria-pressed="false">Expert</button>
+    <nav class="nav" id="mainnav" aria-label="Navigation principale"><a href="#accueil">Accueil</a><a href="#simulation">Simulation</a><a href="#jeu">Jeu solo</a><a href="#coop">Jeu en coop</a><a href="#mecanismes">Mécanismes</a><a href="#ressources">Lexique</a><a href="#contact">Contact</a></nav>
+  </div>
+  <div class="lvlbar" id="lvlbar">
+    <div class="wrap lvw">
+      <span class="lvlab"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3 1 9l11 6 9-4.9V17h2V9z M5 13.2v4L12 21l7-3.8v-4L12 17z" fill="currentColor"/></svg>Niveau de difficulté</span>
+      <div class="lvseg" role="group" aria-label="Niveau de difficulté" id="levels">
+        <button data-l="1" aria-pressed="true"><b>★</b> Découverte <small>Première</small></button>
+        <button data-l="2" aria-pressed="false"><b>★★</b> Approfondissement <small>Terminale</small></button>
+        <button data-l="3" aria-pressed="false"><b>★★★</b> Expert <small>Formation</small></button>
+      </div>
     </div>
   </div>
 </header>
@@ -316,7 +348,7 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
         <a class="door" href="#jeu">
           <svg viewBox="0 0 220 110" aria-hidden="true"><g transform="rotate(-12 80 60)"><rect x="52" y="14" width="58" height="82" rx="8" fill="var(--blue)"/><rect x="58" y="20" width="46" height="70" rx="5" fill="none" stroke="#fff" stroke-width="2"/></g><g transform="rotate(4 120 58)"><rect x="92" y="12" width="58" height="82" rx="8" fill="var(--red)"/><rect x="98" y="18" width="46" height="70" rx="5" fill="none" stroke="#fff" stroke-width="2"/></g><g transform="rotate(16 160 62)"><rect x="132" y="16" width="58" height="82" rx="8" fill="var(--ink)"/><circle cx="161" cy="57" r="16" fill="none" stroke="var(--bg)" stroke-width="4"/><circle cx="161" cy="57" r="6" fill="var(--bg)"/></g></svg>
           <h2>Jeu solo</h2>
-          <p>Le jeu de cartes. Piochez un objectif secret parmi 20, puis affrontez 10 tours d'événements (crises, météo, commerce, énergie) en ajustant vos décisions pour rester dans la cible.</p>
+          <p>Le jeu de cartes. Piochez un objectif secret, puis affrontez 10 tours d'événements (crises, météo, commerce, énergie) en ajustant vos décisions pour rester dans la cible.</p>
           <span class="btn go">Lancer une partie</span>
         </a>
         <a class="door" href="#coop">
@@ -326,7 +358,7 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
           <span class="btn go">Réunir le Conseil</span>
         </a>
       </div>
-      <p class="prog" style="margin-top:14px">Choisissez le niveau en haut de page pour la simulation et le jeu solo : Découverte (Première), Approfondissement (Terminale), Expert (formation des enseignants). Le jeu en coop est conçu pour la Terminale.</p>
+      <p class="prog" style="margin-top:14px">Choisissez le niveau de difficulté dans la bande jaune en haut de page, il s’applique aux trois modes : Découverte (Première), Approfondissement (Terminale), Expert (formation des enseignants). Le jeu en coop est conçu pour la Terminale.</p>
           </div>
   </section>
 </div>
@@ -391,10 +423,11 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
         <div>
           <h2>Règle du jeu</h2>
           <ol class="steps">
-            <li>Piochez une <b>carte objectif</b> parmi 20 : c'est votre mission pour toute la partie.</li>
+            <li>Piochez une <b>carte objectif</b> : c'est votre mission pour toute la partie. Les cartes dépendent du niveau choisi (les plus difficiles en Expert).</li>
             <li>À chaque tour (un semestre), piochez une <b>carte événement</b> : bonne ou mauvaise nouvelle pour l'économie.</li>
             <li>Ajustez votre taux directeur (et vos autres instruments selon le niveau), puis jouez le tour.</li>
             <li>Objectif atteint à la fin du tour : <b>+10 points</b>. Presque atteint : <b>+5</b>. La partie dure <b>10 tours</b>.</li>
+            <li><b>Garde-fou du mandat</b> : la BCE doit d'abord garantir la stabilité des prix. Si l'inflation de la zone dépasse <b>4 %</b> ou devient négative à la fin d'un tour, le tour rapporte <b>0 point</b>, quelle que soit votre carte, et votre crédibilité baisse.</li>
           </ol>
           <p class="prog">Attention : une décision met plusieurs trimestres à agir, et un changement de taux de plus d'un point en un tour inquiète les marchés.</p>
           <label class="namel" for="g-name">Votre prénom</label>
@@ -412,6 +445,7 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
             <div class="panel" style="margin-top:14px">
               <div class="pres"><span class="av-pres"></span><div><h2 style="margin:0">Vos décisions</h2><p class="yearlab" id="g-turnlab"></p></div></div>
               <div id="g-controls"></div>
+              <div id="g-mech" class="live" aria-live="polite"></div>
               <div id="g-warn"></div>
               <button type="button" class="btn go" id="g-play">Jouer le tour</button>
               <button type="button" class="btn ghost" id="g-new" style="width:100%;margin-top:8px">Abandonner et recommencer</button>
@@ -421,6 +455,8 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
             <div class="board">
               <div class="bhead"><h2 style="margin:0">Plateau</h2><div class="gscore" id="g-score"></div></div>
               <div class="track" id="g-track"></div>
+              <div class="thermo gth" id="g-thermo"></div>
+              <div class="trend" id="g-trend" aria-live="polite"></div>
               <div id="g-status"></div>
             </div>
             <div id="g-after" class="hide">
@@ -994,27 +1030,30 @@ const labBilan=()=>{const R=lab.sim,h=lab.h;return [`Prénom : ${($('#g-name')&&
 // JEU (cartes)
 // =====================================================================
 const OBJ=[
- {id:1,df:2,t:"Gardien des prix",d:"Maintenir l'inflation entre 1,5 % et 2,7 %.",c:[{k:'piZ',lo:1.5,hi:2.7,tol:.5}]},
+ {id:1,df:1,t:"Gardien des prix",d:"Maintenir l'inflation entre 1,5 % et 2,7 %.",c:[{k:'piZ',lo:1.5,hi:2.7,tol:.5}]},
  {id:2,df:1,t:"Ni inflation ni déflation",d:"Garder l'inflation entre 1 % et 3 %.",c:[{k:'piZ',lo:1,hi:3,tol:.5}]},
- {id:3,df:2,t:"Plein emploi",d:"Faire passer le chômage de la zone sous 5,6 %.",c:[{k:'uZ',lo:-Infinity,hi:5.6,tol:.3}]},
- {id:4,df:1,t:"Croissance solide",d:"Obtenir une croissance d'au moins 1,5 %.",c:[{k:'gZ',lo:1.5,hi:Infinity,tol:.4}]},
+ {id:3,df:3,t:"Plein emploi",d:"Faire passer le chômage de la zone sous 5,6 %.",c:[{k:'uZ',lo:-Infinity,hi:5.6,tol:.3}]},
+ {id:4,df:3,t:"Croissance solide",d:"Obtenir une croissance d'au moins 1,5 %.",c:[{k:'gZ',lo:1.5,hi:Infinity,tol:.4}]},
  {id:5,df:2,t:"Atterrissage en douceur",d:"Inflation sous 3 % et croissance au-dessus de 0,5 %.",c:[{k:'piZ',lo:-Infinity,hi:3,tol:.4},{k:'gZ',lo:.5,hi:Infinity,tol:.4}]},
  {id:6,df:3,t:"Double mandat",d:"Inflation entre 1,5 et 2,8 % et chômage sous 6,2 %.",c:[{k:'piZ',lo:1.5,hi:2.8,tol:.5},{k:'uZ',lo:-Infinity,hi:6.2,tol:.3}]},
  {id:7,df:1,t:"Crédit sain",d:"Croissance du crédit entre 3 % et 5 %.",c:[{k:'creditZ',lo:3,hi:5,tol:.7}]},
  {id:8,df:3,t:"Pouvoir d'achat",d:"Inflation sous 2,8 % et chômage sous 6,4 %.",c:[{k:'piZ',lo:-Infinity,hi:2.8,tol:.4},{k:'uZ',lo:-Infinity,hi:6.4,tol:.3}]},
- {id:9,df:3,t:"Cohésion de la zone",d:"Écart de conjoncture entre l'Allemagne et l'Espagne inférieur à 0,5 point.",c:[{k:'div',lo:-Infinity,hi:.5,tol:.3}]},
- {id:10,df:2,t:"Relance espagnole",d:"Faire passer le chômage espagnol sous 10 %.",c:[{k:'uB',lo:-Infinity,hi:10,tol:.4}]},
- {id:11,df:1,t:"Moteur allemand",d:"Croissance allemande d'au moins 1 %.",c:[{k:'gA',lo:1,hi:Infinity,tol:.4}]},
- {id:12,df:1,t:"Euro fort",d:"Euro au-dessus de 102 (base 100) et inflation sous 3 %.",c:[{k:'euro',lo:102,hi:Infinity,tol:1},{k:'piZ',lo:-Infinity,hi:3,tol:.4}]},
- {id:13,df:2,t:"Soutien aux exportateurs",d:"Euro sous 100,5 (base 100) et inflation sous 3,2 %.",c:[{k:'euro',lo:-Infinity,hi:100.5,tol:1},{k:'piZ',lo:-Infinity,hi:3.2,tol:.4}]},
+ {id:9,lv:2,df:2,t:"Cohésion de la zone",d:"Écart de conjoncture entre l'Allemagne et l'Espagne inférieur à 0,5 point.",c:[{k:'div',lo:-Infinity,hi:.5,tol:.3}]},
+ {id:10,lv:2,df:3,t:"Relance espagnole",d:"Faire passer le chômage espagnol sous 10 %.",c:[{k:'uB',lo:-Infinity,hi:10,tol:.4}]},
+ {id:11,lv:2,df:2,t:"Moteur allemand",d:"Croissance allemande d'au moins 1 %.",c:[{k:'gA',lo:1,hi:Infinity,tol:.4}]},
+ {id:12,df:2,t:"Euro fort",d:"Euro au-dessus de 102 (base 100) et inflation sous 3 %.",c:[{k:'euro',lo:102,hi:Infinity,tol:1},{k:'piZ',lo:-Infinity,hi:3,tol:.4}]},
+ {id:13,df:3,t:"Soutien aux exportateurs",d:"Euro sous 100,5 (base 100) et inflation sous 3,2 %.",c:[{k:'euro',lo:-Infinity,hi:100.5,tol:1},{k:'piZ',lo:-Infinity,hi:3.2,tol:.4}]},
  {id:14,df:2,t:"Crédit abordable",d:"Taux des crédits sous 4,5 % et inflation sous 3,5 %.",c:[{k:'lendZ',lo:-Infinity,hi:4.5,tol:.3},{k:'piZ',lo:-Infinity,hi:3.5,tol:.4}]},
  {id:15,df:2,t:"Économie à l'équilibre",d:"Écart de production entre −0,5 et +0,5 point de PIB.",c:[{k:'gapZ',lo:-.5,hi:.5,tol:.4}]},
  {id:16,df:3,t:"Triple objectif",d:"Inflation entre 1,5 et 2,8 %, croissance d'au moins 0,8 %, chômage sous 6,4 %.",c:[{k:'piZ',lo:1.5,hi:2.8,tol:.5},{k:'gZ',lo:.8,hi:Infinity,tol:.4},{k:'uZ',lo:-Infinity,hi:6.4,tol:.3}]},
  {id:17,df:2,t:"Main ferme",d:"Ne jamais bouger le taux de plus de 0,25 point par tour, inflation entre 1 et 3 %.",c:[{k:'dr',lo:-Infinity,hi:.25,tol:.25},{k:'piZ',lo:1,hi:3,tol:.5}]},
- {id:18,df:2,t:"Prudence financière",d:"Croissance du crédit sous 4 % et inflation sous 2,6 %.",c:[{k:'creditZ',lo:-Infinity,hi:4,tol:.7},{k:'piZ',lo:-Infinity,hi:2.6,tol:.4}]},
- {id:19,df:2,t:"Inflation sous contrôle",d:"Inflation sous 2,5 %.",c:[{k:'piZ',lo:-Infinity,hi:2.5,tol:.5}]},
- {id:20,df:2,t:"Emploi d'abord",d:"Chômage de la zone sous 5,8 % et chômage espagnol sous 10,3 %.",c:[{k:'uZ',lo:-Infinity,hi:5.8,tol:.3},{k:'uB',lo:-Infinity,hi:10.3,tol:.4}]}
+ {id:18,df:1,t:"Prudence financière",d:"Croissance du crédit sous 4 % et inflation sous 2,6 %.",c:[{k:'creditZ',lo:-Infinity,hi:4,tol:.7},{k:'piZ',lo:-Infinity,hi:2.6,tol:.4}]},
+ {id:19,df:1,t:"Inflation sous contrôle",d:"Inflation sous 2,5 %.",c:[{k:'piZ',lo:-Infinity,hi:2.5,tol:.5}]},
+ {id:20,lv:2,df:3,t:"Emploi d'abord",d:"Chômage de la zone sous 5,8 % et chômage espagnol sous 10,3 %.",c:[{k:'uZ',lo:-Infinity,hi:5.8,tol:.3},{k:'uB',lo:-Infinity,hi:10.3,tol:.4}]}
 ];
+const objPool=()=>OBJ.filter(o=>lvl===1?(!o.lv&&o.df<=2):lvl===3?o.df>=2:true);
+const MANDAT={lo:0,hi:4};
+const outMandat=v=>v>MANDAT.hi||v<MANDAT.lo;
 const KL={piZ:['Inflation (zone)','%','infl'],uZ:['Chômage (zone)','%','chom'],gZ:['Croissance (zone)','%','croiss'],creditZ:['Croissance du crédit','%','credit'],lendZ:['Taux des crédits','%','ti'],euro:["Taux de change de l'euro",'','change'],gapZ:['Écart de production','pt','gap'],uB:['Chômage en Espagne','%','chom'],gA:['Croissance en Allemagne','%','croiss'],div:['Écart All. / Esp.','pt','asym'],dr:['Variation du taux sur le tour','pt','taux']};
 const CAT={meteo:['Météo','#0a8fbf'],commerce:['Commerce extérieur','#0a5cff'],energie:['Énergie','#e6261f'],finance:['Finance','#6a3fb5'],conj:['Conjoncture','#00a05a'],techno:['Technologie','#2f6fb0'],social:['Social','#c2410c'],politique:['Politique','#444b5a'],sante:['Santé','#b4235a'],calme:['Calme','#6c7380']};
 const EVT=[
@@ -1064,7 +1103,7 @@ function gM(){const ev=[EV(1,{s:.7},{s:1.9},.9)];G.events.forEach((e,i)=>ev.push
 function gCompute(){const m=gM(),P=[null],B=[null];for(let t=1;t<=TQ;t++){const k=Math.min(G.dec.length,Math.ceil(t/QPT))-1;P.push(k>=0?G.dec[k]:baseP(G_R0));B.push(baseP(G_R0))}G.sim={S:simulate(m,P),B:simulate(m,B)}}
 function gGet(k,t,turn){const S=G.sim.S;if(k==='uB')return S.B.u[t];if(k==='gA')return S.A.g[t];if(k==='div')return Math.abs(S.A.gap[t]-S.B.gap[t]);if(k==='dr'){const p=turn>1?G.dec[turn-2].r:G_R0;return Math.abs(G.dec[turn-1].r-p)}return S[k][t]}
 function gEval(turn){const t=turn*QPT;const r=G.obj.c.map(c=>{const v=gGet(c.k,t,turn);const ok=v>=c.lo&&v<=c.hi,near=v>=c.lo-c.tol&&v<=c.hi+c.tol;return {c,v,st:ok?'ok':near?'near':'ko'}});
- const st=r.every(x=>x.st==='ok')?'ok':r.every(x=>x.st!=='ko')?'near':'ko';return {r,st,pts:st==='ok'?10:st==='near'?5:0}}
+ const piz=G.sim.S.piZ[t],m=outMandat(piz);const st=m?'mandat':r.every(x=>x.st==='ok')?'ok':r.every(x=>x.st!=='ko')?'near':'ko';return {r,st,piz,mandat:m,pts:st==='ok'?10:st==='near'?5:0}}
 const gTitle=s=>s>=80?"Gardien de l'euro":s>=60?"Banquier central solide":s>=40?"Mandat chahuté":"Apprenti banquier central";
 const tgtTxt=c=>{const d=c.k==='dr'?2:1;return `${isFinite(c.lo)&&isFinite(c.hi)?`entre ${nf(c.lo,d)} et ${nf(c.hi,d)}`:isFinite(c.lo)?`au moins ${nf(c.lo,d)}`:`au plus ${nf(c.hi,d)}`}${KL[c.k][1]?' '+KL[c.k][1]:''}`;};
 function effTags(e){const T=[];['A','B'].forEach(c=>{const x=e[c];if(!x)return;const who=CN[c];if(x.d>0.05)T.push(['up',`Demande ↑ ${who}`]);if(x.d<-0.05)T.push(['dn',`Demande ↓ ${who}`]);if(x.s>0.05)T.push(['dn',`Prix ↑ ${who}`]);if(x.s<-0.05)T.push(['up',`Prix ↓ ${who}`]);if(x.sp>0.05)T.push(['dn',`Crédit plus cher ${who}`])});return T.length?T:[['nt','Aucun effet']]}
@@ -1072,10 +1111,35 @@ const canSay=(()=>{try{return 'speechSynthesis' in window}catch(e){return false}
 const sayBtn=t=>canSay?`<button type="button" class="say" data-say="${esc(t)}">Écouter la carte</button>`:'';
 function cardHTML(kind,o,face=true,nw=false){
  if(!face)return `<div class="gcard back" aria-label="Carte face cachée"><div class="backin"><b>BCE</b><span>${kind==='obj'?'Objectif':'Événement'}</span></div></div>`;
- if(kind==='obj')return `<div class="gcard obj ${nw?'new':''}"><div class="ghead" style="background:var(--ink);color:var(--bg)"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">${ICON.obj}</svg><span>Carte objectif n° ${o.id}</span></div><div class="gbody"><h3>${o.t}</h3><p>${o.d}</p><p class="diff" aria-label="Difficulté ${o.df} sur 3">Difficulté ${'★'.repeat(o.df)}${'☆'.repeat(3-o.df)}</p>${o.id===9?'<p class="prog">Indice : un taux unique agit peu sur cet écart.</p>':''}<p class="prog">Tour réussi : 10 points. Presque réussi : 5 points.</p>${sayBtn(o.t+'. '+o.d)}</div></div>`;
+ if(kind==='obj')return `<div class="gcard obj ${nw?'new':''}"><div class="ghead" style="background:var(--ink);color:var(--bg)"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">${ICON.obj}</svg><span>Carte objectif n° ${o.id}</span></div><div class="gbody"><h3>${o.t}</h3><p>${o.d}</p><p class="diff" aria-label="Difficulté ${o.df} sur 3">Difficulté ${'★'.repeat(o.df)}${'☆'.repeat(3-o.df)}</p>${o.id===9?'<p class="prog">Indice : un taux unique agit peu sur cet écart.</p>':''}<p class="prog">Tour réussi : 10 points. Presque réussi : 5 points.</p><p class="prog"><b>Garde-fou</b> : ${termBtn('stab','stabilité des prix')}, inflation de la zone entre 0 et 4 %, sinon 0 point.</p>${sayBtn(o.t+'. '+o.d)}</div></div>`;
  const [cn,col]=CAT[o.cat];
  return `<div class="gcard ${nw?'new':''}"><div class="ghead" style="background:${col};color:#fff"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">${ICON[o.cat]}</svg><span>${cn}</span></div><div class="gbody"><h3>${o.t}</h3><p>${o.d}</p><div class="etags">${effTags(o).map(([c,t])=>`<span class="etag ${c}">${t}</span>`).join('')}</div>${sayBtn(o.t+'. '+o.d)}</div></div>`;
 }
+const chainHTML=L=>`<ol class="mchain">${L.map((x,i)=>`<li style="--i:${2*i}"><span>${x}</span></li>`).join(`<span class="arr" aria-hidden="true">→</span>`)}</ol>`;
+function gMech(){const el=$('#g-mech');if(!el)return;if(G.phase!=='decide'){el.innerHTML='';return}
+ const prev=G.dec.length?G.dec[G.dec.length-1].r:G_R0,dr=G.val.r-prev;let h;
+ if(Math.abs(dr)<.01)h=`<h4>Taux inchangé à ${nf(prev,2)} %</h4><p class="hint">Les conditions de ${termBtn('credit','crédit')} ne changent pas, mais vos décisions des tours précédents continuent d'agir : la ${termBtn('transm','transmission')} prend du temps.</p>`;
+ else{const up=dr>0;
+  h=`<h4>Si vous ${up?'relevez':'abaissez'} le taux de ${nf(Math.abs(dr),2)} point${Math.abs(dr)>=2?'s':''}, voici la chaîne attendue :</h4>`+chainHTML(up?
+   [`${termBtn('refi','Refinancement')} des banques plus cher`,`${termBtn('ti','Taux des crédits')} ↑`,`${termBtn('credit','Crédit')} ↓`,`${termBtn('demande','Demande')} ↓ (consommation, ${termBtn('invest','investissement')})`,`${termBtn('infl','Inflation')} ↓ mais ${termBtn('chom','chômage')} ↑`]:
+   [`${termBtn('refi','Refinancement')} des banques moins cher`,`${termBtn('ti','Taux des crédits')} ↓`,`${termBtn('credit','Crédit')} ↑`,`${termBtn('demande','Demande')} ↑ (consommation, ${termBtn('invest','investissement')})`,`${termBtn('chom','Chômage')} ↓ mais ${termBtn('infl','inflation')} ↑`])+
+   `<p class="hint">Canal du ${termBtn('change','change')} : l'euro ${up?"s'apprécie, les importations coûtent moins cher":'se déprécie, les importations coûtent plus cher'}. Plein effet dans 2 à 4 trimestres, soit 1 à 2 tours.</p>`+
+   (Math.abs(dr)>1?`<p class="hint flash"><b>Plus d'un point d'un coup : les marchés s'inquiéteront, la ${termBtn('credibilite','crédibilité')} de la BCE baissera.</b></p>`:'')}
+ el.innerHTML=h}
+function gDist(turn){const t=turn*QPT;let d=0,n=0;G.obj.c.forEach(c=>{if(c.k==='dr')return;const v=gGet(c.k,t,Math.max(turn,1));d+=(v<c.lo?c.lo-v:v>c.hi?v-c.hi:0)/c.tol;n++});return n?d:null}
+function gThermo(anim){const el=$('#g-thermo');if(!G.sim||!G.turn){el.innerHTML='';$('#g-trend').innerHTML='';return}
+ const S=G.sim.S,h=G.turn*QPT,v=S.piZ[h],v0=S.piZ[h-QPT],pos=x=>Math.max(0,Math.min(100,x/6*100));
+ const pc=G.obj.c.find(c=>c.k==='piZ'),lo=pc?Math.max(0,pc.lo):null,hi=pc?Math.min(6,pc.hi):null;
+ el.innerHTML=`<p style="margin:0 0 26px;font-weight:700">${termBtn('infl','Inflation de la zone')}</p><div class="th">${pc?`<div class="tband" style="left:${pos(lo)}%;width:${pos(hi)-pos(lo)}%"></div>`:''}<div class="lim" style="left:${pos(4)}%"></div><div class="mk" style="left:${pos(anim?v0:v)}%"><span style="${v>5.2?'left:auto;right:0;transform:none':v<.8?'left:0;transform:none':''}">${nf(v)} %</span></div></div><div class="thl"><span>0 %</span><span>${pc?'Cadre vert : votre objectif · ':''}Pointillés : limite du mandat (4 %)</span><span>6 %</span></div>`;
+ const mk=el.querySelector('.mk');if(anim)requestAnimationFrame(()=>requestAnimationFrame(()=>{mk.style.left=pos(v)+'%'}));
+ const T=[],d1=gDist(G.turn),d0=G.turn>1?gDist(G.turn-1):null;
+ if(d1!==null){if(d1<1e-9)T.push(['up','✓ Dans la cible de votre carte']);else if(d0===null)T.push(['eq',"Pas encore dans la cible"]);else if(d1<d0-.05)T.push(['up','↗ Vous vous rapprochez de la cible']);else if(d1>d0+.05)T.push(['dn','↘ Vous vous éloignez de la cible']);else T.push(['eq','→ Distance à la cible stable'])}
+ const dv=v-v0;T.push(['eq',`Inflation ${dv>.05?'en hausse ↑':dv<-.05?'en baisse ↓':'stable →'} (${sg(dv)} pt)`]);
+ if(v>4)T.push(['dn','⚠ Mandat dépassé : inflation au-dessus de 4 %']);else if(v<0)T.push(['dn','⚠ Déflation : mandat non respecté']);else if(v>3.4)T.push(['al','⚠ Attention : l\'inflation approche la limite du mandat']);else if(v<.6)T.push(['al','⚠ Attention : risque de déflation']);
+ $('#g-trend').innerHTML=T.map(([c,t],i)=>`<span class="${c}" style="animation-delay:${.6+i*.15}s">${t}</span>`).join('')}
+function mandHTML(x){const hi=x.piz>4;return `<div class="mandbox"><p><b>Mandat non respecté :</b> l'inflation de la zone atteint ${nf(x.piz)} %, ${hi?'au-dessus de 4 %':'sous 0 %'}. Quelle que soit votre carte, la BCE doit d'abord garantir la ${termBtn('stab','stabilité des prix')} : le tour rapporte 0 point et votre ${termBtn('credibilite','crédibilité')} baisse.</p>`+chainHTML(hi?
+ [`Les prix montent vite`,`Les salariés réclament des hausses de salaires`,`Les coûts des entreprises augmentent`,`Les prix montent encore`,`Les ${termBtn('anticip','anticipations d\'inflation')} se désancrent`]:
+ [`Les prix baissent (${termBtn('defl','déflation')})`,`Ménages et entreprises reportent leurs achats`,`La ${termBtn('demande','demande')} recule`,`Production et emploi reculent`,`Les prix baissent encore`])+`</div>`}
 function gRender(anim){
  const ph=G.phase,two=lvl>=2;
  $('#g-start').classList.toggle('hide',ph!=='start');
@@ -1090,11 +1154,13 @@ function gRender(anim){
  $('#g-play').disabled=ph!=='decide';$('#g-play').textContent=ph==='end'?'Partie terminée':`Jouer le tour ${Math.min(G.turn+1,TURNS)}`;
  $('#g-warn').innerHTML=G.warn;
  const tot=G.res.reduce((s,x)=>s+x.pts,0);
- $('#g-track').innerHTML=[...Array(TURNS)].map((_,i)=>{const r=G.res[i];return `<div class="cell ${r?r.st:''} ${i===G.turn&&ph!=='end'?'now':''}"><span>T${i+1}</span><b>${r?(r.pts?'+'+r.pts:'0'):i===G.turn&&ph!=='end'?'?':''}</b></div>`}).join('');
- $('#g-score').innerHTML=`<b>${tot}</b><small>/${G.res.length*10||0} points</small>`;
+ $('#g-track').innerHTML=[...Array(TURNS)].map((_,i)=>{const r=G.res[i];return `<div class="cell ${r?r.st:''} ${r&&anim&&i===G.turn-1?'pop':''} ${i===G.turn&&ph!=='end'?'now':''}"><span>T${i+1}</span><b>${r?(r.pts?'+'+r.pts:'0'):i===G.turn&&ph!=='end'?'?':''}</b></div>`}).join('');
+ const old=+(($('#g-score b')||{}).textContent||0);$('#g-score').innerHTML=`<b class="${anim&&tot!==old?'bump':''}">${anim?old:tot}</b><small>/${G.res.length*10||0} points</small>`;
+ if(anim&&tot!==old){const b=$('#g-score b'),t0=performance.now();const st=n=>{const k=Math.min(1,(n-t0)/700);b.textContent=Math.round(old+(tot-old)*k);if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
+ gThermo(anim);gMech();
  if(G.sim&&G.turn>0){
   const last=G.res[G.turn-1];
-  $('#g-status').innerHTML=`<h3>Fin du tour ${G.turn} : ${last.st==='ok'?'objectif atteint, +10':last.st==='near'?'presque, +5':'objectif manqué, 0'}</h3><ul class="crit">${last.r.map(x=>`<li><span class="${x.st==='ok'?'ok':x.st==='near'?'mid':'ko'}">${x.st==='ok'?'✓':x.st==='near'?'≈':'✗'}</span><span>${termBtn(KL[x.c.k][2],KL[x.c.k][0])} : <b>${nf(x.v,x.c.k==='dr'?2:1)}${KL[x.c.k][1]?' '+KL[x.c.k][1]:''}</b> (cible : ${tgtTxt(x.c)})</span><span></span></li>`).join('')}</ul>`;
+  $('#g-status').innerHTML=`<h3>Fin du tour ${G.turn} : ${last.st==='mandat'?'mandat non respecté, 0':last.st==='ok'?'objectif atteint, +10':last.st==='near'?'presque, +5':'objectif manqué, 0'}</h3>${last.mandat?mandHTML(last):''}<ul class="crit">${last.r.map(x=>`<li><span class="${x.st==='ok'?'ok':x.st==='near'?'mid':'ko'}">${x.st==='ok'?'✓':x.st==='near'?'≈':'✗'}</span><span>${termBtn(KL[x.c.k][2],KL[x.c.k][0])} : <b>${nf(x.v,x.c.k==='dr'?2:1)}${KL[x.c.k][1]?' '+KL[x.c.k][1]:''}</b> (cible : ${tgtTxt(x.c)})</span><span></span></li>`).join('')}</ul>`;
   const S=G.sim.S,B=G.sim.B,h=G.turn*QPT;
   const F={piH:S.piZ[h],dLend:S.lendZ[h]-S.lendZ[Math.max(0,h-QPT)],dGap:S.gapZ[h]-S.gapZ[Math.max(0,h-QPT)],lendH:S.lendZ[h],dCred:S.creditZ[h]-S.creditZ[Math.max(0,h-QPT)],uH:S.uZ[h],dU:S.uZ[h]-S.uZ[Math.max(0,h-QPT)],dA:S.A.u[h]-S.A.u[0],dB:S.B.u[h]-S.B.u[0]};
   $('#g-actors').innerHTML=actorsHTML(reactions(F,two));
@@ -1103,7 +1169,7 @@ function gRender(anim){
   const L=ks.map(k=>{const c=G.obj.c.find(x=>x.k===k);return {t:KL[k][0],term:KL[k][2],u:KL[k][1],s:ser(k),band:c?[c.lo,c.hi]:null,ref:k==='piZ'&&!c?2:null}});
   L.push({t:"Votre taux directeur",term:'taux',u:'%',s:[['pol',S.rate]]});
   chartsInto($('#g-charts'),$('#g-clegend'),L,{cut:h,anim,ticks:[0,4,8,12,16,20],xl:t=>t?'T'+t/QPT:'départ',tl:t=>t?`Tour ${Math.ceil(t/QPT)}`:'Départ'});
-  $('#g-journal tbody').innerHTML=G.events.map((e,i)=>`<tr><td>T${i+1}</td><td>${esc(e.t)}</td><td>${nf(G.dec[i].r,2)} %</td><td>${nf(S.piZ[(i+1)*QPT])} %</td><td>${nf(S.uZ[(i+1)*QPT])} %</td><td><b>${G.res[i].pts}</b></td></tr>`).join('');
+  $('#g-journal tbody').innerHTML=G.events.map((e,i)=>`<tr><td>T${i+1}</td><td>${esc(e.t)}</td><td>${nf(G.dec[i].r,2)} %</td><td>${nf(S.piZ[(i+1)*QPT])} %</td><td>${nf(S.uZ[(i+1)*QPT])} %</td><td><b>${G.res[i].pts}</b>${G.res[i].mandat?' ⚠':''}</td></tr>`).join('');
   $('#g-after').classList.remove('hide');
  } else {$('#g-status').innerHTML=`<p class="prog">Situation de départ (données réelles, automne 2026) : inflation de 2,8 % en Allemagne et 4,9 % en Espagne, chômage de 4,0 % et 10,3 %. Le taux directeur est à 2,50 %.</p>`;$('#g-actors').innerHTML='';$('#g-after').classList.add('hide')}
  if(ph==='end')gEnd();
@@ -1122,6 +1188,7 @@ function gFrames(mode){
   `Au tour ${b(k+1)}, la carte « ${b(esc(e.t))} » a provoqué ${b(effTags(e).map(x=>x[1].charAt(0).toLowerCase()+x[1].slice(1)).join(', '))}.`,
   `J'ai donc ${b(dr>0.01?'relevé':dr<-0.01?'abaissé':'maintenu')} le taux directeur ${b(Math.abs(dr)>0.01?'de '+nf(prev,2)+' % à '+nf(now,2)+' %':'à '+nf(now,2)+' %')}, afin de ${b(dr>0.01?'freiner le crédit et la demande':dr<-0.01?'soutenir le crédit et la demande':'ne pas ajouter d\'incertitude')}.`,
   `Par conséquent, à la fin du tour, l'inflation était de ${b(nf(S.piZ[(k+1)*QPT])+' %')} et le chômage de ${b(nf(S.uZ[(k+1)*QPT])+' %')}.`,
+  (()=>{const mi=G.res.findIndex(x=>x.mandat);return mi>=0?`Or, au tour ${b(mi+1)}, l'inflation de la zone a atteint ${b(nf(G.res[mi].piz)+' %')} : en sortant des limites du mandat, ${b('la BCE perd en crédibilité et les anticipations d\'inflation se désancrent')}.`:`De plus, l'inflation de la zone est restée ${b('dans les limites du mandat')}, ce qui signifie que ${b('la stabilité des prix, objectif principal de la BCE, a été respectée')}.`})(),
   `Cependant, les effets de la politique monétaire sont décalés dans le temps : ${b('une décision met plusieurs trimestres à agir')}.`,
   `Au total, j'ai atteint mon objectif ${b(ok)} tour${ok>1?'s':''} sur 10, ce qui montre que ${b(ok>=6?'ma stratégie était adaptée':'je devais mieux anticiper les chocs')}.`];
  $('#g-frames').innerHTML=fr.map(x=>`<p>${x}</p>`).join('');
@@ -1692,7 +1759,10 @@ const VIEWS=['accueil','simulation','jeu','coop','mecanismes','ressources','cont
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'accueil';
  VIEWS.forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v));
  document.querySelectorAll('.nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));
+ $('#lvlbar').classList.toggle('hide',!['accueil','simulation','jeu','coop'].includes(v));
  window.scrollTo(0,0)}
+$('#menub').addEventListener('click',()=>{const n=$('#mainnav'),o=!n.classList.contains('open');n.classList.toggle('open',o);$('#menub').setAttribute('aria-expanded',o)});
+$('#mainnav').addEventListener('click',e=>{if(e.target.closest('a')){$('#mainnav').classList.remove('open');$('#menub').setAttribute('aria-expanded','false')}});
 function renderLevels(){document.querySelectorAll('#levels button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===lvl))}
 $('#levels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lvl=+b.dataset.l;saveLvl();renderLevels();labAll();if(C.phase==='setup')cSetup();else cRender();if(G.phase==='start'||G.phase==='end')gNew();else gRender()});
 // simulation
@@ -1705,13 +1775,14 @@ $('#lab-kit').innerHTML=writeKitHTML('lab',"En vous appuyant sur votre simulatio
 // jeu
 $('#g-drawobj').addEventListener('click',()=>{G.name=($('#g-name').value||'').trim().slice(0,30);if(!G.name){$('#g-nmsg').textContent='Indiquez votre prénom pour entrer au classement.';$('#g-name').focus();return}
  $('#g-nmsg').textContent='';try{localStorage.setItem('bce-name',G.name)}catch(e){}
- G.obj=OBJ[Math.floor(Math.random()*OBJ.length)];G.newObj=true;G.deck=shuffle(EVT).slice(0,TURNS);G.phase='draw';gRender();$('#g-table').scrollIntoView({behavior:'smooth'})});
+ {const pool=objPool();G.obj=pool[Math.floor(Math.random()*pool.length)]}G.newObj=true;G.deck=shuffle(EVT).slice(0,TURNS);G.phase='draw';gRender();$('#g-table').scrollIntoView({behavior:'smooth'})});
 $('#g-evt').addEventListener('click',e=>{if(!e.target.closest('#g-drawbtn'))return;G.phase='decide';G.warn='';G.newEvt=true;gRender()});
-$('#g-controls').addEventListener('input',e=>{const i=e.target,c=CTL.find(x=>x.k===i.dataset.k);if(!c)return;G.val[c.k]=+i.value;$('#gio-'+c.k).textContent=fmtCtl(c,+i.value)});
+$('#g-controls').addEventListener('input',e=>{const i=e.target,c=CTL.find(x=>x.k===i.dataset.k);if(!c)return;G.val[c.k]=+i.value;$('#gio-'+c.k).textContent=fmtCtl(c,+i.value);if(c.k==='r')gMech()});
 $('#g-play').addEventListener('click',()=>{if(G.phase!=='decide')return;
  const prev=G.dec.length?G.dec[G.dec.length-1].r:G_R0;G.warn='';
  if(Math.abs(G.val.r-prev)>1){G.pen=Math.min(.6,G.pen+.15);G.warn='<b class="flash">Changement de taux brutal : les marchés doutent de la BCE, les anticipations se désancrent un peu.</b>'}
  G.events.push(G.deck[G.turn]);G.dec.push(toParams(G.val,G.pen));G.turn++;gCompute();G.res.push(gEval(G.turn));
+ if(G.res[G.res.length-1].mandat){G.pen=Math.min(.6,G.pen+.1);G.warn+=`<b class="flash">Mandat non respecté : votre crédibilité baisse, les anticipations d'inflation se désancrent.</b>`}
  if(G.turn>=TURNS){G.phase='end';const tot=G.res.reduce((s,x)=>s+x.pts,0);const a=loadScores();a.unshift({name:G.name,obj:G.obj.t,l:LVL[lvl-1],score:tot,g:gTitle(tot)});saveScores(a)}else G.phase='draw';
  gRender(true)});
 $('#g-new').addEventListener('click',()=>{gNew();$('#v-jeu').scrollIntoView()});
