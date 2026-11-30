@@ -208,7 +208,7 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
 .thermo{margin:6px 0 16px}
 .th{position:relative;height:18px;border-radius:99px;background:linear-gradient(90deg,#5b93ff,#e3e5ea 30%,#e3e5ea 45%,#ffb400 70%,#e6261f)}
 .th .tband{position:absolute;top:-4px;bottom:-4px;border:3px solid var(--green);border-radius:8px}
-.th .mk{position:absolute;top:-10px;width:4px;height:38px;background:var(--ink);transform:translateX(-2px);transition:left .6s}
+.th .mk{position:absolute;top:-10px;width:4px;height:38px;background:var(--ink);transform:translateX(-2px);transition:left 1s cubic-bezier(.3,1.4,.5,1)}
 .th .mk span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-weight:800;white-space:nowrap}
 .thl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
 .cgrid{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:18px;align-items:start}
@@ -256,6 +256,23 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
 .lvseg button[aria-pressed=true] b,.lvseg button[aria-pressed=true] small{color:#111}
 .menub{display:none;font:700 15px Figtree,sans-serif;min-height:44px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;order:2}
 @media(max-width:700px){.menub{display:inline-block}.topbar .nav{display:none}.topbar .nav.open{display:flex}.lvseg button small{display:none}.lvlab{font-size:13px}}
+.aei{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.aeirow{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.aeirow p{margin:0 0 8px}
+.aeibt{display:flex;flex-wrap:wrap;gap:6px}
+.aeibt button{font:600 14px Figtree,sans-serif;min-height:40px;padding:4px 12px;border-radius:99px;border:1.5px solid var(--fc);background:var(--bg);color:var(--ink);cursor:pointer}
+.aeibt button[aria-pressed=true]{background:var(--fc);color:#fff}
+.aeirow.good{border-color:var(--green);background:color-mix(in srgb,var(--green) 10%,var(--bg))}.aeirow.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--bg))}
+.patrons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:8px}
+.patrons div{background:var(--bg);border-left:5px solid var(--fc);border-radius:8px;padding:8px 12px;font-size:15px}
+.patrons b{display:block;color:var(--fc);font-size:14px}
+.patrons i{display:block;font-style:normal;margin-top:2px}
+.quiz{border:2px solid var(--blue);border-radius:12px;padding:10px 12px;margin:12px 0 4px;background:color-mix(in srgb,var(--blue) 5%,var(--bg));animation:fadein .5s ease-out both}
+.quiz.done{animation:none}.quiz h4{margin:0 0 6px;font-size:16px}.quiz .opts{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.quiz .opts button{font:500 15px Figtree,sans-serif;text-align:left;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.quiz .opts button.good{border-color:var(--green);background:color-mix(in srgb,var(--green) 18%,var(--bg));font-weight:700}
+.quiz .opts button.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--bg))}
+.quiz .qfb{margin:8px 0 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .draw path.ser{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:dr 1.1s ease-out forwards}
 @keyframes dr{to{stroke-dashoffset:0}}
@@ -458,6 +475,7 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
               <div class="thermo gth" id="g-thermo"></div>
               <div class="trend" id="g-trend" aria-live="polite"></div>
               <div id="g-status"></div>
+              <div id="g-quiz" aria-live="polite"></div>
             </div>
             <div id="g-after" class="hide">
               <div class="actors" id="g-actors" style="margin-top:14px"></div>
@@ -900,7 +918,7 @@ function drawMetro(box,leg,R,h,v){
 }
 
 // ---------- Graphiques ----------
-const SER={zone:{c:'var(--ink)',n:'Zone euro, votre politique',w:2.5},A:{c:'var(--blue)',n:'Allemagne',w:2},B:{c:'var(--red)',n:'Espagne',w:2},ref:{c:'var(--refc)',n:'Zone euro sans réaction de la BCE',w:2,dash:'5 4'},tay:{c:'var(--amber)',n:'Règle de Taylor (repère)',w:2,dash:'2 3'},pol:{c:'var(--ink)',n:'Votre taux directeur',w:2.5}};
+const SER={zone:{c:'var(--ink)',n:'Zone euro, votre politique',w:2.5},A:{c:'var(--blue)',n:'Allemagne',w:2},B:{c:'var(--red)',n:'Espagne',w:2},ref:{c:'var(--refc)',n:'Zone euro sans réaction de la BCE',w:2,dash:'5 4'},tay:{c:'var(--amber)',n:'Règle de Taylor (repère)',w:2,dash:'2 3'},pol:{c:'#6a3fb5',n:'Votre taux directeur',w:2.5}};
 function drawChart(el,c,o){
  const s=el.querySelector('svg'),Wd=el.clientWidth,Ht=el.clientHeight;if(!Wd)return;
  const TT=o.tmax||TQ,h=o.cut??TT,m={l:38,r:22,t:12,b:26},iw=Wd-m.l-m.r,ih=Ht-m.t-m.b;
@@ -1097,7 +1115,7 @@ const ICON={
  obj:'<circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="20" r="9" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="20" r="3.5" fill="currentColor"/>'
 };
 const TURNS=10,QPT=2;
-const G={phase:'start',obj:null,deck:[],turn:0,events:[],dec:[],res:[],val:{},pen:0,sim:null,name:'',warn:''};
+const G={qz:{},phase:'start',obj:null,deck:[],turn:0,events:[],dec:[],res:[],val:{},pen:0,sim:null,name:'',warn:''};
 const G_R0=2.5;
 function gM(){const ev=[EV(1,{s:.7},{s:1.9},.9)];G.events.forEach((e,i)=>ev.push(EV(i*QPT+1,e.A,e.B)));return {...ECO,r0:G_R0,pi0:{A:2.8,B:4.9},u:{A:4,B:10.3},ev}}
 function gCompute(){const m=gM(),P=[null],B=[null];for(let t=1;t<=TQ;t++){const k=Math.min(G.dec.length,Math.ceil(t/QPT))-1;P.push(k>=0?G.dec[k]:baseP(G_R0));B.push(baseP(G_R0))}G.sim={S:simulate(m,P),B:simulate(m,B)}}
@@ -1140,6 +1158,21 @@ function gThermo(anim){const el=$('#g-thermo');if(!G.sim||!G.turn){el.innerHTML=
 function mandHTML(x){const hi=x.piz>4;return `<div class="mandbox"><p><b>Mandat non respecté :</b> l'inflation de la zone atteint ${nf(x.piz)} %, ${hi?'au-dessus de 4 %':'sous 0 %'}. Quelle que soit votre carte, la BCE doit d'abord garantir la ${termBtn('stab','stabilité des prix')} : le tour rapporte 0 point et votre ${termBtn('credibilite','crédibilité')} baisse.</p>`+chainHTML(hi?
  [`Les prix montent vite`,`Les salariés réclament des hausses de salaires`,`Les coûts des entreprises augmentent`,`Les prix montent encore`,`Les ${termBtn('anticip','anticipations d\'inflation')} se désancrent`]:
  [`Les prix baissent (${termBtn('defl','déflation')})`,`Ménages et entreprises reportent leurs achats`,`La ${termBtn('demande','demande')} recule`,`Production et emploi reculent`,`Les prix baissent encore`])+`</div>`}
+function gMakeQuiz(turn){const e=G.events[turn-1],d=G.dec[turn-1].r,prev=turn>1?G.dec[turn-2].r:G_R0,dr=d-prev,res=G.res[turn-1],sum=k=>(e.A[k]||0)*W.A+(e.B[k]||0)*W.B,T=`« ${esc(e.t)} »`,C=[];
+ if(res.mandat||res.piz>3.4)C.push({id:'m',q:`L'inflation de la zone atteint ${nf(res.piz)} %. Pourquoi la BCE doit-elle réagir, quelle que soit votre carte objectif ?`,g:"Son mandat prioritaire est la stabilité des prix : laisser filer l'inflation désancre les anticipations.",b:["Parce que l'inflation fait toujours baisser le chômage.","Elle n'a pas à réagir : seul compte l'objectif de la carte."],x:`${termBtn('stab','Stabilité des prix')} : une inflation de 2 % à moyen terme (article 127 du traité sur le fonctionnement de l'UE). Si les ${termBtn('anticip','anticipations')} se désancrent, salaires et prix s'emballent.`});
+ if(sum('s')>.3)C.push({id:'s+',q:`La carte ${T} fait monter les coûts de production. Quel dilemme pose-t-elle à la BCE ?`,g:"Monter les taux freine l'inflation, mais aggrave le ralentissement de l'activité.",b:["Aucun : il suffit de baisser les taux pour faire baisser les prix.","Aucun : un choc d'offre ne touche jamais les prix."],x:`C'est un ${termBtn('choc',"choc d'offre")} négatif : les prix montent et la production recule en même temps, d'où le risque de ${termBtn('stagflation','stagflation')}.`});
+ if(sum('s')<-.3)C.push({id:'s-',q:`La carte ${T} fait baisser les coûts de production. Pourquoi est-ce une bonne nouvelle pour la BCE ?`,g:"L'inflation recule sans freiner l'activité : la BCE n'a pas à choisir entre les prix et l'emploi.",b:["Parce que la BCE doit alors relever fortement ses taux.","Parce que la baisse des coûts fait monter le chômage."],x:`${termBtn('choc',"Choc d'offre")} favorable : les prix baissent et la production augmente.`});
+ if(sum('d')<-.4)C.push({id:'d-',q:`La carte ${T} fait reculer la demande. Quelle réponse monétaire est cohérente ?`,g:"Baisser le taux directeur pour soutenir le crédit, la consommation et l'investissement.",b:["Relever le taux directeur pour freiner encore la demande.","Ne rien faire : la demande n'influence ni l'emploi ni les prix."],x:`${termBtn('demande','Demande')} ↓ → production ↓ → ${termBtn('chom','chômage')} ↑ et inflation ↓ : une politique ${termBtn('accomodante','accommodante')} est adaptée.`});
+ if(sum('d')>.4)C.push({id:'d+',q:`La carte ${T} stimule la demande. Quel risque la BCE doit-elle surveiller ?`,g:"Une surchauffe : si la demande dépasse les capacités de production, les prix accélèrent.",b:["Une hausse du chômage.","Une baisse générale des prix (déflation)."],x:`${termBtn('gap','Écart de production')} positif → tensions sur les prix : la BCE peut mener une politique ${termBtn('accomodante','restrictive')}.`});
+ if(sum('sp')>.3)C.push({id:'sp',q:`Avec la carte ${T}, les banques prêtent plus cher alors que le taux directeur n'a pas bougé. Pourquoi ?`,g:"Elles jugent les emprunteurs plus risqués et ajoutent une prime de risque.",b:["Parce que la BCE a relevé son taux sans l'annoncer.","Parce que les ménages acceptent de payer plus cher."],x:`${termBtn('ti','Taux des crédits')} = coût du ${termBtn('refi','refinancement')} + prime de risque : la BCE ne contrôle pas tout.`});
+ if(dr>.01)C.push({id:'r+',q:`Vous avez relevé le taux directeur à ${nf(d,2)} %. Que font d'abord les banques commerciales ?`,g:"Elles augmentent les taux des crédits, car se refinancer auprès de la BCE leur coûte plus cher.",b:["Elles prêtent davantage, car elles gagnent plus sur chaque crédit.","Rien : le taux directeur ne concerne que les États."],x:`${termBtn('refi','Refinancement')} plus cher → ${termBtn('ti','taux des crédits')} plus élevés : c'est le premier maillon de la ${termBtn('transm','transmission')}.`});
+ else if(dr<-.01)C.push({id:'r-',q:`Vous avez abaissé le taux directeur à ${nf(d,2)} %. Que font d'abord les banques commerciales ?`,g:"Elles baissent les taux des crédits, car se refinancer auprès de la BCE leur coûte moins cher.",b:["Elles prêtent moins, car elles gagnent moins sur chaque crédit.","Elles augmentent leurs taux pour compenser."],x:`${termBtn('refi','Refinancement')} moins cher → ${termBtn('ti','taux des crédits')} plus bas → ${termBtn('credit','crédit')} ↑ : c'est le premier maillon de la ${termBtn('transm','transmission')}.`});
+ else C.push({id:'r0',q:`Vous avez laissé le taux à ${nf(d,2)} %. Pourquoi l'inflation et le chômage bougent-ils quand même ?`,g:"Les décisions passées agissent avec retard et les chocs continuent de produire leurs effets.",b:["Parce que le taux directeur n'a aucun effet sur l'économie.","Parce que les banques fixent elles-mêmes le taux directeur."],x:`La ${termBtn('transm','transmission')} prend du temps : plein effet après 2 à 4 trimestres.`});
+ const used=Object.values(G.qz).slice(-2).map(x=>x.id),pool=C.filter(c=>!used.includes(c.id)),c=(pool.length?pool:C)[Math.floor(Math.random()*(pool.length||C.length))];
+ return {...c,o:shuffle([{t:c.g,ok:1},...c.b.map(t=>({t,ok:0}))]),ans:null}}
+function gQuiz(){const el=$('#g-quiz'),q=G.qz[G.turn];if(!q||!G.turn){el.innerHTML='';return}
+ el.innerHTML=`<div class="quiz ${q.ans!=null?'done':''}"><h4>❓ Question éclair</h4><p style="margin:0">${q.q}</p><div class="opts">${q.o.map((o,i)=>`<button type="button" data-qa="${i}" ${q.ans!=null?'disabled':''} class="${q.ans!=null&&(o.ok?'good':q.ans===i?'bad':'')||''}">${q.ans!=null&&o.ok?'✓ ':q.ans===i?'✗ ':''}${o.t}</button>`).join('')}</div>${q.ans!=null?`<p class="qfb"><b>${q.o[q.ans].ok?'Bonne réponse !':'Pas tout à fait.'}</b> ${q.x}</p>`:''}</div>`}
+const gQz=()=>{const a=Object.values(G.qz).filter(x=>x.ans!=null);return [a.filter(x=>x.o[x.ans].ok).length,a.length]};
 function gRender(anim){
  const ph=G.phase,two=lvl>=2;
  $('#g-start').classList.toggle('hide',ph!=='start');
@@ -1157,7 +1190,7 @@ function gRender(anim){
  $('#g-track').innerHTML=[...Array(TURNS)].map((_,i)=>{const r=G.res[i];return `<div class="cell ${r?r.st:''} ${r&&anim&&i===G.turn-1?'pop':''} ${i===G.turn&&ph!=='end'?'now':''}"><span>T${i+1}</span><b>${r?(r.pts?'+'+r.pts:'0'):i===G.turn&&ph!=='end'?'?':''}</b></div>`}).join('');
  const old=+(($('#g-score b')||{}).textContent||0);$('#g-score').innerHTML=`<b class="${anim&&tot!==old?'bump':''}">${anim?old:tot}</b><small>/${G.res.length*10||0} points</small>`;
  if(anim&&tot!==old){const b=$('#g-score b'),t0=performance.now();const st=n=>{const k=Math.min(1,(n-t0)/700);b.textContent=Math.round(old+(tot-old)*k);if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
- gThermo(anim);gMech();
+ gThermo(anim);gMech();gQuiz();
  if(G.sim&&G.turn>0){
   const last=G.res[G.turn-1];
   $('#g-status').innerHTML=`<h3>Fin du tour ${G.turn} : ${last.st==='mandat'?'mandat non respecté, 0':last.st==='ok'?'objectif atteint, +10':last.st==='near'?'presque, +5':'objectif manqué, 0'}</h3>${last.mandat?mandHTML(last):''}<ul class="crit">${last.r.map(x=>`<li><span class="${x.st==='ok'?'ok':x.st==='near'?'mid':'ko'}">${x.st==='ok'?'✓':x.st==='near'?'≈':'✗'}</span><span>${termBtn(KL[x.c.k][2],KL[x.c.k][0])} : <b>${nf(x.v,x.c.k==='dr'?2:1)}${KL[x.c.k][1]?' '+KL[x.c.k][1]:''}</b> (cible : ${tgtTxt(x.c)})</span><span></span></li>`).join('')}</ul>`;
@@ -1176,7 +1209,7 @@ function gRender(anim){
 }
 function gEnd(){
  const tot=G.res.reduce((s,x)=>s+x.pts,0),ok=G.res.filter(x=>x.st==='ok').length;
- $('#g-final').innerHTML=`<div class="big">${tot}<small>/100</small></div><p style="font-weight:800;font-size:20px">${gTitle(tot)}</p><p>Objectif « ${esc(G.obj.t)} » atteint ${ok} tour${ok>1?'s':''} sur ${TURNS}.</p>`;
+ $('#g-final').innerHTML=`<div class="big">${tot}<small>/100</small></div><p style="font-weight:800;font-size:20px">${gTitle(tot)}</p><p>Objectif « ${esc(G.obj.t)} » atteint ${ok} tour${ok>1?'s':''} sur ${TURNS}.</p>${(([a,n])=>n?`<p>Questions éclair : <b>${a} bonne${a>1?'s':''} réponse${a>1?'s':''} sur ${n}</b>.</p>`:'')(gQz())}`;
  kitRefresh('g');gHist();
 }
 function gFrames(mode){
@@ -1198,8 +1231,8 @@ function loadScores(){try{return JSON.parse(localStorage.getItem('bce-scores2')|
 function saveScores(a){try{localStorage.setItem('bce-scores2',JSON.stringify(a.slice(0,60)))}catch(e){}}
 function gHist(){const rows=loadScores().sort((a,b)=>b.score-a.score);
  $('#g-hist tbody').innerHTML=rows.length?rows.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.obj)}</td><td>${esc(x.l)}</td><td><b>${x.score}</b></td><td>${esc(x.g)}</td></tr>`).join(''):'<tr><td colspan="6">Aucune partie terminée sur cet appareil.</td></tr>'}
-const gBilan=()=>{const tot=G.res.reduce((s,x)=>s+x.pts,0);return [`Prénom : ${G.name}`,`Jeu : carte objectif « ${G.obj.t} » (niveau ${LVL[lvl-1]})`,`Score : ${tot}/100 (${gTitle(tot)})`,''].concat(G.events.map((e,i)=>`Tour ${i+1} : ${e.t} ; taux ${nf(G.dec[i].r,2)} % ; inflation ${nf(G.sim.S.piZ[(i+1)*QPT])} % ; chômage ${nf(G.sim.S.uZ[(i+1)*QPT])} % ; ${G.res[i].pts} pts`)).join('\n')};
-function gNew(){G.phase='start';G.obj=null;G.turn=0;G.events=[];G.dec=[];G.res=[];G.pen=0;G.sim=null;G.warn='';CTL.forEach(c=>G.val[c.k]=c.k==='r'?G_R0:c.def);gRender()}
+const gBilan=()=>{const tot=G.res.reduce((s,x)=>s+x.pts,0);return [`Prénom : ${G.name}`,`Jeu : carte objectif « ${G.obj.t} » (niveau ${LVL[lvl-1]})`,`Score : ${tot}/100 (${gTitle(tot)})`,`Questions éclair : ${gQz()[0]}/${gQz()[1]}`,''].concat(G.events.map((e,i)=>`Tour ${i+1} : ${e.t} ; taux ${nf(G.dec[i].r,2)} % ; inflation ${nf(G.sim.S.piZ[(i+1)*QPT])} % ; chômage ${nf(G.sim.S.uZ[(i+1)*QPT])} % ; ${G.res[i].pts} pts`)).join('\n')};
+function gNew(){G.phase='start';G.obj=null;G.turn=0;G.events=[];G.dec=[];G.res=[];G.qz={};G.pen=0;G.sim=null;G.warn='';CTL.forEach(c=>G.val[c.k]=c.k==='r'?G_R0:c.def);gRender()}
 
 
 // =====================================================================
@@ -1217,14 +1250,49 @@ const CHAIN={
  hausse:["La BCE relève son taux directeur","Le refinancement des banques coûte plus cher","Les banques augmentent les taux des crédits","Ménages et entreprises empruntent moins","La consommation et l'investissement ralentissent","Les prix augmentent moins vite : l'inflation recule"],
  baisse:["La BCE abaisse son taux directeur","Le refinancement des banques coûte moins cher","Les banques baissent les taux des crédits","Ménages et entreprises empruntent davantage","La consommation et l'investissement accélèrent","L'activité et l'emploi progressent, les prix peuvent accélérer"]
 };
-const CRIT=["J'indique la décision de la BCE avec des chiffres (de … % à … %).","J'explique au moins trois maillons de la chaîne de transmission.","J'utilise au moins trois connecteurs logiques.","Je cite au moins deux données chiffrées avec leur unité.","J'apporte une nuance (coût, délai, limite)."];
+const CRIT=["J'indique la décision de la BCE avec des chiffres (de … % à … %).","J'argumente : une idée, son explication (« en effet ») et un exemple (« par exemple »).","J'explique au moins trois maillons de la chaîne de transmission.","J'utilise au moins trois connecteurs logiques.","Je cite au moins deux données chiffrées avec leur unité.","J'apporte une nuance (coût, délai, limite)."];
 const KIT={};
+const AEIF={a:['Affirmation','#0a5cff'],e:['Explication','#00a05a'],i:['Illustration','#c2410c'],n:['Nuance','#6a3fb5']};
+const AEIMODEL=[['a',"Une hausse du taux directeur permet de freiner l'inflation."],['e',"En effet, elle renchérit le refinancement des banques, qui augmentent les taux des crédits : ménages et entreprises empruntent moins, si bien que la demande ralentit et que les prix augmentent moins vite."],['i',"Par exemple, entre juillet 2022 et septembre 2023, la BCE relève son taux de dépôt de −0,50 % à 4 % ; l'inflation de la zone euro passe de plus de 10 % fin 2022 à 2,9 % en décembre 2023."],['n',"Toutefois, ce freinage a un coût : la croissance ralentit et les effets mettent plusieurs trimestres à apparaître."]];
+const PATRONS=[
+ ['a',"Affirmer",["On peut affirmer que…","Il apparaît que…","Une hausse (baisse) de … permet de…"]],
+ ['e',"Expliquer",["En effet, …","Cela s'explique par le fait que…","Dans la mesure où …, …","… si bien que …"]],
+ ['i',"Illustrer",["Par exemple, …","C'est le cas lorsque…","Ainsi, au tour …, … est passé de … % à … %.","Comme le montre…"]],
+ ['n',"Nuancer",["Toutefois, …","Il faut cependant nuancer : …","Si …, il n'en reste pas moins que…"]]
+];
+function aeiSentences(p){let up=!(KIT[p]&&KIT[p].prov&&KIT[p].prov().dir==='baisse'),A,E,I,N;
+ const HIST="Par exemple, entre juillet 2022 et septembre 2023, la BCE relève son taux de dépôt de −0,50 % à 4 % ; l'inflation de la zone euro passe de plus de 10 % fin 2022 à 2,9 % en décembre 2023.";
+ if(p==='c'){const h=C.turn*QPT,cs=(C.cs||[]).slice(),en=c=>CO[c].de.replace(/^de l'|^de la |^des |^de /,m=>m==='des '?'aux ':'en ');
+  if(C.sim&&cs.length>1){cs.sort((x,y)=>C.sim[y].pi[h]-C.sim[x].pi[h]);const a=cs[0],b=cs[cs.length-1];
+   I=`Par exemple, à la fin de notre partie, l'inflation atteignait ${nf(C.sim[a].pi[h])} % ${en(a)} contre ${nf(C.sim[b].pi[h])} % ${en(b)}, avec le même taux directeur de ${nf(cRate(),2)} %.`}
+  else I="Par exemple, avec le même taux directeur, l'inflation peut être forte dans un pays et faible dans un autre.";
+  return [['a',"Une politique monétaire unique ne peut pas convenir à tous les pays de la zone euro en même temps."],['e',"En effet, la BCE fixe un seul taux directeur pour toute la zone, alors que les pays ne subissent pas les mêmes chocs et n'ont pas la même inflation."],['i',I],['n',"Toutefois, les politiques budgétaires nationales peuvent compenser en partie ces écarts, dans le cadre des règles européennes."]]}
+ I=null;
+ if(p==='lab'&&lab.sim){const {S,B,m}=lab.sim,h=lab.h,dr=lab.val.r-m.r0,hl=h===4?"au bout d'un an":h===8?'au bout de deux ans':'au bout de cinq ans';
+  if(Math.abs(dr)>.01){up=dr>0;const ok=up?S.piZ[h]<B.piZ[h]:S.uZ[h]<B.uZ[h];
+   if(ok)I=up?`Par exemple, dans ma simulation, avec un taux directeur de ${nf(lab.val.r,2)} % au lieu de ${nf(m.r0,2)} %, l'inflation atteint ${nf(S.piZ[h])} % ${hl}, contre ${nf(B.piZ[h])} % si la BCE ne réagissait pas.`:`Par exemple, dans ma simulation, avec un taux directeur de ${nf(lab.val.r,2)} % au lieu de ${nf(m.r0,2)} %, le chômage atteint ${nf(S.uZ[h])} % ${hl}, contre ${nf(B.uZ[h])} % si la BCE ne réagissait pas.`}}
+ if(p==='g'&&G.sim&&G.dec.length){const S=G.sim.S,B=G.sim.B;let k=0,big=-1;G.dec.forEach((d,i)=>{const pr=i?G.dec[i-1].r:G_R0,x=Math.abs(d.r-pr);if(x>big){big=x;k=i}});
+  if(big>.01){const pr=k?G.dec[k-1].r:G_R0,nw=G.dec[k].r,t2=Math.min(G.dec.length,k+3),h=t2*QPT;up=nw>pr;const ok=up?S.piZ[h]<B.piZ[h]:S.uZ[h]<B.uZ[h];
+   if(ok)I=up?`Par exemple, au tour ${k+1}, j'ai relevé le taux de ${nf(pr,2)} % à ${nf(nw,2)} % ; au tour ${t2}, l'inflation de la zone était de ${nf(S.piZ[h])} %, contre ${nf(B.piZ[h])} % si la BCE n'avait pas réagi.`:`Par exemple, au tour ${k+1}, j'ai abaissé le taux de ${nf(pr,2)} % à ${nf(nw,2)} % ; au tour ${t2}, le chômage de la zone était de ${nf(S.uZ[h])} %, contre ${nf(B.uZ[h])} % si la BCE n'avait pas réagi.`}}
+ if(!I){up=true;I=HIST}
+ A=up?"Une hausse du taux directeur permet de freiner l'inflation.":"Une baisse du taux directeur permet de soutenir l'activité et l'emploi.";
+ E=up?"En effet, elle renchérit le refinancement des banques, qui augmentent les taux des crédits : ménages et entreprises empruntent moins, si bien que la demande ralentit.":"En effet, elle rend le refinancement des banques moins cher : les banques baissent les taux des crédits, ménages et entreprises empruntent davantage, si bien que la demande accélère.";
+ N=up?"Toutefois, ce freinage a un coût : l'activité ralentit et le chômage peut augmenter.":"Toutefois, si la demande accélère trop, l'inflation risque de repartir à la hausse.";
+ return [['a',A],['e',E],['i',I],['n',N]]}
+function aeiRender(p){const K=KIT[p];const L=aeiSentences(p);K.aei=L;if(!K.aord||K.aord.length!==L.length)K.aord=shuffle(L.map((_,i)=>i));K.alab=K.alab||{};
+ $('#'+p+'-aei').innerHTML=K.aord.map(i=>`<div class="aeirow" data-i="${i}"><p>${esc(L[i][1])}</p><div class="aeibt">${Object.entries(AEIF).map(([f,[n,c]])=>`<button type="button" style="--fc:${c}" data-al="${f}" data-i="${i}" aria-pressed="${K.alab[i]===f}">${n}</button>`).join('')}</div></div>`).join('');
+ $('#'+p+'-afb').textContent='';$('#'+p+'-apar').innerHTML=''}
+function aeiCheck(p){const K=KIT[p],L=K.aei;if(Object.keys(K.alab).length<L.length){$('#'+p+'-afb').textContent='Donnez une fonction à chaque phrase avant de vérifier.';return}
+ let ok=0;$('#'+p+'-aei').querySelectorAll('.aeirow').forEach(r=>{const i=+r.dataset.i,g=K.alab[i]===L[i][0];if(g)ok++;r.classList.toggle('good',g);r.classList.toggle('bad',!g)});
+ if(ok===L.length){$('#'+p+'-afb').textContent="Bravo ! Voici votre paragraphe argumenté, remis dans l'ordre A → E → I → N :";$('#'+p+'-apar').innerHTML=L.map(([f,t])=>`<p class="kseg" style="--fc:${AEIF[f][1]}"><small>${AEIF[f][0]}</small>${esc(t)}</p>`).join('')+`<button type="button" class="btn ghost" id="${p}-aeiW" style="margin-top:8px">Recopier ce paragraphe dans ma rédaction</button>`}
+ else $('#'+p+'-afb').textContent=`${ok} phrase${ok>1?'s':''} sur ${L.length} bien identifiée${ok>1?'s':''}. Indice : l'affirmation énonce l'idée, l'explication commence souvent par « en effet », l'illustration par « par exemple ».`}
+
 function writeKitHTML(p,consigne){
  return `<div class="kit">
  <h2>Rédiger pas à pas</h2>
  <div class="kgoal"><p><b>Objectif.</b> Expliquer, chiffres à l'appui, comment une décision de la BCE se transmet à l'économie.</p><p><b>Critères de réussite</b></p><ol>${CRIT.map(c=>`<li>${c}</li>`).join('')}</ol></div>
  <div class="seg ktabs" role="tablist" aria-label="Étapes" id="${p}-ktabs">
-  <button role="tab" data-s="1" aria-pressed="true">1. J'observe un modèle</button><button role="tab" data-s="2" aria-pressed="false">2. Je vérifie que j'ai compris</button><button role="tab" data-s="3" aria-pressed="false">3. J'écris avec de l'aide</button><button role="tab" data-s="4" aria-pressed="false">4. J'écris seul</button>
+  <button role="tab" data-s="1" aria-pressed="true">1. J'observe un modèle</button><button role="tab" data-s="2" aria-pressed="false">2. Je vérifie que j'ai compris</button><button role="tab" data-s="a" aria-pressed="false">3. J'argumente (AEI)</button><button role="tab" data-s="3" aria-pressed="false">4. J'écris avec de l'aide</button><button role="tab" data-s="4" aria-pressed="false">5. J'écris seul</button>
  </div>
  <div class="kpane" data-s="1">
   <p class="prog">Lisez le paragraphe modèle. Chaque couleur correspond à une étape du raisonnement ; la colonne de droite dit ce que le rédacteur pense en écrivant.</p>
@@ -1235,6 +1303,17 @@ function writeKitHTML(p,consigne){
   <div class="chain"><ol class="slots" id="${p}-slots"></ol><div class="tiles" id="${p}-tiles"></div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn go" id="${p}-check" style="width:auto">Vérifier</button><button type="button" class="btn ghost" id="${p}-redo">Recommencer</button></div>
   <p class="kfb" id="${p}-cfb" aria-live="polite"></p>
+ </div>
+ <div class="kpane hide" data-s="a">
+  <p class="prog">Un paragraphe argumenté suit le plan <b>AEI</b> : j'<b>affirme</b> une idée, je l'<b>explique</b> par un mécanisme, je l'<b>illustre</b> par un exemple chiffré, puis je peux <b>nuancer</b>.</p>
+  <details class="kbank"><summary>Voir un paragraphe AEI modèle</summary>${AEIMODEL.map(([f,t])=>`<p class="kseg" style="--fc:${AEIF[f][1]};margin-top:6px"><small>${AEIF[f][0]}</small>${t}</p>`).join('')}</details>
+  <h3 style="margin-top:14px">À vous : quelle est la fonction de chaque phrase ?</h3>
+  <p class="prog">Ces phrases sont tirées de votre travail mais elles sont mélangées. Donnez à chacune sa fonction.</p>
+  <div class="aei" id="${p}-aei"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn go" id="${p}-acheck" style="width:auto">Vérifier</button><button type="button" class="btn ghost" id="${p}-aredo">Mélanger à nouveau</button></div>
+  <p class="kfb" id="${p}-afb" aria-live="polite"></p><div id="${p}-apar"></div>
+  <h3 style="margin-top:16px">Patrons de phrases</h3>
+  <div class="patrons">${PATRONS.map(([f,n,L])=>`<div style="--fc:${AEIF[f][1]}"><b>${n}</b>${L.map(x=>`<i>${x}</i>`).join('')}</div>`).join('')}</div>
  </div>
  <div class="kpane hide" data-s="3">
   <p class="prog">Complétez oralement ou par écrit chaque amorce. Bloqué ? Touchez un trou pour afficher un indice tiré de vos résultats.</p>
@@ -1269,7 +1348,8 @@ function kitCheck(p){
  const links=[/refinanc/,/taux (d'intérêt )?des crédits|taux d'intérêt/,/crédit|emprunt/,/demande|consommation|investissement/,/inflation|prix/,/chômage|emploi|croissance|activité/].filter(r=>r.test(t)).length;
  const dec=/taux directeur|taux de la facilité/.test(t)&&/de\s*[−-]?\d+([,.]\d+)?\s*%\s*à\s*[−-]?\d+([,.]\d+)?\s*%/.test(t);
  const nu=['toutefois','cependant','néanmoins','en revanche','mais','limite','coût','délai'].some(has);
- const it=[dec,links>=3,nc>=3,nn>=2,nu];
+ const aei=has('en effet')&&['par exemple','ainsi','comme le montre',"c'est le cas"].some(has);
+ const it=[dec,aei,links>=3,nc>=3,nn>=2,nu];
  $('#'+p+'-wfb').innerHTML=CRIT.map((c,i)=>`<li class="${it[i]?'ok':'ko'}"><span>${it[i]?'✓':'○'}</span> ${c}</li>`).join('')+`<li class="ko"><span></span> ${t.split(/\s+/).filter(Boolean).length} mots</li>`;
  try{localStorage.setItem('bce-obs-'+p,obs.value)}catch(e){}
 }
@@ -1290,6 +1370,10 @@ function bindKit(p,prov,bilan){
   const tab=e.target.closest('[data-s][role=tab]');if(tab){root.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-pressed',x===tab));root.querySelectorAll('.kpane').forEach(x=>x.classList.toggle('hide',x.dataset.s!==tab.dataset.s));return}
   const tl=e.target.closest('.tile[data-k]');if(tl){KIT[p].ans.push(+tl.dataset.k);kitChain(p);return}
   const pl=e.target.closest('.tile[data-a]');if(pl){KIT[p].ans.splice(+pl.dataset.a,1);kitChain(p);return}
+  const al=e.target.closest('[data-al]');if(al){KIT[p].alab[al.dataset.i]=al.dataset.al;al.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===al));al.closest('.aeirow').classList.remove('good','bad');return}
+  if(e.target.closest('#'+p+'-acheck')){aeiCheck(p);return}
+  if(e.target.closest('#'+p+'-aredo')){KIT[p].aord=null;KIT[p].alab={};aeiRender(p);return}
+  if(e.target.closest('#'+p+'-aeiW')){const o=$('#'+p+'-obs');o.value=(o.value?o.value+'\n\n':'')+KIT[p].aei.map(x=>x[1]).join(' ');kitCheck(p);root.querySelector('[role=tab][data-s="4"]').click();o.focus();return}
   const h=e.target.closest('.hole');if(h){const on=h.classList.toggle('shown');h.textContent=on?h.dataset.h:'……';return}
  });
  $('#'+p+'-check').addEventListener('click',()=>{const K=KIT[p],n=CHAIN[K.dir].length;
@@ -1300,12 +1384,12 @@ function bindKit(p,prov,bilan){
  $('#'+p+'-redo').addEventListener('click',()=>kitChain(p,true));
  $('#'+p+'-toW').addEventListener('click',()=>{const t=[...root.querySelectorAll('#'+p+'-frames p')].map(x=>[...x.childNodes].map(n=>n.nodeType===3?n.textContent:'…').join('')).join(' ');const o=$('#'+p+'-obs');o.value=(o.value?o.value+'\n\n':'')+t;kitCheck(p);root.querySelector('[role=tab][data-s="4"]').click();o.focus()});
  const obs=$('#'+p+'-obs');try{obs.value=localStorage.getItem('bce-obs-'+p)||''}catch(e){}
- obs.addEventListener('input',()=>kitCheck(p));kitCheck(p);
+ obs.addEventListener('input',()=>kitCheck(p));kitCheck(p);KIT[p].alab={};try{aeiRender(p)}catch(e){}
  $('#'+p+'-copy').addEventListener('click',()=>{const t=bilan()+'\n\nMa rédaction :\n'+(obs.value||'(vide)'),msg=$('#'+p+'-msg'),out=$('#'+p+'-out');
   const manual=()=>{out.value=t;out.hidden=false;msg.textContent='Copie automatique impossible : sélectionnez le texte ci-dessous.'};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>msg.textContent='Bilan copié : collez-le dans l\'ENT, Moodle ou un mail à votre professeur.',manual);else manual()});
 }
-function kitRefresh(p){if(!KIT[p])return;kitChain(p);kitFrames(p)}
+function kitRefresh(p){if(!KIT[p])return;kitChain(p);kitFrames(p);KIT[p].alab=KIT[p].alab||{};aeiRender(p)}
 
 // =====================================================================
 // JEU EN COOP (Conseil des gouverneurs, écran projeté)
@@ -1562,7 +1646,7 @@ function cRender(anim){
  const piz=S?S.piZ[h]:C.cs.reduce((s,c)=>s+w(c)*(C.start.real?CO[c].pi0:2),0),zr=C.res.reduce((s,r)=>s+r.zone.pts,0);
  $('#c-head').innerHTML=`<div><span class="prog">Tour</span><b>${Math.min(C.turn+(ph==='end'?0:1),C.turns)} / ${C.turns}</b></div><div><span class="prog">Taux directeur</span><b>${nf(cRate(),2)} %</b></div>${L>=3?`<div><span class="prog">Achats de titres</span><b>${sgn(cQE(),0)} pt PIB</b></div>`:''}<div><span class="prog">Inflation de la zone</span><b>${nf(piz)} %</b></div><div><span class="prog">Score collectif</span><b>${zr}<small> / ${C.res.length*10}</small></b></div>`;
  const pos=v=>Math.max(0,Math.min(100,v/6*100));
- $('#c-thermo').innerHTML=`<div class="th"><div class="tband" style="left:${pos(1.5)}%;width:${pos(2.5)-pos(1.5)}%"></div><div class="mk" style="left:${pos(piz)}%"><span>${nf(piz)} %</span></div></div><div class="thl"><span>0 %</span><span>Cible collective : inflation de la zone entre 1,5 et 2,5 %</span><span>6 %</span></div>`;
+ $('#c-thermo').innerHTML=`<div class="th"><div class="tband" style="left:${pos(1.5)}%;width:${pos(2.5)-pos(1.5)}%"></div><div class="mk" style="left:${pos(C._pz??piz)}%"><span>${nf(piz)} %</span></div></div><div class="thl"><span>0 %</span><span>Cible collective : inflation de la zone entre 1,5 et 2,5 %</span><span>6 %</span></div>`;{const mk=$('#c-thermo .mk');if(C._pz!==piz){requestAnimationFrame(()=>requestAnimationFrame(()=>{mk.style.left=pos(piz)+'%'}));C._pz=piz}}
  $('#c-startcard').innerHTML=`<p class="prog" style="margin:0"><b>Situation de départ :</b> ${esc(C.start.t)}. ${esc(C.start.d)}</p>`;
  const cur=ph==='vote'||ph==='decide'?C.cur:C.turn>0?C.events[C.turn-1]:null;
  $('#c-evt').innerHTML=ph==='draw'?`<div class="piles">${CDECKS.filter(([k])=>C.decks[k]).map(([k,n,arr])=>`<button type="button" class="pile small" data-pile="${k}">${cardHTML('evt',null,false)}<span class="btn go">${n}</span></button>`).join('')}</div><p class="prog" style="margin-top:6px">Le groupe dont c'est le tour choisit la pioche, ou l'enseignant tire au hasard : <button type="button" class="btn ghost" data-pile="any" style="min-height:36px;padding:4px 10px">Pioche au hasard</button></p>`:cur?cCard(cur,C.newEvt):'';C.newEvt=false;
@@ -1781,10 +1865,11 @@ $('#g-controls').addEventListener('input',e=>{const i=e.target,c=CTL.find(x=>x.k
 $('#g-play').addEventListener('click',()=>{if(G.phase!=='decide')return;
  const prev=G.dec.length?G.dec[G.dec.length-1].r:G_R0;G.warn='';
  if(Math.abs(G.val.r-prev)>1){G.pen=Math.min(.6,G.pen+.15);G.warn='<b class="flash">Changement de taux brutal : les marchés doutent de la BCE, les anticipations se désancrent un peu.</b>'}
- G.events.push(G.deck[G.turn]);G.dec.push(toParams(G.val,G.pen));G.turn++;gCompute();G.res.push(gEval(G.turn));
+ G.events.push(G.deck[G.turn]);G.dec.push(toParams(G.val,G.pen));G.turn++;gCompute();G.res.push(gEval(G.turn));G.qz[G.turn]=gMakeQuiz(G.turn);
  if(G.res[G.res.length-1].mandat){G.pen=Math.min(.6,G.pen+.1);G.warn+=`<b class="flash">Mandat non respecté : votre crédibilité baisse, les anticipations d'inflation se désancrent.</b>`}
  if(G.turn>=TURNS){G.phase='end';const tot=G.res.reduce((s,x)=>s+x.pts,0);const a=loadScores();a.unshift({name:G.name,obj:G.obj.t,l:LVL[lvl-1],score:tot,g:gTitle(tot)});saveScores(a)}else G.phase='draw';
  gRender(true)});
+$('#g-quiz').addEventListener('click',e=>{const b=e.target.closest('[data-qa]');const q=G.qz[G.turn];if(!b||!q||q.ans!=null)return;q.ans=+b.dataset.qa;gQuiz();if(G.phase==='end')gEnd()});
 $('#g-new').addEventListener('click',()=>{gNew();$('#v-jeu').scrollIntoView()});
 $('#g-again').addEventListener('click',()=>{gNew();$('#v-jeu').scrollIntoView()});
 $('#g-kit').innerHTML=writeKitHTML('g',"Racontez votre partie en montrant comment vos décisions de taux directeur ont agi sur l'économie face aux événements.");bindKit('g',gProv,gBilan);
