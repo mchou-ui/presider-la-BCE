@@ -261,6 +261,10 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
 .labth .th .mk.ghost span{top:auto;bottom:-24px;font-weight:600;font-size:13px;color:var(--mute)}
 .labth .thl{margin-top:28px}
 .trend span.still{animation:none}
+.deftip{position:fixed;z-index:20;max-width:min(360px,calc(100vw - 24px));background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px;box-shadow:0 8px 26px rgba(0,0,0,.25);font-size:14px;line-height:1.45;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;visibility:hidden}
+.deftip.on{opacity:1;transform:none;visibility:visible}
+.deftip b{display:block;font-size:15px;margin-bottom:2px}.deftip span{display:block}
+.deftip small{display:block;margin-top:6px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--bg) 30%,transparent);font-size:12.5px;opacity:.85}
 .quiz{border:2px solid var(--blue);border-radius:12px;padding:10px 12px;margin:12px 0 4px;background:color-mix(in srgb,var(--blue) 5%,var(--bg));animation:fadein .5s ease-out both}
 .quiz.done{animation:none}.quiz h4{margin:0 0 6px;font-size:16px}.quiz .opts{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 .quiz .opts button{font:500 15px Figtree,sans-serif;text-align:left;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
@@ -652,6 +656,7 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
 
 <div class="dlg" id="dlg" role="dialog" aria-live="polite"><button type="button" aria-label="Fermer" id="dlgx">×</button><h3 id="dlgt"></h3><p id="dlgp"></p><p class="src" id="dlgs"></p></div>
 <div class="tip" id="tip"></div>
+<div class="deftip" id="deftip" role="tooltip" aria-hidden="true"><b id="dtt"></b><span id="dtp"></span><small id="dts"></small></div>
 <script>
 {
 const LEX={
@@ -1798,8 +1803,19 @@ function renderMeca(){
 // =====================================================================
 let qlv='all';
 function renderLex(){const q=$('#q').value.trim().toLowerCase();const L=Object.entries(LEX).filter(([k,[t,d,src]])=>(!q||(t+' '+d).toLowerCase().includes(q))&&(qlv==='all'||src.includes(qlv))).sort((a,b)=>a[1][0].localeCompare(b[1][0],'fr'));$('#qcount').textContent=L.length+' notion'+(L.length>1?'s':'');
- $('#lex').innerHTML=L.map(([k,[t,d,s]])=>`<article><h3>${t}</h3><p>${d}</p><p class="src">${s}</p></article>`).join('')||'<p>Aucune notion ne correspond.</p>'}
-function showDef(k){const e=LEX[k];if(!e)return;$('#dlgt').textContent=e[0];$('#dlgp').textContent=e[1];$('#dlgs').textContent=e[2];$('#dlg').style.display='block'}
+ $('#lex').innerHTML=L.map(([k,[t,d,s]])=>`<article><h3>${t}</h3><p>${d}</p><p class="src">${srcOf(k)}</p></article>`).join('')||'<p>Aucune notion ne correspond.</p>'}
+const srcOf=k=>{const p=LEX[k][2].split(' · '),lv=p.pop(),so=p.length?p.join(' · '):null;return so?`Source : ${so} · Programme : ${lv}`:`Notion du programme de SES (${lv}) · définition reformulée`};
+function showDef(k){const e=LEX[k];if(!e)return;hideTip();$('#dlgt').textContent=e[0];$('#dlgp').textContent=e[1];$('#dlgs').textContent=srcOf(k);$('#dlg').style.display='block'}
+let tipT=null,tipEl=null;
+function showTip(el){const k=el.dataset.t,e=LEX[k];if(!e)return;tipEl=el;$('#dtt').textContent=e[0];$('#dtp').textContent=e[1];$('#dts').textContent=srcOf(k);
+ const t=$('#deftip'),r=el.getBoundingClientRect();t.classList.add('on');t.setAttribute('aria-hidden','false');const w=t.offsetWidth,h=t.offsetHeight;
+ let x=Math.min(Math.max(12,r.left+r.width/2-w/2),innerWidth-w-12),y=r.bottom+8;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-8);t.style.left=x+'px';t.style.top=y+'px'}
+function hideTip(){clearTimeout(tipT);tipEl=null;const t=$('#deftip');t.classList.remove('on');t.setAttribute('aria-hidden','true')}
+if(matchMedia('(hover:hover)').matches){
+ document.addEventListener('mouseover',e=>{const el=e.target.closest('[data-t]');if(el===tipEl)return;clearTimeout(tipT);if(!el||!LEX[el.dataset.t]){if(tipEl)tipT=setTimeout(hideTip,80);return}tipT=setTimeout(()=>showTip(el),180)});
+}
+document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('[data-t]');if(el&&LEX[el.dataset.t]&&el.matches(':focus-visible'))showTip(el);else if(tipEl)hideTip()});
+addEventListener('scroll',()=>{if(tipEl)hideTip()},{passive:true});
 const VIEWS=['accueil','simulation','jeu','coop','mecanismes','ressources','contact','mentions'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'accueil';
  VIEWS.forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v));
@@ -1841,7 +1857,7 @@ $('#qlv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 document.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t&&LEX[t.dataset.t]){showDef(t.dataset.t);return}if(!e.target.closest('#dlg'))$('#dlg').style.display='none'});
 $('#dlgx').addEventListener('click',()=>$('#dlg').style.display='none');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(b.dataset.say);u.lang='fr-FR';speechSynthesis.speak(u)}catch(err){}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').style.display='none'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#dlg').style.display='none';hideTip()}});
 window.addEventListener('hashchange',route);
 const mObs=new ResizeObserver(()=>{if(lab.sim)drawMetro($('#lab-metro'),$('#lab-mlegend'),lab.sim,lab.h,lab.val)});mObs.observe($('#lab-metro'));
 try{$('#g-name').value=localStorage.getItem('bce-name')||''}catch(e){}
