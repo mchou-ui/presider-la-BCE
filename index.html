@@ -284,6 +284,11 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
 .rankb{display:inline-block;margin:4px 0 10px;padding:8px 14px;border-radius:12px;background:color-mix(in srgb,var(--amber) 30%,var(--bg));font-weight:600;animation:pop .6s ease-out}
 .rankb.out{background:var(--panel)}
 #g-hist tr.me td{background:color-mix(in srgb,var(--amber) 25%,var(--bg));font-weight:700}
+.gquick{display:none;margin:10px 0;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);animation:pop .5s ease-out}
+.gquick.ok{border-color:var(--green)}.gquick.near{border-color:#c98a00}.gquick.ko,.gquick.mandat{border-color:var(--red)}
+.gquick b{display:block;font-size:17px}.gquick p{margin:4px 0 0;font-size:14px}
+.gquick a{font-weight:700;color:var(--ink)}
+@media(max-width:960px){.gquick{display:block}}
 .quiz{border:2px solid var(--blue);border-radius:12px;padding:10px 12px;margin:12px 0 4px;background:color-mix(in srgb,var(--blue) 5%,var(--bg));animation:fadein .5s ease-out both}
 .quiz.done{animation:none}.quiz h4{margin:0 0 6px;font-size:16px}.quiz .opts{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 .quiz .opts button{font:500 15px Figtree,sans-serif;text-align:left;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
@@ -484,6 +489,7 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
               <div id="g-controls"></div>
               <div id="g-mech" class="live" aria-live="polite"></div>
               <div id="g-warn"></div>
+              <div id="g-quick" aria-live="polite"></div>
               <button type="button" class="btn go" id="g-play">Jouer le tour</button>
               <button type="button" class="btn ghost" id="g-new" style="width:100%;margin-top:8px">Abandonner et recommencer</button>
             </div>
@@ -1280,6 +1286,7 @@ function gRender(anim){
  const old=+(($('#g-score b')||{}).textContent||0);$('#g-score').innerHTML=`<b class="${anim&&tot!==old?'bump':''}">${anim?old:tot}</b><small>/${G.res.length*10||0} points</small>`;
  if(anim&&tot!==old){const b=$('#g-score b'),t0=performance.now();const st=n=>{const k=Math.min(1,(n-t0)/700);b.textContent=Math.round(old+(tot-old)*k);if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
  gThermo(anim);gMech();gQuiz();gScore();
+ {const q=$('#g-quick'),r=G.res[G.turn-1];if(!r||!G.sim){q.innerHTML=''}else{const S=G.sim.S,h=G.turn*QPT;q.innerHTML=`<div class="gquick ${r.st}"><b>Tour ${G.turn} : ${r.lab}, ${r.pts?'+'+r.pts:'0'} point${r.pts>1?'s':''}</b><p>Inflation ${nf(S.piZ[h])} % · chômage ${nf(S.uZ[h])} % · score ${G.res.reduce((s,x)=>s+x.pts,0)} pts${gBonus()?` + ${gBonus()} bonus`:''}</p><p><a href="#g-status" data-jump="1">Voir le détail et la question éclair ↓</a></p></div>`}}
  if(G.sim&&G.turn>0){
   const last=G.res[G.turn-1];
   $('#g-status').innerHTML=`<h3>Fin du tour ${G.turn} : ${last.lab}, ${last.pts?'+'+last.pts:'0'}</h3>${last.mandat?mandHTML(last):''}<ul class="crit">${last.r.map(x=>`<li><span class="${x.st==='ok'?'ok':x.st==='near'?'mid':'ko'}">${x.p===10?'🎯':x.st==='ok'?'✓':x.st==='near'?'≈':'✗'}</span><span>${termBtn(KL[x.c.k][2],KL[x.c.k][0])} : <b>${nf(x.v,x.c.k==='dr'?2:1)}${KL[x.c.k][1]?' '+KL[x.c.k][1]:''}</b> (cible : ${tgtTxt(x.c)})</span><span></span></li>`).join('')}</ul>`;
@@ -1922,6 +1929,7 @@ $('#g-play').addEventListener('click',()=>{if(G.phase!=='decide')return;
  if(G.res[G.res.length-1].mandat){G.pen=Math.min(.6,G.pen+.1);G.warn+=`<b class="flash">Mandat non respecté : votre crédibilité baisse, les anticipations d'inflation se désancrent.</b>`}
  if(G.turn>=TURNS){G.phase='end';const tot=G.res.reduce((s,x)=>s+x.pts,0);const a=loadScores();G.sid=Date.now();a.unshift({sid:G.sid,d:G.sid,name:G.name,obj:G.obj.t,l:LVL[lvl-1],score:tot,bonus:gBonus(),g:gTitle(tot)});saveScores(a)}else G.phase='draw';
  gRender(true)});
+$('#g-quick').addEventListener('click',e=>{if(e.target.closest('[data-jump]')){e.preventDefault();$('.board').scrollIntoView({behavior:'smooth'})}});
 $('#g-quiz').addEventListener('click',e=>{const b=e.target.closest('[data-qa]');const q=G.qz[G.turn];if(!b||!q||q.ans!=null)return;q.ans=+b.dataset.qa;gQuiz();gScore();if(G.phase==='end'){const a=loadScores(),x=a.find(r=>r.sid===G.sid);if(x){x.bonus=gBonus();saveScores(a)}gEnd()}});
 $('#g-new').addEventListener('click',()=>{gNew();$('#v-jeu').scrollIntoView()});
 $('#g-again').addEventListener('click',()=>{gNew();$('#v-jeu').scrollIntoView()});
