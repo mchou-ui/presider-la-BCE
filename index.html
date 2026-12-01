@@ -295,6 +295,24 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
 .quiz .opts button.good{border-color:var(--green);background:color-mix(in srgb,var(--green) 18%,var(--bg));font-weight:700}
 .quiz .opts button.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--bg))}
 .quiz .qfb{margin:8px 0 0}
+.gt-band{padding-top:22px}
+.gt-screen{border-radius:20px;padding:clamp(22px,4vw,40px) clamp(16px,4vw,44px) 26px;color:#fff;background:#16166e}
+.gt-kick{margin:0;text-align:center;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:13px;color:#ffd36b}
+.gt-title{margin:6px 0 0;text-align:center;font-size:clamp(38px,7vw,68px);line-height:1.05}
+.gt-sub{text-align:center;margin:10px 0 0;color:#dfe3ff;font-size:clamp(16px,2.2vw,19px)}
+.gt-screen .cast{justify-content:center;margin:16px 0 8px}
+.gt-screen .cast>*{background:#fff;border-radius:50%}
+.gt-menu{display:flex;flex-direction:column;gap:10px;max-width:640px;margin:14px auto 0}
+.gt-item{display:grid;grid-template-columns:18px 84px minmax(0,1fr);align-items:center;gap:12px;padding:10px 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;text-decoration:none;transition:background .15s,border-color .15s}
+.gt-item b{display:block;font-size:clamp(18px,2.4vw,21px)}
+.gt-item small{display:block;color:#d3d6f5;font-size:14px;line-height:1.35}
+.gt-ic{display:block;background:#fff;border-radius:8px;padding:4px}.gt-ic svg{display:block;width:100%;height:44px}
+.gt-cur{color:#ffd36b;font-size:14px;opacity:0}
+.gt-item:hover,.gt-item:focus-visible,.gt-item.sel{background:rgba(255,255,255,.14);border-color:#ffd36b;outline:none}
+.gt-item:hover .gt-cur,.gt-item:focus-visible .gt-cur,.gt-item.sel .gt-cur{opacity:1}
+.gt-hint{text-align:center;margin:14px 0 0;font-size:13px;color:#b9bde8}
+.gt-note{max-width:80ch;margin:8px 0 0;font-size:14px}
+@media(max-width:520px){.gt-item{grid-template-columns:14px 60px minmax(0,1fr);gap:8px;padding:8px 10px}.gt-ic svg{height:34px}.gt-hint{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .draw path.ser{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:dr 1.1s ease-out forwards}
 @keyframes dr{to{stroke-dashoffset:0}}
@@ -372,33 +390,20 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
 <main>
 <!-- ================= ACCUEIL ================= -->
 <div id="v-accueil" class="view">
-  <section class="band hero">
+  <section class="band hero gt-band">
     <div class="wrap">
-      <h1>Présider la BCE</h1>
-      <p class="lede">Prenez la place de la présidence de la Banque centrale européenne. Fixez les taux, observez la transmission à l'économie et tenez votre mandat face aux chocs.</p>
-      <div class="cast" id="home-cast" aria-hidden="true"></div>
-      <div class="doors">
-        <a class="door" href="#simulation">
-          <svg viewBox="0 0 220 110" aria-hidden="true"><polyline points="10,60 50,60 90,60 130,60 170,60 210,60" fill="none" stroke="var(--red)" stroke-width="8" stroke-linecap="round"/><polyline points="50,60 66,18 150,18 170,60" fill="none" stroke="var(--blue)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><polyline points="30,96 110,96 130,60" fill="none" stroke="var(--green)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><g fill="var(--bg)" stroke="var(--ink)" stroke-width="4"><circle cx="10" cy="60" r="8"/><circle cx="50" cy="60" r="6"/><circle cx="90" cy="60" r="6"/><circle cx="130" cy="60" r="6"/><circle cx="170" cy="60" r="6"/><circle cx="210" cy="60" r="8"/><circle cx="66" cy="18" r="6"/><circle cx="150" cy="18" r="6"/><circle cx="30" cy="96" r="6"/></g></svg>
-          <h2>Simulation</h2>
-          <p>Le laboratoire. Choisissez une situation, déplacez les curseurs et voyez aussitôt les effets sur cinq ans, canal par canal, avec des patrons pour rédiger votre analyse.</p>
-          <span class="btn go">Entrer dans le laboratoire</span>
-        </a>
-        <a class="door" href="#jeu">
-          <svg viewBox="0 0 220 110" aria-hidden="true"><g transform="rotate(-12 80 60)"><rect x="52" y="14" width="58" height="82" rx="8" fill="var(--blue)"/><rect x="58" y="20" width="46" height="70" rx="5" fill="none" stroke="#fff" stroke-width="2"/></g><g transform="rotate(4 120 58)"><rect x="92" y="12" width="58" height="82" rx="8" fill="var(--red)"/><rect x="98" y="18" width="46" height="70" rx="5" fill="none" stroke="#fff" stroke-width="2"/></g><g transform="rotate(16 160 62)"><rect x="132" y="16" width="58" height="82" rx="8" fill="var(--ink)"/><circle cx="161" cy="57" r="16" fill="none" stroke="var(--bg)" stroke-width="4"/><circle cx="161" cy="57" r="6" fill="var(--bg)"/></g></svg>
-          <h2>Jeu solo</h2>
-          <p>Le jeu de cartes. Piochez un objectif secret, puis affrontez 10 tours d'événements (crises, météo, commerce, énergie) en ajustant vos décisions pour rester dans la cible.</p>
-          <span class="btn go">Lancer une partie</span>
-        </a>
-        <a class="door" href="#coop">
-          <svg viewBox="0 0 220 110" aria-hidden="true"><ellipse cx="110" cy="62" rx="70" ry="30" fill="var(--panel)" stroke="var(--ink)" stroke-width="4"/><text x="110" y="68" text-anchor="middle" font-size="16" font-weight="800" fill="var(--ink)">BCE</text><g stroke="var(--bg)" stroke-width="3"><circle cx="40" cy="40" r="13" fill="#b8860b"/><circle cx="180" cy="40" r="13" fill="var(--blue)"/><circle cx="40" cy="88" r="13" fill="var(--green)"/><circle cx="180" cy="88" r="13" fill="var(--red)"/></g></svg>
-          <h2>Jeu en coop</h2>
-          <p>Le Conseil des gouverneurs, projeté au tableau. Chaque groupe représente la banque centrale d'un pays avec sa mission. Les cartes frappent un pays, une région ou toute la zone ; on vote ensemble le taux unique.</p>
-          <span class="btn go">Réunir le Conseil</span>
-        </a>
+      <div class="gt-screen">
+        <p class="gt-kick">Serious game · politique monétaire</p>
+        <h1 class="gt-title">Présider la BCE</h1>
+        <p class="gt-sub">Fixez les taux. Tenez votre mandat. Affrontez les chocs.</p>
+        <div class="cast" id="home-cast" aria-hidden="true"></div>
+        <nav class="gt-menu" aria-label="Menu principal du jeu"><a class="gt-item" href="#jeu"><span class="gt-cur" aria-hidden="true">▶</span><span class="gt-ic"><svg viewBox="0 0 220 110" aria-hidden="true"><g transform="rotate(-12 80 60)"><rect x="52" y="14" width="58" height="82" rx="8" fill="var(--blue)"/><rect x="58" y="20" width="46" height="70" rx="5" fill="none" stroke="#fff" stroke-width="2"/></g><g transform="rotate(4 120 58)"><rect x="92" y="12" width="58" height="82" rx="8" fill="var(--red)"/><rect x="98" y="18" width="46" height="70" rx="5" fill="none" stroke="#fff" stroke-width="2"/></g><g transform="rotate(16 160 62)"><rect x="132" y="16" width="58" height="82" rx="8" fill="var(--ink)"/><circle cx="161" cy="57" r="16" fill="none" stroke="var(--bg)" stroke-width="4"/><circle cx="161" cy="57" r="6" fill="var(--bg)"/></g></svg></span><span class="gt-tx"><b>Jeu solo</b><small>Une carte objectif secrète, 10 tours de chocs à encaisser</small></span></a><a class="gt-item" href="#coop"><span class="gt-cur" aria-hidden="true">▶</span><span class="gt-ic"><svg viewBox="0 0 220 110" aria-hidden="true"><ellipse cx="110" cy="62" rx="70" ry="30" fill="var(--panel)" stroke="var(--ink)" stroke-width="4"/><text x="110" y="68" text-anchor="middle" font-size="16" font-weight="800" fill="var(--ink)">BCE</text><g stroke="var(--bg)" stroke-width="3"><circle cx="40" cy="40" r="13" fill="#b8860b"/><circle cx="180" cy="40" r="13" fill="var(--blue)"/><circle cx="40" cy="88" r="13" fill="var(--green)"/><circle cx="180" cy="88" r="13" fill="var(--red)"/></g></svg></span><span class="gt-tx"><b>Jeu en coop</b><small>Le Conseil des gouverneurs : un taux unique pour toute la classe</small></span></a><a class="gt-item" href="#simulation"><span class="gt-cur" aria-hidden="true">▶</span><span class="gt-ic"><svg viewBox="0 0 220 110" aria-hidden="true"><polyline points="10,60 50,60 90,60 130,60 170,60 210,60" fill="none" stroke="var(--red)" stroke-width="8" stroke-linecap="round"/><polyline points="50,60 66,18 150,18 170,60" fill="none" stroke="var(--blue)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><polyline points="30,96 110,96 130,60" fill="none" stroke="var(--green)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><g fill="var(--bg)" stroke="var(--ink)" stroke-width="4"><circle cx="10" cy="60" r="8"/><circle cx="50" cy="60" r="6"/><circle cx="90" cy="60" r="6"/><circle cx="130" cy="60" r="6"/><circle cx="170" cy="60" r="6"/><circle cx="210" cy="60" r="8"/><circle cx="66" cy="18" r="6"/><circle cx="150" cy="18" r="6"/><circle cx="30" cy="96" r="6"/></g></svg></span><span class="gt-tx"><b>Simulation</b><small>Le laboratoire : testez vos décisions et leurs effets sur cinq ans</small></span></a><a class="gt-item" href="#mecanismes"><span class="gt-cur" aria-hidden="true">▶</span><span class="gt-ic"><svg viewBox="0 0 220 110" aria-hidden="true"><g fill="none" stroke="var(--ink)" stroke-width="8"><rect x="20" y="38" width="70" height="34" rx="17"/><rect x="75" y="38" width="70" height="34" rx="17" stroke="var(--red)"/><rect x="130" y="38" width="70" height="34" rx="17"/></g></svg></span><span class="gt-tx"><b>Mécanismes</b><small>Les chaînes de causes et de conséquences du programme</small></span></a><a class="gt-item" href="#ressources"><span class="gt-cur" aria-hidden="true">▶</span><span class="gt-ic"><svg viewBox="0 0 220 110" aria-hidden="true"><path d="M110 24c-22-12-52-12-74-4v70c22-8 52-8 74 4 22-12 52-12 74-4V20c-22-8-52-8-74 4z" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linejoin="round"/><path d="M110 24v70" stroke="var(--red)" stroke-width="7"/></svg></span><span class="gt-tx"><b>Lexique</b><small>82 notions définies et sourcées</small></span></a></nav>
+        <p class="gt-hint" aria-hidden="true">↑ ↓ pour choisir · Entrée pour lancer</p>
       </div>
       <p class="prog" style="margin-top:14px">Choisissez le niveau de difficulté dans la bande jaune en haut de page, il s’applique aux trois modes : Découverte (Première), Approfondissement (Terminale), Expert (formation des enseignants). Le jeu en coop est conçu pour la Terminale.</p>
-          </div>
+      <p class="prog gt-note">Un outil pour comprendre, pas pour prévoir : le modèle est volontairement simplifié et n'a aucune ambition prédictive. Il sert à comprendre les mécanismes de la politique monétaire.</p>
+      <p class="prog gt-note">Un complément au cours, pas un substitut : c'est en classe, avec votre professeur, que l'on s'approprie le plus efficacement les connaissances du programme.</p>
+    </div>
   </section>
 </div>
 
@@ -1942,6 +1947,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t&
 $('#dlgx').addEventListener('click',()=>$('#dlg').style.display='none');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(b.dataset.say);u.lang='fr-FR';speechSynthesis.speak(u)}catch(err){}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#dlg').style.display='none';hideTip()}});
+document.addEventListener('keydown',e=>{if($('#v-accueil').classList.contains('hide')||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))return;if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const L=[...document.querySelectorAll('.gt-item')];let i=L.indexOf(document.activeElement);e.preventDefault();if(i<0){L[Math.max(0,L.findIndex(x=>x.classList.contains('sel')))].focus();return}i=e.key==='ArrowDown'?(i+1)%L.length:(i-1+L.length)%L.length;e.preventDefault();L[i].focus()});
+document.querySelectorAll('.gt-item').forEach((x,i)=>{if(!i)x.classList.add('sel');['mouseenter','focus'].forEach(ev=>x.addEventListener(ev,()=>document.querySelectorAll('.gt-item').forEach(y=>y.classList.toggle('sel',y===x))))});
 window.addEventListener('hashchange',route);
 const mObs=new ResizeObserver(()=>{if(lab.sim)drawMetro($('#lab-metro'),$('#lab-mlegend'),lab.sim,lab.h,lab.val)});mObs.observe($('#lab-metro'));
 try{$('#g-name').value=localStorage.getItem('bce-name')||''}catch(e){}
