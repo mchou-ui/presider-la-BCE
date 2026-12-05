@@ -3,14 +3,14 @@
 Simulateur et jeux pédagogiques de politique monétaire pour les sciences économiques et sociales (Première et Terminale, formation des enseignants) : simulation, jeu solo, jeu en coop, mécanismes du programme et lexique.
 
 Conception : Mehdi Chouabi — m.chouabi@gmail.com
-Licence : CC BY-NC-SA 4.0 (voir LICENSE.md). Toute réutilisation doit citer l'auteur.
+© 2026 Mehdi Chouabi. Tous droits réservés (voir LICENSE.md).
 
 ## Contenu du dossier
 
 - `index.html` : l'application complète.
 - `lang/` : les traductions de l'interface (une par langue de la zone euro). À garder à côté de `index.html`.
 - `manifest.webmanifest`, `icon.svg`, `icon-192.png`, `icon-512.png` : icône et installation sur l'écran d'accueil des téléphones.
-- `LICENSE.md` : la licence.
+- `LICENSE.md` : les droits d'auteur et conditions d'utilisation.
 
 ## Mettre en ligne avec GitHub Pages
 
