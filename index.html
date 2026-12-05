@@ -586,7 +586,7 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
         <div>
           <h2>Règle du jeu</h2>
           <ol class="steps">
-            <li>Les 21 pays de la zone euro sont autour de la table, répartis en <b>trois groupes</b> selon leur inflation d'octobre 2026 : forte, intermédiaire, proche de la cible. Chaque équipe d'élèves représente les banques centrales nationales d'un groupe et reçoit une <b>mission</b> propre à ce groupe.</li>
+            <li>Les 21 pays de la zone euro sont autour de la table, répartis en <b>2 à 5 groupes</b> : le critère de regroupement change avec le nombre de groupes (Nord et Sud, inflation, géographie, grandes économies). Chaque équipe d'élèves représente les banques centrales nationales d'un groupe et reçoit une <b>mission</b> propre à ce groupe.</li>
             <li>La partie commence par une <b>situation de départ</b>. Puis, à chaque tour (un semestre), on pioche dans l'une des trois pioches : <b>cartes individuelles</b> (un pays), <b>cartes collectives</b> (toute la zone) ou <b>événements aléatoires</b> (une région ou un pays désigné par le jeu).</li>
             <li>Les groupes débattent puis votent une variation du <b>taux directeur unique</b>. Le vote médian l'emporte ; en cas d'égalité, le président de la BCE (l'enseignant) tranche. Selon le niveau, chaque groupe fixe aussi la <b>politique budgétaire</b> de ses pays, sous le regard du pacte de stabilité.</li>
             <li>Chaque tour où l'inflation de la zone reste entre 1,5 et 2,5 % rapporte <b>10 points collectifs</b>. Les missions nationales rapportent des points à chaque groupe. Victoire collective à 60 % du score maximal.</li>
@@ -594,6 +594,9 @@ select{font:16px Figtree,sans-serif;min-height:44px;padding:8px 10px;border-radi
           <p class="prog">Dans la réalité, les gouverneurs ne votent pas par groupe : chacun décide pour l'ensemble de la zone, et les droits de vote tournent chaque mois (<button type="button" class="term" data-t="rotation">rotation des droits de vote</button>). Les groupes du jeu servent à faire apparaître les intérêts divergents.</p>
           <p class="lvlnote" id="c-lvlnote"></p>
           <h3 style="margin-top:14px">Groupes autour de la table</h3>
+          <label class="namel" for="c-ngrp">Nombre de groupes</label>
+          <select id="c-ngrp"></select>
+          <p class="prog" id="c-crit" style="margin:4px 0 8px"></p>
           <div class="chips" id="c-countries"></div>
           <div id="c-names" class="cnames"></div>
           <label class="namel" for="c-start-sel">Situation de départ</label>
@@ -1395,7 +1398,7 @@ const GUIDE={
  g_decide:[2,"Diagnostiquez, anticipez, décidez",["Diagnostiquer : quel choc frappe l'économie (demande, offre, énergie, finance) et quels pays touche-t-il ?","Anticiper : ce choc va-t-il faire monter ou baisser l'inflation et le chômage ?","Décider : relevez le taux si l'inflation risque de dépasser la cible, baissez-le si l'activité ralentit trop.","Cliquez sur « Jouer le tour »."],"Une décision agit avec deux ou trois tours de retard : pensez à la suite. Évitez de bouger le taux de plus d'un point d'un coup."],
  g_draw:[3,"Analysez le résultat du tour",["Regardez votre score : objectif atteint (+10), presque atteint (+5) ou manqué ?","Cherchez la cause dans le journal et les graphiques : effet du choc ou de votre décision ?","Piochez la carte suivante quand vous êtes prêt."],"Dites votre résultat en une phrase avec « car » : c'est déjà le début de votre rédaction."],
  g_end:[4,"Faites le bilan, puis rédigez",["Lisez votre score final et votre titre.","Repérez le tour où votre décision a le mieux, ou le moins bien, fonctionné.","Descendez jusqu'à « Rédiger pas à pas » pour expliquer votre stratégie."],"Votre rédaction s'appuie sur vos propres chiffres : copiez ensuite le bilan pour votre professeur."],
- c_setup:[0,"Préparez le Conseil des gouverneurs",["Professeur : choisissez le niveau, la situation de départ, les pioches et le nombre de tours.","Formez trois groupes d'élèves, un par groupe de pays, et désignez un porte-parole dans chacun.","Lancez la partie : chaque groupe reçoit une mission nationale."],"Projetez l'écran : toute la classe joue sur le même plateau."],
+ c_setup:[0,"Préparez le Conseil des gouverneurs",["Professeur : choisissez le niveau, la situation de départ, les pioches et le nombre de tours.","Choisissez le nombre de groupes (2 à 5) : le critère de regroupement des pays change avec ce nombre. Formez autant d'équipes d'élèves et désignez un porte-parole dans chacune.","Lancez la partie : chaque groupe reçoit une mission nationale."],"Projetez l'écran : toute la classe joue sur le même plateau."],
  c_draw:[1,"Piochez la carte du tour",["Le groupe dont c'est le tour choisit une pioche, ou le professeur tire au hasard.","Lisez la carte à voix haute : quels pays sont touchés ?"],"Repérez si le choc est symétrique (toute la zone) ou asymétrique (quelques pays seulement)."],
  c_vote:[2,"Débattez, puis votez",["Chaque groupe mesure l'effet de la carte sur ses pays et sur sa mission (deux minutes).","Le porte-parole annonce le vote du groupe et le justifie en une phrase.","Le taux retenu est le vote médian. Au-delà du niveau Découverte, un groupe en rotation débat mais ne vote pas."],"La BCE fixe un taux unique pour toute la zone euro, pas pour un seul pays."],
  c_decide:[3,"Annoncez la décision",["Vérifiez le taux retenu ; en cas d'égalité, départagez.","Appliquez la décision, puis observez le thermomètre de la zone."],"Justifiez la décision par la situation de l'ensemble de la zone, comme le ferait la présidence de la BCE."],
@@ -1688,11 +1691,21 @@ const CO={
  CY:{n:'Chypre',de:'de Chypre',cb:'Banque centrale de Chypre',w:.0365,pi0:5.4,u0:4.0,def0:-3.4,col:'#d57800',flag:'<rect width="30" height="20" fill="#fff"/><path d="M8 8q6-3 13-1q-2 3-6 3q-4 0-7-2z" fill="#d57800"/><path d="M11 14q4 2 8 0" stroke="#4e5b31" stroke-width="1.2" fill="none"/>'},
  MT:{n:'Malte',de:'de Malte',cb:'Central Bank of Malta',w:.0246,pi0:2.3,u0:3.4,def0:2.2,col:'#64748b',flag:'<rect width="15" height="20" fill="#fff"/><rect x="15" width="15" height="20" fill="#cf142b"/><rect x="2" y="2" width="4" height="4" fill="#cfcfcf"/>'}
 };
-// Jeu en coop : trois groupes de pays selon l'inflation d'octobre 2026
-const GM={GH:['IT','ES','GR','BE','BG','CY','LT','LU'],GM:['FR','NL','IE','AT','PT','FI','HR','SI','EE'],GL:['DE','SK','LV','MT']};
+// Jeu en coop : de 2 à 5 groupes de pays, avec un critère de regroupement différent selon le nombre de groupes
+const GSETS={
+ 2:{crit:"Nord et Sud de la zone euro",g:[['N2',"Europe du Nord",['DE','FR','NL','BE','LU','AT','IE','FI','EE','LV','LT','SK','SI']],['S2',"Europe du Sud",['IT','ES','PT','GR','CY','MT','HR','BG']]]},
+ 3:{crit:"Niveau d'inflation en octobre 2026",g:[['GH','Inflation forte',['IT','ES','GR','BE','BG','CY','LT','LU']],['GM','Inflation intermédiaire',['FR','NL','IE','AT','PT','FI','HR','SI','EE']],['GL','Inflation proche de la cible',['DE','SK','LV','MT']]]},
+ 4:{crit:"Grandes régions géographiques",g:[['W4',"Cœur de la zone euro",['DE','FR','NL','BE','LU','AT']],['S4',"Europe du Sud",['IT','ES','PT','GR','CY','MT']],['N4',"Irlande, Finlande et pays baltes",['IE','FI','EE','LV','LT']],['E4',"Europe centrale et balkanique",['SK','SI','HR','BG']]]},
+ 5:{crit:"Les quatre plus grandes économies et les autres pays",g:[['DE5',"Allemagne",['DE']],['FR5',"France",['FR']],['IT5',"Italie",['IT']],['ES5',"Espagne",['ES']],['O5',"Les 17 autres pays",['NL','BE','IE','AT','PT','FI','GR','SK','BG','HR','LU','LT','SI','LV','EE','CY','MT']]]}};
+const GCOL=['#e6261f','#0a5cff','#00a05a','#c2410c','#6a3fb5'];
+const GLAB=[['Groupe 1','du groupe 1'],['Groupe 2','du groupe 2'],['Groupe 3','du groupe 3'],['Groupe 4','du groupe 4'],['Groupe 5','du groupe 5']];
+const GM={};
 const gIcon=(col,t)=>`<rect width="30" height="20" rx="4" fill="${col}"/><text x="15" y="14.5" font-size="11" font-weight="800" text-anchor="middle" fill="#fff" stroke="none">${t}</text>`;
-[['GH','Inflation forte','Groupe 1','du groupe 1','#e6261f','1'],['GM','Inflation intermédiaire','Groupe 2','du groupe 2','#c2410c','2'],['GL','Inflation proche de la cible','Groupe 3','du groupe 3','#0a5cff','3']].forEach(([k,n,cb,de,col,t])=>{const m=GM[k],w=m.reduce((s,c)=>s+CO[c].w,0),av=f=>m.reduce((s,c)=>s+CO[c].w*CO[c][f],0)/w;CO[k]={n,cb,de,col,w,pi0:av('pi0'),u0:av('u0'),def0:av('def0'),flag:gIcon(col,t),grp:true}});
-const CORDER=['GH','GM','GL'];
+Object.values(GSETS).forEach(S=>S.g.forEach(([k,n,m],i)=>{GM[k]=m;const col=(S.g.length===3?['#e6261f','#c2410c','#0a5cff']:GCOL)[i],w=m.reduce((s,c)=>s+CO[c].w,0),av=f=>m.reduce((s,c)=>s+CO[c].w*CO[c][f],0)/w;CO[k]={n,cb:GLAB[i][0],de:GLAB[i][1],col,w,pi0:av('pi0'),u0:av('u0'),def0:av('def0'),flag:gIcon(col,String(i+1)),grp:true}}));
+const CORDER=[];
+let NGRP=3;try{const v=+localStorage.getItem('bce-ngrp');if(GSETS[v])NGRP=v}catch(e){}
+function setGroups(n){if(!GSETS[n])n=3;NGRP=n;CORDER.splice(0,CORDER.length,...GSETS[n].g.map(x=>x[0]));try{localStorage.setItem('bce-ngrp',n)}catch(e){}}
+setGroups(NGRP);
 const gOf=c=>CORDER.find(g=>GM[g].includes(c));
 const flag=c=>`<svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true" style="border-radius:3px;box-shadow:0 0 0 1px var(--line);flex:none">${CO[c].flag}</svg>`;
 Object.keys(CO).forEach(c=>SER[c]={c:CO[c].col,n:CO[c].n,w:2});
@@ -1932,6 +1945,8 @@ const sgn=(d,dec=2)=>`${d>0?'+':d<0?'−':''}${nf(Math.abs(d),dec)}`;
 
 // ---------- Rendu ----------
 function cSetup(){
+ $('#c-ngrp').innerHTML=Object.keys(GSETS).map(n=>`<option value="${n}" ${+n===NGRP?'selected':''}>${T('{0} groupes : {1}',n,T(GSETS[n].crit))}</option>`).join('');
+ $('#c-crit').textContent=T('Critère de regroupement : {0}.',T(GSETS[NGRP].crit));
  $('#c-countries').innerHTML=CORDER.map(g=>`<div class="grpcard" style="--cc:${CO[g].col}"><b>${flag(g)} ${CO[g].cb} : ${CO[g].n}</b><span class="prog">${T('Inflation moyenne {0} % · chômage {1} % · {2} pays',nf(CO[g].pi0),nf(CO[g].u0),GM[g].length)}</span><div class="gflags">${GM[g].map(c=>`<span title="${CO[c].n}">${flag(c)}</span>`).join('')}</div><span class="prog">${GM[g].map(c=>`${CO[c].n} (${nf(CO[c].pi0)} %)`).join(', ')}</span></div>`).join('');
  $('#c-names').innerHTML=C.cs.map(c=>`<label class="namel" for="cn-${c}">${flag(c)} ${T('Nom du groupe {0}',CO[c].n)} <span class="prog">${T('(facultatif)')}</span></label><input type="text" id="cn-${c}" data-c="${c}" maxlength="30" placeholder="${CO[c].cb}" value="${esc(C.names[c]||'')}">`).join('');
  $('#c-start-sel').innerHTML=`<option value="rand" ${C.startChoice==='rand'?'selected':''}>${T('Tirage au sort parmi {0} situations',START.length)}</option>`+START.map((s,i)=>`<option value="${i}" ${String(C.startChoice)===String(i)?'selected':''}>${s.t}</option>`).join('');
@@ -1939,6 +1954,7 @@ function cSetup(){
  const L=cLvl();
  $('#c-lvlnote').innerHTML=`<b>${T('Niveau {0}.',T(LVL[L-1]))}</b> ${T(L===1?'Les groupes votent le taux directeur.':L===2?'Les groupes votent le taux directeur et chacun fixe la politique budgétaire de ses pays : attention au pacte de stabilité (déficit sous 3 %), surtout pour les pays marqués PDE.':'Taux directeur, politique budgétaire nationale et vote des achats de titres par la BCE. Les marchés sanctionnent les déficits excessifs.')} ${T('Changez de niveau en haut de page.')}`;
 }
+document.addEventListener('change',e=>{if(e.target.id!=='c-ngrp')return;setGroups(+e.target.value);C.cs=CORDER.slice();C.names={};cSetup()});
 function cRender(anim){
  const ph=C.phase,L=cLvl();cCoach();
  $('#c-setup').classList.toggle('hide',ph!=='setup');$('#c-board').classList.toggle('hide',ph==='setup');$('#c-end').classList.toggle('hide',ph!=='end');
