@@ -1695,6 +1695,7 @@ const CO={
 // Jeu en coop : de 2 à 5 groupes de pays, avec un critère de regroupement différent selon le nombre de groupes
 const GSETS={
  2:{crit:"Nord et Sud de la zone euro",g:[['N2',"Europe du Nord",['DE','FR','NL','BE','LU','AT','IE','FI','EE','LV','LT','SK','SI']],['S2',"Europe du Sud",['IT','ES','PT','GR','CY','MT','HR','BG']]]},
+ '2p':{crit:"Respect du pacte de stabilité",g:[['P2',"Pays sous procédure de déficit excessif",EDP.slice()],['C2',"Pays qui respectent le pacte",ZC.filter(c=>!EDP.includes(c))]]},
  3:{crit:"Niveau d'inflation en octobre 2026",g:[['GH','Inflation forte',['IT','ES','GR','BE','BG','CY','LT','LU']],['GM','Inflation intermédiaire',['FR','NL','IE','AT','PT','FI','HR','SI','EE']],['GL','Inflation proche de la cible',['DE','SK','LV','MT']]]},
  4:{crit:"Grandes régions géographiques",g:[['W4',"Cœur de la zone euro",['DE','FR','NL','BE','LU','AT']],['S4',"Europe du Sud",['IT','ES','PT','GR','CY','MT']],['N4',"Irlande, Finlande et pays baltes",['IE','FI','EE','LV','LT']],['E4',"Europe centrale et balkanique",['SK','SI','HR','BG']]]},
  5:{crit:"Les quatre plus grandes économies et les autres pays",g:[['DE5',"Allemagne",['DE']],['FR5',"France",['FR']],['IT5',"Italie",['IT']],['ES5',"Espagne",['ES']],['O5',"Les 17 autres pays",['NL','BE','IE','AT','PT','FI','GR','SK','BG','HR','LU','LT','SI','LV','EE','CY','MT']]]}};
@@ -1704,8 +1705,8 @@ const GM={};
 const gIcon=(col,t)=>`<rect width="30" height="20" rx="4" fill="${col}"/><text x="15" y="14.5" font-size="11" font-weight="800" text-anchor="middle" fill="#fff" stroke="none">${t}</text>`;
 Object.values(GSETS).forEach(S=>S.g.forEach(([k,n,m],i)=>{GM[k]=m;const col=(S.g.length===3?['#e6261f','#c2410c','#0a5cff']:GCOL)[i],w=m.reduce((s,c)=>s+CO[c].w,0),av=f=>m.reduce((s,c)=>s+CO[c].w*CO[c][f],0)/w;CO[k]={n,cb:GLAB[i][0],de:GLAB[i][1],col,w,pi0:av('pi0'),u0:av('u0'),def0:av('def0'),flag:gIcon(col,String(i+1)),grp:true}}));
 const CORDER=[];
-let NGRP=3;try{const v=+localStorage.getItem('bce-ngrp');if(GSETS[v])NGRP=v}catch(e){}
-function setGroups(n){if(!GSETS[n])n=3;NGRP=n;CORDER.splice(0,CORDER.length,...GSETS[n].g.map(x=>x[0]));try{localStorage.setItem('bce-ngrp',n)}catch(e){}}
+let NGRP='3';try{const v=localStorage.getItem('bce-ngrp');if(v&&GSETS[v])NGRP=v}catch(e){}
+function setGroups(n){n=String(n);if(!GSETS[n])n='3';NGRP=n;CORDER.splice(0,CORDER.length,...GSETS[n].g.map(x=>x[0]));try{localStorage.setItem('bce-ngrp',n)}catch(e){}}
 setGroups(NGRP);
 const gOf=c=>CORDER.find(g=>GM[g].includes(c));
 const flag=c=>`<svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true" style="border-radius:3px;box-shadow:0 0 0 1px var(--line);flex:none">${CO[c].flag}</svg>`;
@@ -1946,7 +1947,7 @@ const sgn=(d,dec=2)=>`${d>0?'+':d<0?'−':''}${nf(Math.abs(d),dec)}`;
 
 // ---------- Rendu ----------
 function cSetup(){
- $('#c-ngrp').innerHTML=Object.keys(GSETS).map(n=>`<option value="${n}" ${+n===NGRP?'selected':''}>${T('{0} groupes : {1}',n,T(GSETS[n].crit))}</option>`).join('');
+ $('#c-ngrp').innerHTML=['2','2p','3','4','5'].map(n=>`<option value="${n}" ${n===NGRP?'selected':''}>${T('{0} groupes : {1}',GSETS[n].g.length,T(GSETS[n].crit))}</option>`).join('');
  $('#c-crit').textContent=T('Critère de regroupement : {0}.',T(GSETS[NGRP].crit));
  $('#c-countries').innerHTML=CORDER.map(g=>`<div class="grpcard" style="--cc:${CO[g].col}"><b>${flag(g)} ${CO[g].cb} : ${CO[g].n}</b><span class="prog">${T('Inflation moyenne {0} % · chômage {1} % · {2} pays',nf(CO[g].pi0),nf(CO[g].u0),GM[g].length)}</span><div class="gflags">${GM[g].map(c=>`<span title="${CO[c].n}">${flag(c)}</span>`).join('')}</div><span class="prog">${GM[g].map(c=>`${CO[c].n} (${nf(CO[c].pi0)} %)`).join(', ')}</span></div>`).join('');
  $('#c-names').innerHTML=C.cs.map(c=>`<label class="namel" for="cn-${c}">${flag(c)} ${T('Nom du groupe {0}',CO[c].n)} <span class="prog">${T('(facultatif)')}</span></label><input type="text" id="cn-${c}" data-c="${c}" maxlength="30" placeholder="${CO[c].cb}" value="${esc(C.names[c]||'')}">`).join('');
@@ -1955,7 +1956,7 @@ function cSetup(){
  const L=cLvl();
  $('#c-lvlnote').innerHTML=`<b>${T('Niveau {0}.',T(LVL[L-1]))}</b> ${T(L===1?'Les groupes votent le taux directeur.':L===2?'Les groupes votent le taux directeur et chacun fixe la politique budgétaire de ses pays : attention au pacte de stabilité (déficit sous 3 %), surtout pour les pays marqués PDE.':'Taux directeur, politique budgétaire nationale et vote des achats de titres par la BCE. Les marchés sanctionnent les déficits excessifs.')} ${T('Changez de niveau en haut de page.')}`;
 }
-document.addEventListener('change',e=>{if(e.target.id!=='c-ngrp')return;setGroups(+e.target.value);C.cs=CORDER.slice();C.names={};cSetup()});
+document.addEventListener('change',e=>{if(e.target.id!=='c-ngrp')return;setGroups(e.target.value);C.cs=CORDER.slice();C.names={};cSetup()});
 function cRender(anim){
  const ph=C.phase,L=cLvl();cCoach();
  $('#c-setup').classList.toggle('hide',ph!=='setup');$('#c-board').classList.toggle('hide',ph==='setup');$('#c-end').classList.toggle('hide',ph!=='end');
