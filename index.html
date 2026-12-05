@@ -1025,7 +1025,11 @@ function reactions(F,two){
 
 // ---------- Carte de transmission ----------
 const LINES={red:{c:'#2a84c6',id:'M1',w:9,n:"Canal du taux d'intérêt et du crédit",l:1},blue:{c:'#e8303a',id:'M2',w:9,n:"Canal du taux de change",l:2},green:{c:'#f26a2c',id:'T1',w:6,n:"Canal de la liquidité et des fonds propres bancaires",l:2},amber:{c:'#f5a800',id:'T2',w:6,n:"Canal des anticipations",l:3}};
-const badge=(ln,x,y)=>{const L=LINES[ln];return `<g aria-hidden="true"><rect x="${x-16}" y="${y-12}" width="32" height="24" rx="3" fill="${L.c}"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" style="stroke:none">${L.id}</text></g>`};
+// Pastilles : nom court du canal (au lieu de M1, M2, T1, T2)
+const CHS={red:'Crédit',blue:'Change',green:'Banques',amber:'Anticipations'};
+const chName=ln=>{const k='Pastille : '+CHS[ln];return (LANG!=='fr'&&D[k])||CHS[ln]};
+const badgeW=ln=>Math.round(chName(ln).length*7.6+16);
+const badge=(ln,x,y)=>{const L=LINES[ln],w=badgeW(ln);return `<g aria-hidden="true"><rect x="${x-w/2}" y="${y-12}" width="${w}" height="24" rx="3" fill="${L.c}"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" style="stroke:none">${esc(chName(ln))}</text></g>`};
 // tracé à angles arrondis, comme sur un plan de métro
 const rPath=(P,r=22)=>P.map((p,i)=>{if(!i)return `M${p[0]},${p[1]}`;if(i===P.length-1)return `L${p[0]},${p[1]}`;const a=P[i-1],c=P[i+1],u=(q,o)=>{const dx=o[0]-q[0],dy=o[1]-q[1],l=Math.hypot(dx,dy)||1;return [dx/l,dy/l]},ua=u(p,a),uc=u(p,c),ra=Math.min(r,Math.hypot(p[0]-a[0],p[1]-a[1])/2),rc=Math.min(r,Math.hypot(p[0]-c[0],p[1]-c[1])/2);return `L${p[0]+ua[0]*ra},${p[1]+ua[1]*ra}Q${p[0]},${p[1]} ${p[0]+uc[0]*rc},${p[1]+uc[1]*rc}`}).join('');
 const PATHS={red:['bce','ib','cr','cd','dm','em','pi'],green:['bk',[.52,.78],'cd'],blue:['ib',[.21,.08],'fx','im',[.9,.08],'pi'],amber:['bce',[.05,.97],'an',[.9,.97],'pi']};
@@ -1062,7 +1066,7 @@ function drawMetro(box,leg,R,h,v){
  out+=tops;
  s.innerHTML=out;
  const others=vert?ST.filter(x=>x.line!=='red'):[];
- leg.innerHTML=Object.keys(LINES).filter(k=>LINES[k].l<=lvl).map(k=>`<span><svg width="34" height="26" viewBox="-17 -13 34 26" style="vertical-align:middle;margin-right:4px">${badge(k,0,0)}</svg>${LINES[k].n}</span>`).join('')+others.map(x=>`<span style="width:100%;color:var(--ink)"><i style="background:${LINES[x.line].c}"></i><b style="color:${LINES[x.line].c}">${LINES[x.line].id}</b> ${termBtn(x.t,x.n.join(' '))} : <b>${x.v}</b></span>`).join('')+'<span>'+T('Touchez une station pour sa définition.')+'</span>';
+ leg.innerHTML=Object.keys(LINES).filter(k=>LINES[k].l<=lvl).map(k=>`<span><svg width="${badgeW(k)+2}" height="26" viewBox="${-(badgeW(k)+2)/2} -13 ${badgeW(k)+2} 26" style="vertical-align:middle;margin-right:4px">${badge(k,0,0)}</svg>${LINES[k].n}</span>`).join('')+others.map(x=>`<span style="width:100%;color:var(--ink)"><i style="background:${LINES[x.line].c}"></i><b style="color:${LINES[x.line].c}">${esc(chName(x.line))}</b> ${termBtn(x.t,x.n.join(' '))} : <b>${x.v}</b></span>`).join('')+'<span>'+T('Touchez une station pour sa définition.')+'</span>';
 }
 
 // ---------- Graphiques ----------
