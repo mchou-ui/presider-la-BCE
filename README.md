@@ -7,7 +7,8 @@ Licence : CC BY-NC-SA 4.0 (voir LICENSE.md). Toute réutilisation doit citer l'a
 
 ## Contenu du dossier
 
-- `index.html` : l'application complète (un seul fichier).
+- `index.html` : l'application complète.
+- `lang/` : les traductions de l'interface (une par langue de la zone euro). À garder à côté de `index.html`.
 - `manifest.webmanifest`, `icon.svg`, `icon-192.png`, `icon-512.png` : icône et installation sur l'écran d'accueil des téléphones.
 - `LICENSE.md` : la licence.
 
@@ -19,6 +20,6 @@ Licence : CC BY-NC-SA 4.0 (voir LICENSE.md). Toute réutilisation doit citer l'a
 4. Aller dans « Settings » puis « Pages » : choisir « Deploy from a branch », branche `main`, dossier `/ (root)`, puis « Save ».
 5. Après une à deux minutes, le site est en ligne à l'adresse `https://VOTRE-PSEUDO.github.io/presider-la-bce/`.
 
-Pour mettre à jour le site : remplacer `index.html` par la nouvelle version (« Add file » puis « Upload files »).
+Pour mettre à jour le site : remplacer `index.html` et le dossier `lang/` par la nouvelle version (« Add file » puis « Upload files »).
 
 Sur téléphone : ouvrir le site, puis « Ajouter à l'écran d'accueil » pour l'utiliser comme une application.
