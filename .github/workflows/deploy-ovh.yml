@@ -1,0 +1,33 @@
+# Envoie automatiquement le site sur l'hébergement OVH à chaque mise à jour de la branche main.
+# Les identifiants FTP sont lus dans les secrets du dépôt (FTP_SERVER, FTP_USERNAME, FTP_PASSWORD) :
+# ils ne figurent jamais dans le code.
+name: Mise en ligne sur OVH
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HAS_FTP: ${{ secrets.FTP_PASSWORD != '' }}
+    steps:
+      - name: Récupérer les fichiers
+        uses: actions/checkout@v4
+      - name: Identifiants FTP absents
+        if: env.HAS_FTP != 'true'
+        run: echo "Secrets FTP non renseignés : rien n'est envoyé."
+      - name: Envoyer sur OVH
+        if: env.HAS_FTP == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: www/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            README.md
+            CNAME
