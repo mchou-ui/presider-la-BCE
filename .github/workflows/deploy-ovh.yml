@@ -18,6 +18,8 @@ jobs:
           P: ${{ secrets.FTP_PASSWORD }}
         run: |
           if [ -n "$P" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "Secrets FTP non renseignés : rien n'est envoyé."; fi
+      - name: Marqueur d'hébergement (présent uniquement sur OVH)
+        run: echo "Site servi par OVH" > hebergeur.txt
       - name: Envoyer sur OVH
         if: steps.chk.outputs.ok == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
